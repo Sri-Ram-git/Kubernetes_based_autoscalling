@@ -395,6 +395,10 @@ class PolicyEngine:
         self.latest_evaluations = results
         return results
 
+    def get_policy(self, policy_id: str) -> Optional[PolicyRule]:
+        """Returns the PolicyRule with the given id, or None if not found."""
+        return next((r for r in self.rules if r.id == policy_id), None)
+
     def get_rules_summary(self) -> List[Dict[str, Any]]:
         """Returns structured metadata of all active policies for API serialization."""
         return [r.to_dict() for r in self.rules]

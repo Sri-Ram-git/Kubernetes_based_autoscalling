@@ -58,6 +58,9 @@ class ExecutionResult:
     message: str
     error: Optional[str] = None
     execution_duration_ms: float = 0.0
+    # True once the scale patch was sent to the API server (even if rollout verification
+    # later failed or timed out). Cooldown must be armed whenever replicas were mutated.
+    patch_applied: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -91,7 +94,77 @@ class KubernetesExecutor:
             deployment_name=self.deployment_name,
         )
 
+        # Pending scaling verification state
+        self.pending_target_replicas: Optional[int] = None
+        self.pending_action: Optional[str] = None
+        self.pending_deadline: Optional[float] = None
+        self.pending_initial_replicas: Optional[int] = None
+
         self._initialize_client()
+
+    def is_scaling_in_progress(self, workload_state: Optional[WorkloadState] = None) -> bool:
+        """
+        Returns True if a scaling action is currently pending verification or
+        if observed workload state has unconverged replicas (ready != desired).
+        """
+        if self.pending_target_replicas is not None:
+            return True
+        state = workload_state or (self.get_workload_state() if self._connected else None)
+        if state and state.connected:
+            return state.desired_replicas != state.ready_replicas
+        return False
+
+    def check_pending_verification(
+        self,
+        workload_state: Optional[WorkloadState] = None,
+        now: Optional[float] = None,
+    ) -> Tuple[bool, Optional[str]]:
+        """
+        Evaluates the status of an ongoing scaling action.
+        Returns (is_pending, status_reason).
+        Automatically clears pending state when converged or when timeout is reached.
+        """
+        if self.pending_target_replicas is None:
+            return False, None
+
+        current_time = now if now is not None else time.time()
+        state = workload_state or self.get_workload_state()
+
+        # Check convergence
+        if state.connected and state.desired_replicas == self.pending_target_replicas:
+            if state.ready_replicas == self.pending_target_replicas:
+                logger.info(
+                    "Pending rollout for %s converged: %d/%d replicas ready.",
+                    self.deployment_name,
+                    state.ready_replicas,
+                    self.pending_target_replicas,
+                )
+                self.pending_target_replicas = None
+                self.pending_action = None
+                self.pending_deadline = None
+                self.pending_initial_replicas = None
+                return False, None
+
+        # Check deadline
+        if self.pending_deadline and current_time >= self.pending_deadline:
+            logger.warning(
+                "Pending rollout verification timed out for %s: desired=%d, ready=%d/%d.",
+                self.deployment_name,
+                state.desired_replicas,
+                state.ready_replicas,
+                self.pending_target_replicas,
+            )
+            self.pending_target_replicas = None
+            self.pending_action = None
+            self.pending_deadline = None
+            self.pending_initial_replicas = None
+            return False, "VerificationTimeout"
+
+        reason = (
+            f"Rollout to {self.pending_target_replicas} replicas pending "
+            f"({state.ready_replicas}/{self.pending_target_replicas} ready)"
+        )
+        return True, reason
 
     def _sync_capacity_validator(self) -> None:
         """Keeps capacity validator references aligned with active cluster clients."""
@@ -180,6 +253,38 @@ class KubernetesExecutor:
             self._connection_error = f"Kubernetes cluster unreachable ({str(e)[:80]}...)"
             return False, self._connection_error
 
+    @staticmethod
+    def _parse_cpu_quantity(q: Any) -> Optional[float]:
+        """Parses a Kubernetes CPU quantity ('100m', '0.5', '1') into cores."""
+        try:
+            q = str(q).strip()
+            if q.endswith("m"):
+                return float(q[:-1]) / 1000.0
+            return float(q)
+        except (ValueError, TypeError):
+            return None
+
+    def get_pod_cpu_request_cores(self) -> Optional[float]:
+        """Returns the summed container CPU request (cores) of the target Deployment's pod template,
+        or None if unavailable (offline cluster, no request set). Never guesses."""
+        if not self._connected or not self._apps_v1_api:
+            return None
+        try:
+            dep = self._apps_v1_api.read_namespaced_deployment(
+                name=self.deployment_name, namespace=self.namespace, _request_timeout=3.0
+            )
+            total = 0.0
+            for c in dep.spec.template.spec.containers:
+                req = (c.resources.requests or {}).get("cpu") if c.resources else None
+                cores = self._parse_cpu_quantity(req) if req is not None else None
+                if cores is None:
+                    return None
+                total += cores
+            return total if total > 0 else None
+        except Exception as e:
+            logger.debug("Could not read CPU request for %s: %s", self.deployment_name, e)
+            return None
+
     def get_workload_state(self) -> WorkloadState:
         """Reads current deployment state and pod readiness from Kubernetes cluster."""
         if not self._connected or not self._apps_v1_api:
@@ -201,7 +306,7 @@ class KubernetesExecutor:
             dep = self._apps_v1_api.read_namespaced_deployment(
                 name=self.deployment_name,
                 namespace=self.namespace,
-                _request_timeout=1.5,
+                _request_timeout=3.0,
             )
             spec_replicas = dep.spec.replicas or 1
             status_replicas = dep.status.replicas or spec_replicas
@@ -216,7 +321,7 @@ class KubernetesExecutor:
                     pods_resp = self._core_v1_api.list_namespaced_pod(
                         namespace=self.namespace,
                         label_selector=f"app={self.deployment_name}",
-                        _request_timeout=1.5,
+                        _request_timeout=3.0,
                     )
                     for p in pods_resp.items:
                         # Exclude terminating pods marked for deletion
@@ -353,6 +458,7 @@ class KubernetesExecutor:
                 execution_duration_ms=(time.time() - start_time) * 1000,
             )
 
+        patch_applied = False
         try:
             scale_patch = {"spec": {"replicas": target_replicas}}
             logger.info(
@@ -367,6 +473,11 @@ class KubernetesExecutor:
                 namespace=self.namespace,
                 body=scale_patch,
             )
+            patch_applied = True
+            self.pending_target_replicas = target_replicas
+            self.pending_action = action
+            self.pending_deadline = time.time() + self.verification_timeout_seconds
+            self.pending_initial_replicas = initial_replicas
 
             # Verification: Poll cluster to confirm spec.replicas and pod readiness
             deadline = time.time() + self.verification_timeout_seconds
@@ -378,6 +489,9 @@ class KubernetesExecutor:
 
             while time.time() < deadline:
                 current_state = self.get_workload_state()
+                if not current_state.connected:
+                    failure_reason = f"Cluster connection lost during verification: {current_state.status_message}"
+                    break
                 observed_ready = current_state.ready_replicas
                 observed_available = current_state.available_replicas
 
@@ -396,7 +510,7 @@ class KubernetesExecutor:
                         dep_obj = self._apps_v1_api.read_namespaced_deployment(
                             name=self.deployment_name,
                             namespace=self.namespace,
-                            _request_timeout=1.5,
+                            _request_timeout=3.0,
                         )
                         if dep_obj and getattr(dep_obj, "status", None) and getattr(dep_obj.status, "conditions", None):
                             for c in dep_obj.status.conditions:
@@ -412,7 +526,7 @@ class KubernetesExecutor:
                         pod_items = self._core_v1_api.list_namespaced_pod(
                             namespace=self.namespace,
                             label_selector=f"app={self.deployment_name}",
-                            _request_timeout=1.5,
+                            _request_timeout=3.0,
                         ).items
                         for p in (pod_items or []):
                             if p.status and p.status.container_statuses:
@@ -440,6 +554,10 @@ class KubernetesExecutor:
             duration_ms = (time.time() - start_time) * 1000
 
             if failure_reason:
+                self.pending_target_replicas = None
+                self.pending_action = None
+                self.pending_deadline = None
+                self.pending_initial_replicas = None
                 msg = f"Scaling execution failed during pod rollout: {failure_reason}"
                 logger.error(msg)
                 return ExecutionResult(
@@ -452,9 +570,14 @@ class KubernetesExecutor:
                     message=msg,
                     error=failure_reason,
                     execution_duration_ms=duration_ms,
+                    patch_applied=patch_applied,
                 )
 
             if confirmed_replicas == target_replicas:
+                self.pending_target_replicas = None
+                self.pending_action = None
+                self.pending_deadline = None
+                self.pending_initial_replicas = None
                 msg = f"Successfully scaled {self.deployment_name} from {initial_replicas} to {target_replicas} and verified by Kubernetes API (Ready: {observed_ready}/{target_replicas})."
                 logger.info(msg)
                 return ExecutionResult(
@@ -466,6 +589,7 @@ class KubernetesExecutor:
                     action_type=action,
                     message=msg,
                     execution_duration_ms=duration_ms,
+                    patch_applied=patch_applied,
                 )
             else:
                 msg = f"Scaling patch sent, but pod readiness verification timed out. Desired: {current_state.desired_replicas}, Ready: {observed_ready}/{target_replicas}, Available: {observed_available}/{target_replicas}."
@@ -480,6 +604,7 @@ class KubernetesExecutor:
                     message=msg,
                     error="VerificationTimeout",
                     execution_duration_ms=duration_ms,
+                    patch_applied=patch_applied,
                 )
 
         except ApiException as e:
@@ -496,6 +621,7 @@ class KubernetesExecutor:
                 message="Live scaling failed due to Kubernetes API exception.",
                 error=err_msg,
                 execution_duration_ms=duration_ms,
+                patch_applied=patch_applied,
             )
         except Exception as e:
             duration_ms = (time.time() - start_time) * 1000
@@ -511,4 +637,5 @@ class KubernetesExecutor:
                 message="Live scaling encountered an unexpected internal error.",
                 error=err_msg,
                 execution_duration_ms=duration_ms,
+                patch_applied=patch_applied,
             )

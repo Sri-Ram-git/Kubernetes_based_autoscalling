@@ -285,7 +285,8 @@ def test_telemetry_build_metric_queries():
     # Asserts query targets deployment and namespace properly
     assert 'namespace="autoscaling-demo"' in queries["cpu_utilization_percent"]
     assert 'pod=~"sample-web-app-.*"' in queries["cpu_utilization_percent"]
-    assert 'container_spec_cpu_quota' in queries["cpu_utilization_percent"]
+    assert 'container!="POD"' in queries["cpu_utilization_percent"]
+    assert ' or ' not in queries["cpu_utilization_percent"]
 
     assert 'namespace="autoscaling-demo"' in queries["memory_utilization_percent"]
     assert 'container_spec_memory_limit_bytes' in queries["memory_utilization_percent"]

@@ -50,3 +50,6 @@ monitoring/prometheus_bin/
 # OS
 .DS_Store
 Thumbs.db
+
+# Backups of in-cluster state taken before redeploys
+logs/cluster-backup/

@@ -27,6 +27,7 @@ minikube-up:
 
 minikube-deploy:
 	kubectl apply -f k8s/namespace.yaml
+	kubectl apply -f k8s/policies-pvc.yaml
 	kubectl apply -f k8s/policies-configmap.yaml
 	kubectl apply -f k8s/controller-rbac.yaml
 	kubectl apply -f app/sample-app.yaml

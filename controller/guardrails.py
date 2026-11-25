@@ -102,9 +102,9 @@ class GuardrailEngine:
                 authorized_target_replicas=current_replicas,
                 replica_delta=0,
                 clamped=False,
-                rejection_reason="Proposed target replicas equals current replica count; action is redundant.",
+                rejection_reason=f"Proposed target replicas ({target_replicas}) equals current replica count ({current_replicas}); action is redundant.",
                 is_dry_run=is_dry_run,
-                authorization_note="Redundant request filtered.",
+                authorization_note=f"Redundant request filtered: workload already at {current_replicas} replica(s).",
             )
 
         clamped = False
@@ -147,10 +147,10 @@ class GuardrailEngine:
                     clamped=False,
                     rejection_reason=(
                         f"Workload already at minimum replica boundary ({self.min_replicas}). "
-                        f"Scale-in to {target_replicas} rejected."
+                        f"Scale-in from {current_replicas} to {target_replicas} rejected."
                     ),
                     is_dry_run=is_dry_run,
-                    authorization_note=f"Rejected: min_replicas limit reached ({self.min_replicas}).",
+                    authorization_note=f"Rejected: min_replicas limit reached ({self.min_replicas}). Current: {current_replicas}, Requested: {target_replicas}.",
                 )
             # Clamp to min_replicas
             authorized_target = self.min_replicas
@@ -171,10 +171,10 @@ class GuardrailEngine:
                     clamped=False,
                     rejection_reason=(
                         f"Workload already at maximum replica ceiling ({self.max_replicas}). "
-                        f"Scale-out to {target_replicas} rejected."
+                        f"Scale-out from {current_replicas} to {target_replicas} rejected."
                     ),
                     is_dry_run=is_dry_run,
-                    authorization_note=f"Rejected: max_replicas ceiling reached ({self.max_replicas}).",
+                    authorization_note=f"Rejected: max_replicas ceiling reached ({self.max_replicas}). Current: {current_replicas}, Requested: {target_replicas}.",
                 )
             # Clamp to max_replicas
             authorized_target = self.max_replicas

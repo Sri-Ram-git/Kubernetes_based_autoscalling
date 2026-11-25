@@ -1,0 +1,1690 @@
+{
+ "aggregate": {
+  "spike|HPA": {
+   "m1_decision_latency_ms_mean": null,
+   "m2_exec_time_s_mean": {
+    "n": 1,
+    "mean": 21.420000000000012,
+    "median": 21.420000000000012,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 21.420000000000012,
+    "min": 21.420000000000012,
+    "max": 21.420000000000012
+   },
+   "m3_resp_ms_mean": {
+    "n": 1,
+    "mean": 79.51712256869405,
+    "median": 79.51712256869405,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 79.51712256869405,
+    "min": 79.51712256869405,
+    "max": 79.51712256869405
+   },
+   "m4_throughput_rps": {
+    "n": 1,
+    "mean": 13.495833333333334,
+    "median": 13.495833333333334,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 13.495833333333334,
+    "min": 13.495833333333334,
+    "max": 13.495833333333334
+   },
+   "m5_error_rate_pct": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m6_cpu_pct_mean": {
+    "n": 1,
+    "mean": 109.59115547547108,
+    "median": 109.59115547547108,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 109.59115547547108,
+    "min": 109.59115547547108,
+    "max": 109.59115547547108
+   },
+   "m7_mem_pct_mean": null,
+   "m8_reversals": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m9_verification_success_pct": {
+    "n": 1,
+    "mean": 100.0,
+    "median": 100.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "m2_exec_time_s_first_out": {
+    "n": 1,
+    "mean": 21.560000000000002,
+    "median": 21.560000000000002,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 21.560000000000002,
+    "min": 21.560000000000002,
+    "max": 21.560000000000002
+   },
+   "reaction_s_first_out": {
+    "n": 1,
+    "mean": 65.12,
+    "median": 65.12,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 65.12,
+    "min": 65.12,
+    "max": 65.12
+   },
+   "m3_resp_ms_p95": {
+    "n": 1,
+    "mean": 180.3279999999999,
+    "median": 180.3279999999999,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 180.3279999999999,
+    "min": 180.3279999999999,
+    "max": 180.3279999999999
+   },
+   "m3_light_resp_ms_mean": {
+    "n": 1,
+    "mean": 22.13560185185185,
+    "median": 22.13560185185185,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 22.13560185185185,
+    "min": 22.13560185185185,
+    "max": 22.13560185185185
+   },
+   "peak_replicas": {
+    "n": 1,
+    "mean": 8.0,
+    "median": 8.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 8.0,
+    "min": 8.0,
+    "max": 8.0
+   },
+   "n_events": {
+    "n": 1,
+    "mean": 3.0,
+    "median": 3.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "trials": 1,
+   "pooled_latency_ms": {
+    "n": 3239,
+    "p50": 68.34,
+    "p90": 120.668,
+    "p95": 180.3279999999999,
+    "p99": 505.3089999999996
+   }
+  },
+  "spike|KubePilot": {
+   "m1_decision_latency_ms_mean": {
+    "n": 1,
+    "mean": 132.5742639962118,
+    "median": 132.5742639962118,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 132.5742639962118,
+    "min": 132.5742639962118,
+    "max": 132.5742639962118
+   },
+   "m2_exec_time_s_mean": {
+    "n": 1,
+    "mean": 17.379999999999995,
+    "median": 17.379999999999995,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 17.379999999999995,
+    "min": 17.379999999999995,
+    "max": 17.379999999999995
+   },
+   "m3_resp_ms_mean": {
+    "n": 1,
+    "mean": 73.07131227217498,
+    "median": 73.07131227217498,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 73.07131227217498,
+    "min": 73.07131227217498,
+    "max": 73.07131227217498
+   },
+   "m4_throughput_rps": {
+    "n": 1,
+    "mean": 13.716666666666667,
+    "median": 13.716666666666667,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 13.716666666666667,
+    "min": 13.716666666666667,
+    "max": 13.716666666666667
+   },
+   "m5_error_rate_pct": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m6_cpu_pct_mean": {
+    "n": 1,
+    "mean": 93.40706877673337,
+    "median": 93.40706877673337,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 93.40706877673337,
+    "min": 93.40706877673337,
+    "max": 93.40706877673337
+   },
+   "m7_mem_pct_mean": null,
+   "m8_reversals": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m9_verification_success_pct": {
+    "n": 1,
+    "mean": 75.0,
+    "median": 75.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 75.0,
+    "min": 75.0,
+    "max": 75.0
+   },
+   "m2_exec_time_s_first_out": {
+    "n": 1,
+    "mean": 9.000000000000002,
+    "median": 9.000000000000002,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 9.000000000000002,
+    "min": 9.000000000000002,
+    "max": 9.000000000000002
+   },
+   "reaction_s_first_out": {
+    "n": 1,
+    "mean": -11.99,
+    "median": -11.99,
+    "std": 0.0,
+    "cv_pct": -0.0,
+    "p95": -11.99,
+    "min": -11.99,
+    "max": -11.99
+   },
+   "m3_resp_ms_p95": {
+    "n": 1,
+    "mean": 151.3445,
+    "median": 151.3445,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 151.3445,
+    "min": 151.3445,
+    "max": 151.3445
+   },
+   "m3_light_resp_ms_mean": {
+    "n": 1,
+    "mean": 17.145613636363635,
+    "median": 17.145613636363635,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 17.145613636363635,
+    "min": 17.145613636363635,
+    "max": 17.145613636363635
+   },
+   "peak_replicas": {
+    "n": 1,
+    "mean": 8.0,
+    "median": 8.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 8.0,
+    "min": 8.0,
+    "max": 8.0
+   },
+   "n_events": {
+    "n": 1,
+    "mean": 4.0,
+    "median": 4.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 4.0,
+    "min": 4.0,
+    "max": 4.0
+   },
+   "trials": 1,
+   "pooled_latency_ms": {
+    "n": 3292,
+    "p50": 66.915,
+    "p90": 122.48500000000003,
+    "p95": 151.3445,
+    "p99": 298.219
+   }
+  },
+  "sustained_high|HPA": {
+   "m1_decision_latency_ms_mean": null,
+   "m2_exec_time_s_mean": {
+    "n": 1,
+    "mean": 22.633333333333336,
+    "median": 22.633333333333336,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 22.633333333333336,
+    "min": 22.633333333333336,
+    "max": 22.633333333333336
+   },
+   "m3_resp_ms_mean": {
+    "n": 1,
+    "mean": 109.63803588987219,
+    "median": 109.63803588987219,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 109.63803588987219,
+    "min": 109.63803588987219,
+    "max": 109.63803588987219
+   },
+   "m4_throughput_rps": {
+    "n": 1,
+    "mean": 16.95,
+    "median": 16.95,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 16.95,
+    "min": 16.95,
+    "max": 16.95
+   },
+   "m5_error_rate_pct": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m6_cpu_pct_mean": {
+    "n": 1,
+    "mean": 127.57152747415229,
+    "median": 127.57152747415229,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 127.57152747415229,
+    "min": 127.57152747415229,
+    "max": 127.57152747415229
+   },
+   "m7_mem_pct_mean": null,
+   "m8_reversals": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m9_verification_success_pct": {
+    "n": 1,
+    "mean": 75.0,
+    "median": 75.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 75.0,
+    "min": 75.0,
+    "max": 75.0
+   },
+   "m2_exec_time_s_first_out": {
+    "n": 1,
+    "mean": 9.010000000000002,
+    "median": 9.010000000000002,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 9.010000000000002,
+    "min": 9.010000000000002,
+    "max": 9.010000000000002
+   },
+   "reaction_s_first_out": {
+    "n": 1,
+    "mean": 29.02,
+    "median": 29.02,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 29.02,
+    "min": 29.02,
+    "max": 29.02
+   },
+   "m3_resp_ms_p95": {
+    "n": 1,
+    "mean": 207.3995,
+    "median": 207.3995,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 207.3995,
+    "min": 207.3995,
+    "max": 207.3995
+   },
+   "m3_light_resp_ms_mean": {
+    "n": 1,
+    "mean": 37.307754342431764,
+    "median": 37.307754342431764,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 37.307754342431764,
+    "min": 37.307754342431764,
+    "max": 37.307754342431764
+   },
+   "peak_replicas": {
+    "n": 1,
+    "mean": 10.0,
+    "median": 10.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 10.0,
+    "min": 10.0,
+    "max": 10.0
+   },
+   "n_events": {
+    "n": 1,
+    "mean": 4.0,
+    "median": 4.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 4.0,
+    "min": 4.0,
+    "max": 4.0
+   },
+   "trials": 1,
+   "pooled_latency_ms": {
+    "n": 4068,
+    "p50": 75.11,
+    "p90": 148.148,
+    "p95": 207.3995,
+    "p99": 1139.1707999999937
+   }
+  },
+  "sustained_high|KubePilot": {
+   "m1_decision_latency_ms_mean": {
+    "n": 1,
+    "mean": 215.20257500499915,
+    "median": 215.20257500499915,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 215.20257500499915,
+    "min": 215.20257500499915,
+    "max": 215.20257500499915
+   },
+   "m2_exec_time_s_mean": {
+    "n": 1,
+    "mean": 19.206666666666667,
+    "median": 19.206666666666667,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 19.206666666666667,
+    "min": 19.206666666666667,
+    "max": 19.206666666666667
+   },
+   "m3_resp_ms_mean": {
+    "n": 1,
+    "mean": 95.11489830102894,
+    "median": 95.11489830102894,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 95.11489830102894,
+    "min": 95.11489830102894,
+    "max": 95.11489830102894
+   },
+   "m4_throughput_rps": {
+    "n": 1,
+    "mean": 17.4125,
+    "median": 17.4125,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 17.4125,
+    "min": 17.4125,
+    "max": 17.4125
+   },
+   "m5_error_rate_pct": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m6_cpu_pct_mean": {
+    "n": 1,
+    "mean": 119.74925991951419,
+    "median": 119.74925991951419,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 119.74925991951419,
+    "min": 119.74925991951419,
+    "max": 119.74925991951419
+   },
+   "m7_mem_pct_mean": null,
+   "m8_reversals": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m9_verification_success_pct": {
+    "n": 1,
+    "mean": 75.0,
+    "median": 75.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 75.0,
+    "min": 75.0,
+    "max": 75.0
+   },
+   "m2_exec_time_s_first_out": {
+    "n": 1,
+    "mean": 11.020000000000001,
+    "median": 11.020000000000001,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 11.020000000000001,
+    "min": 11.020000000000001,
+    "max": 11.020000000000001
+   },
+   "reaction_s_first_out": {
+    "n": 1,
+    "mean": 11.01,
+    "median": 11.01,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 11.01,
+    "min": 11.01,
+    "max": 11.01
+   },
+   "m3_resp_ms_p95": {
+    "n": 1,
+    "mean": 207.009,
+    "median": 207.009,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 207.009,
+    "min": 207.009,
+    "max": 207.009
+   },
+   "m3_light_resp_ms_mean": {
+    "n": 1,
+    "mean": 32.51167277167277,
+    "median": 32.51167277167277,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 32.51167277167277,
+    "min": 32.51167277167277,
+    "max": 32.51167277167277
+   },
+   "peak_replicas": {
+    "n": 1,
+    "mean": 9.0,
+    "median": 9.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 9.0,
+    "min": 9.0,
+    "max": 9.0
+   },
+   "n_events": {
+    "n": 1,
+    "mean": 4.0,
+    "median": 4.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 4.0,
+    "min": 4.0,
+    "max": 4.0
+   },
+   "trials": 1,
+   "pooled_latency_ms": {
+    "n": 4179,
+    "p50": 78.96,
+    "p90": 151.78800000000004,
+    "p95": 207.009,
+    "p99": 500.5288000000003
+   }
+  },
+  "variable|HPA": {
+   "m1_decision_latency_ms_mean": null,
+   "m2_exec_time_s_mean": {
+    "n": 1,
+    "mean": 20.180000000000007,
+    "median": 20.180000000000007,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 20.180000000000007,
+    "min": 20.180000000000007,
+    "max": 20.180000000000007
+   },
+   "m3_resp_ms_mean": {
+    "n": 1,
+    "mean": 85.43660914320314,
+    "median": 85.43660914320314,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 85.43660914320314,
+    "min": 85.43660914320314,
+    "max": 85.43660914320314
+   },
+   "m4_throughput_rps": {
+    "n": 1,
+    "mean": 13.7625,
+    "median": 13.7625,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 13.7625,
+    "min": 13.7625,
+    "max": 13.7625
+   },
+   "m5_error_rate_pct": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m6_cpu_pct_mean": {
+    "n": 1,
+    "mean": 115.08786320122667,
+    "median": 115.08786320122667,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 115.08786320122667,
+    "min": 115.08786320122667,
+    "max": 115.08786320122667
+   },
+   "m7_mem_pct_mean": null,
+   "m8_reversals": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m9_verification_success_pct": {
+    "n": 1,
+    "mean": 33.33333333333333,
+    "median": 33.33333333333333,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 33.33333333333333,
+    "min": 33.33333333333333,
+    "max": 33.33333333333333
+   },
+   "m2_exec_time_s_first_out": {
+    "n": 1,
+    "mean": 20.180000000000007,
+    "median": 20.180000000000007,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 20.180000000000007,
+    "min": 20.180000000000007,
+    "max": 20.180000000000007
+   },
+   "reaction_s_first_out": {
+    "n": 1,
+    "mean": 59.099999999999994,
+    "median": 59.099999999999994,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 59.099999999999994,
+    "min": 59.099999999999994,
+    "max": 59.099999999999994
+   },
+   "m3_resp_ms_p95": {
+    "n": 1,
+    "mean": 202.759,
+    "median": 202.759,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 202.759,
+    "min": 202.759,
+    "max": 202.759
+   },
+   "m3_light_resp_ms_mean": {
+    "n": 1,
+    "mean": 23.849732868757258,
+    "median": 23.849732868757258,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 23.849732868757258,
+    "min": 23.849732868757258,
+    "max": 23.849732868757258
+   },
+   "peak_replicas": {
+    "n": 1,
+    "mean": 9.0,
+    "median": 9.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 9.0,
+    "min": 9.0,
+    "max": 9.0
+   },
+   "n_events": {
+    "n": 1,
+    "mean": 3.0,
+    "median": 3.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "trials": 1,
+   "pooled_latency_ms": {
+    "n": 3303,
+    "p50": 73.89,
+    "p90": 139.28000000000003,
+    "p95": 202.759,
+    "p99": 507.98720000000003
+   }
+  },
+  "variable|KubePilot": {
+   "m1_decision_latency_ms_mean": {
+    "n": 1,
+    "mean": 271.61363199935295,
+    "median": 271.61363199935295,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 271.61363199935295,
+    "min": 271.61363199935295,
+    "max": 271.61363199935295
+   },
+   "m2_exec_time_s_mean": {
+    "n": 1,
+    "mean": 41.49333333333332,
+    "median": 41.49333333333332,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 41.49333333333332,
+    "min": 41.49333333333332,
+    "max": 41.49333333333332
+   },
+   "m3_resp_ms_mean": {
+    "n": 1,
+    "mean": 81.65766889835666,
+    "median": 81.65766889835666,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 81.65766889835666,
+    "min": 81.65766889835666,
+    "max": 81.65766889835666
+   },
+   "m4_throughput_rps": {
+    "n": 1,
+    "mean": 13.691666666666666,
+    "median": 13.691666666666666,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 13.691666666666666,
+    "min": 13.691666666666666,
+    "max": 13.691666666666666
+   },
+   "m5_error_rate_pct": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m6_cpu_pct_mean": {
+    "n": 1,
+    "mean": 125.22153966679662,
+    "median": 125.22153966679662,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 125.22153966679662,
+    "min": 125.22153966679662,
+    "max": 125.22153966679662
+   },
+   "m7_mem_pct_mean": null,
+   "m8_reversals": {
+    "n": 1,
+    "mean": 0.0,
+    "median": 0.0,
+    "std": 0.0,
+    "cv_pct": null,
+    "p95": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "m9_verification_success_pct": {
+    "n": 1,
+    "mean": 100.0,
+    "median": 100.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 100.0,
+    "min": 100.0,
+    "max": 100.0
+   },
+   "m2_exec_time_s_first_out": {
+    "n": 1,
+    "mean": 33.06999999999999,
+    "median": 33.06999999999999,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 33.06999999999999,
+    "min": 33.06999999999999,
+    "max": 33.06999999999999
+   },
+   "reaction_s_first_out": {
+    "n": 1,
+    "mean": 21.03,
+    "median": 21.03,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 21.03,
+    "min": 21.03,
+    "max": 21.03
+   },
+   "m3_resp_ms_p95": {
+    "n": 1,
+    "mean": 199.32,
+    "median": 199.32,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 199.32,
+    "min": 199.32,
+    "max": 199.32
+   },
+   "m3_light_resp_ms_mean": {
+    "n": 1,
+    "mean": 21.593420118343197,
+    "median": 21.593420118343197,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 21.593420118343197,
+    "min": 21.593420118343197,
+    "max": 21.593420118343197
+   },
+   "peak_replicas": {
+    "n": 1,
+    "mean": 8.0,
+    "median": 8.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 8.0,
+    "min": 8.0,
+    "max": 8.0
+   },
+   "n_events": {
+    "n": 1,
+    "mean": 3.0,
+    "median": 3.0,
+    "std": 0.0,
+    "cv_pct": 0.0,
+    "p95": 3.0,
+    "min": 3.0,
+    "max": 3.0
+   },
+   "trials": 1,
+   "pooled_latency_ms": {
+    "n": 3286,
+    "p50": 71.25999999999999,
+    "p90": 149.35,
+    "p95": 199.32,
+    "p99": 397.0145
+   }
+  }
+ },
+ "valid_trials": [
+  {
+   "scenario": "spike",
+   "system": "HPA",
+   "trial": 1,
+   "duration_s": 240,
+   "t0_epoch": 1795619093.3637176,
+   "initial_replicas": 2,
+   "final_replicas": 8,
+   "peak_replicas": 8,
+   "ownership": {
+    "hpa_present": true,
+    "kubepilot_live": false
+   },
+   "hpa_present_at_end": true,
+   "scaling_events": [
+    {
+     "t": 88.12,
+     "from": 2,
+     "to": 4,
+     "dir": 1,
+     "exec_time_s": 21.560000000000002,
+     "verified": true
+    },
+    {
+     "t": 104.27,
+     "from": 4,
+     "to": 7,
+     "dir": 1,
+     "exec_time_s": 28.690000000000012,
+     "verified": true
+    },
+    {
+     "t": 210.01,
+     "from": 7,
+     "to": 8,
+     "dir": 1,
+     "exec_time_s": 14.01000000000002,
+     "verified": true
+    }
+   ],
+   "n_events": 3,
+   "telemetry_coverage": 1.0,
+   "telemetry_valid": true,
+   "m1_decision_latency_ms_mean": null,
+   "m1_decision_latency_ms_median": null,
+   "m1_decision_latency_ms_max": null,
+   "controller_cycles": null,
+   "m2_exec_time_s_mean": 21.420000000000012,
+   "m2_exec_time_s_first_out": 21.560000000000002,
+   "m3_resp_ms_mean": 79.51712256869405,
+   "m3_resp_ms_p50": 68.34,
+   "m3_resp_ms_p95": 180.3279999999999,
+   "m3_resp_ms_p99": 505.3089999999996,
+   "m3_light_resp_ms_mean": 22.13560185185185,
+   "m3_light_resp_ms_p95": 85.74549999999986,
+   "m4_throughput_rps": 13.495833333333334,
+   "m5_error_rate_pct": 0.0,
+   "total_requests": 3239,
+   "failed_requests": 0,
+   "m6_cpu_pct_mean": 109.59115547547108,
+   "m6_cpu_pct_peak": 239.06118015520147,
+   "m7_mem_pct_mean": null,
+   "m7_mem_pct_peak": null,
+   "m8_reversals": 0,
+   "m9_verified_events": 3,
+   "m9_total_events": 3,
+   "m9_verification_success_pct": 100.0,
+   "kp_internal_executions": null,
+   "kp_internal_verified": null,
+   "reaction_s_first_out": 65.12,
+   "scalein_s_first_in": null,
+   "load_onset_s": 23,
+   "profile": {
+    "name": "spike",
+    "dur": 240,
+    "schedule": [
+     [
+      0,
+      23,
+      1
+     ],
+     [
+      23,
+      240,
+      6
+     ]
+    ],
+    "onset": 23,
+    "drop_t": null
+   },
+   "seed": 357,
+   "pod_connected_all_samples": true,
+   "_file": "final_spike_p1_HPA.json"
+  },
+  {
+   "scenario": "spike",
+   "system": "KubePilot",
+   "trial": 1,
+   "duration_s": 240,
+   "t0_epoch": 1795618795.4197888,
+   "initial_replicas": 2,
+   "final_replicas": 8,
+   "peak_replicas": 8,
+   "ownership": {
+    "hpa_present": false,
+    "kubepilot_live": true
+   },
+   "hpa_present_at_end": false,
+   "scaling_events": [
+    {
+     "t": 11.01,
+     "from": 2,
+     "to": 3,
+     "dir": 1,
+     "exec_time_s": 9.000000000000002,
+     "verified": true
+    },
+    {
+     "t": 72.06,
+     "from": 3,
+     "to": 5,
+     "dir": 1,
+     "exec_time_s": 22.819999999999993,
+     "verified": true
+    },
+    {
+     "t": 141.93,
+     "from": 5,
+     "to": 7,
+     "dir": 1,
+     "exec_time_s": 20.319999999999993,
+     "verified": true
+    },
+    {
+     "t": 221.29,
+     "from": 7,
+     "to": 8,
+     "dir": 1,
+     "exec_time_s": null,
+     "verified": false
+    }
+   ],
+   "n_events": 4,
+   "telemetry_coverage": 1.0,
+   "telemetry_valid": true,
+   "m1_decision_latency_ms_mean": 132.5742639962118,
+   "m1_decision_latency_ms_median": 70.83959999727085,
+   "m1_decision_latency_ms_max": 986.794500000542,
+   "controller_cycles": 25,
+   "m2_exec_time_s_mean": 17.379999999999995,
+   "m2_exec_time_s_first_out": 9.000000000000002,
+   "m3_resp_ms_mean": 73.07131227217498,
+   "m3_resp_ms_p50": 66.915,
+   "m3_resp_ms_p95": 151.3445,
+   "m3_resp_ms_p99": 298.219,
+   "m3_light_resp_ms_mean": 17.145613636363635,
+   "m3_light_resp_ms_p95": 88.58349999999999,
+   "m4_throughput_rps": 13.716666666666667,
+   "m5_error_rate_pct": 0.0,
+   "total_requests": 3292,
+   "failed_requests": 0,
+   "m6_cpu_pct_mean": 93.40706877673337,
+   "m6_cpu_pct_peak": 176.36267311083435,
+   "m7_mem_pct_mean": null,
+   "m7_mem_pct_peak": null,
+   "m8_reversals": 0,
+   "m9_verified_events": 3,
+   "m9_total_events": 4,
+   "m9_verification_success_pct": 75.0,
+   "kp_internal_executions": [
+    {
+     "t_start": 1795618805.733713,
+     "t_end": 1795618815.567453,
+     "success": true,
+     "dry_run": false,
+     "initial_replicas": 2,
+     "target_replicas": 3,
+     "confirmed_replicas": 3,
+     "action_type": "SCALE_OUT",
+     "message": "Successfully scaled sample-web-app from 2 to 3 and verified by Kubernetes API (Ready: 3/3).",
+     "error": null,
+     "execution_duration_ms": 9832.979679107666,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795618866.4055316,
+     "t_end": 1795618882.0139816,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 3,
+     "target_replicas": 5,
+     "confirmed_replicas": 5,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 5, Ready: 3/5, Available: 3/5.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15607.494354248047,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795618936.1147869,
+     "t_end": 1795618951.7853947,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 5,
+     "target_replicas": 7,
+     "confirmed_replicas": 7,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 7, Ready: 5/7, Available: 5/7.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15668.838500976562,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795619015.7991438,
+     "t_end": 1795619031.4793608,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 7,
+     "target_replicas": 8,
+     "confirmed_replicas": 8,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 8, Ready: 7/8, Available: 7/8.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15678.922653198242,
+     "patch_applied": true
+    }
+   ],
+   "kp_internal_verified": [
+    1,
+    4
+   ],
+   "reaction_s_first_out": -11.99,
+   "scalein_s_first_in": null,
+   "load_onset_s": 23,
+   "profile": {
+    "name": "spike",
+    "dur": 240,
+    "schedule": [
+     [
+      0,
+      23,
+      1
+     ],
+     [
+      23,
+      240,
+      6
+     ]
+    ],
+    "onset": 23,
+    "drop_t": null
+   },
+   "seed": 357,
+   "pod_connected_all_samples": true,
+   "_file": "final_spike_p1_KubePilot.json"
+  },
+  {
+   "scenario": "sustained_high",
+   "system": "HPA",
+   "trial": 1,
+   "duration_s": 240,
+   "t0_epoch": 1795619398.322253,
+   "initial_replicas": 2,
+   "final_replicas": 10,
+   "peak_replicas": 10,
+   "ownership": {
+    "hpa_present": true,
+    "kubepilot_live": false
+   },
+   "hpa_present_at_end": true,
+   "scaling_events": [
+    {
+     "t": 29.02,
+     "from": 2,
+     "to": 3,
+     "dir": 1,
+     "exec_time_s": 9.010000000000002,
+     "verified": true
+    },
+    {
+     "t": 89.11,
+     "from": 3,
+     "to": 6,
+     "dir": 1,
+     "exec_time_s": 33.68000000000001,
+     "verified": true
+    },
+    {
+     "t": 104.58,
+     "from": 6,
+     "to": 7,
+     "dir": 1,
+     "exec_time_s": 25.209999999999994,
+     "verified": true
+    },
+    {
+     "t": 209.84,
+     "from": 7,
+     "to": 10,
+     "dir": 1,
+     "exec_time_s": null,
+     "verified": false
+    }
+   ],
+   "n_events": 4,
+   "telemetry_coverage": 1.0,
+   "telemetry_valid": true,
+   "m1_decision_latency_ms_mean": null,
+   "m1_decision_latency_ms_median": null,
+   "m1_decision_latency_ms_max": null,
+   "controller_cycles": null,
+   "m2_exec_time_s_mean": 22.633333333333336,
+   "m2_exec_time_s_first_out": 9.010000000000002,
+   "m3_resp_ms_mean": 109.63803588987219,
+   "m3_resp_ms_p50": 75.11,
+   "m3_resp_ms_p95": 207.3995,
+   "m3_resp_ms_p99": 1139.1707999999937,
+   "m3_light_resp_ms_mean": 37.307754342431764,
+   "m3_light_resp_ms_p95": 105.74,
+   "m4_throughput_rps": 16.95,
+   "m5_error_rate_pct": 0.0,
+   "total_requests": 4068,
+   "failed_requests": 0,
+   "m6_cpu_pct_mean": 127.57152747415229,
+   "m6_cpu_pct_peak": 229.95360024836094,
+   "m7_mem_pct_mean": null,
+   "m7_mem_pct_peak": null,
+   "m8_reversals": 0,
+   "m9_verified_events": 3,
+   "m9_total_events": 4,
+   "m9_verification_success_pct": 75.0,
+   "kp_internal_executions": null,
+   "kp_internal_verified": null,
+   "reaction_s_first_out": 29.02,
+   "scalein_s_first_in": null,
+   "load_onset_s": null,
+   "profile": {
+    "name": "sustained_high",
+    "dur": 240,
+    "schedule": [
+     [
+      0,
+      240,
+      8
+     ]
+    ],
+    "onset": null,
+    "drop_t": null
+   },
+   "seed": 357,
+   "pod_connected_all_samples": true,
+   "_file": "final_sustained_high_p1_HPA.json"
+  },
+  {
+   "scenario": "sustained_high",
+   "system": "KubePilot",
+   "trial": 1,
+   "duration_s": 240,
+   "t0_epoch": 1795619753.4424734,
+   "initial_replicas": 2,
+   "final_replicas": 9,
+   "peak_replicas": 9,
+   "ownership": {
+    "hpa_present": false,
+    "kubepilot_live": true
+   },
+   "hpa_present_at_end": false,
+   "scaling_events": [
+    {
+     "t": 11.01,
+     "from": 2,
+     "to": 3,
+     "dir": 1,
+     "exec_time_s": 11.020000000000001,
+     "verified": true
+    },
+    {
+     "t": 71.08,
+     "from": 3,
+     "to": 5,
+     "dir": 1,
+     "exec_time_s": 18.629999999999995,
+     "verified": true
+    },
+    {
+     "t": 140.74,
+     "from": 5,
+     "to": 7,
+     "dir": 1,
+     "exec_time_s": 27.97,
+     "verified": true
+    },
+    {
+     "t": 210.75,
+     "from": 7,
+     "to": 9,
+     "dir": 1,
+     "exec_time_s": null,
+     "verified": false
+    }
+   ],
+   "n_events": 4,
+   "telemetry_coverage": 0.996,
+   "telemetry_valid": true,
+   "m1_decision_latency_ms_mean": 215.20257500499915,
+   "m1_decision_latency_ms_median": 81.70930000778753,
+   "m1_decision_latency_ms_max": 1058.981899986975,
+   "controller_cycles": 24,
+   "m2_exec_time_s_mean": 19.206666666666667,
+   "m2_exec_time_s_first_out": 11.020000000000001,
+   "m3_resp_ms_mean": 95.11489830102894,
+   "m3_resp_ms_p50": 78.96,
+   "m3_resp_ms_p95": 207.009,
+   "m3_resp_ms_p99": 500.5288000000003,
+   "m3_light_resp_ms_mean": 32.51167277167277,
+   "m3_light_resp_ms_p95": 115.62599999999983,
+   "m4_throughput_rps": 17.4125,
+   "m5_error_rate_pct": 0.0,
+   "total_requests": 4179,
+   "failed_requests": 0,
+   "m6_cpu_pct_mean": 119.74925991951419,
+   "m6_cpu_pct_peak": 210.02141486046614,
+   "m7_mem_pct_mean": null,
+   "m7_mem_pct_peak": null,
+   "m8_reversals": 0,
+   "m9_verified_events": 3,
+   "m9_total_events": 4,
+   "m9_verification_success_pct": 75.0,
+   "kp_internal_executions": [
+    {
+     "t_start": 1795619763.695694,
+     "t_end": 1795619775.7051413,
+     "success": true,
+     "dry_run": false,
+     "initial_replicas": 2,
+     "target_replicas": 3,
+     "confirmed_replicas": 3,
+     "action_type": "SCALE_OUT",
+     "message": "Successfully scaled sample-web-app from 2 to 3 and verified by Kubernetes API (Ready: 3/3).",
+     "error": null,
+     "execution_duration_ms": 12008.75973701477,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795619823.6698499,
+     "t_end": 1795619839.270985,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 3,
+     "target_replicas": 5,
+     "confirmed_replicas": 5,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 5, Ready: 3/5, Available: 3/5.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15600.12435913086,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795619893.7280185,
+     "t_end": 1795619909.8649502,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 5,
+     "target_replicas": 7,
+     "confirmed_replicas": 7,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 7, Ready: 5/7, Available: 5/7.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 16135.747194290161,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795619963.6907268,
+     "t_end": 1795619979.450257,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 7,
+     "target_replicas": 9,
+     "confirmed_replicas": 9,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 9, Ready: 7/9, Available: 7/9.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15758.202075958252,
+     "patch_applied": true
+    }
+   ],
+   "kp_internal_verified": [
+    1,
+    4
+   ],
+   "reaction_s_first_out": 11.01,
+   "scalein_s_first_in": null,
+   "load_onset_s": null,
+   "profile": {
+    "name": "sustained_high",
+    "dur": 240,
+    "schedule": [
+     [
+      0,
+      240,
+      8
+     ]
+    ],
+    "onset": null,
+    "drop_t": null
+   },
+   "seed": 357,
+   "pod_connected_all_samples": true,
+   "_file": "final_sustained_high_p1_KubePilot.json"
+  },
+  {
+   "scenario": "variable",
+   "system": "HPA",
+   "trial": 1,
+   "duration_s": 240,
+   "t0_epoch": 1795618446.1410186,
+   "initial_replicas": 2,
+   "final_replicas": 9,
+   "peak_replicas": 9,
+   "ownership": {
+    "hpa_present": true,
+    "kubepilot_live": false
+   },
+   "hpa_present_at_end": true,
+   "scaling_events": [
+    {
+     "t": 89.1,
+     "from": 2,
+     "to": 4,
+     "dir": 1,
+     "exec_time_s": 20.180000000000007,
+     "verified": true
+    },
+    {
+     "t": 209.38,
+     "from": 4,
+     "to": 8,
+     "dir": 1,
+     "exec_time_s": null,
+     "verified": false
+    },
+    {
+     "t": 224.76,
+     "from": 8,
+     "to": 9,
+     "dir": 1,
+     "exec_time_s": null,
+     "verified": false
+    }
+   ],
+   "n_events": 3,
+   "telemetry_coverage": 1.0,
+   "telemetry_valid": true,
+   "m1_decision_latency_ms_mean": null,
+   "m1_decision_latency_ms_median": null,
+   "m1_decision_latency_ms_max": null,
+   "controller_cycles": null,
+   "m2_exec_time_s_mean": 20.180000000000007,
+   "m2_exec_time_s_first_out": 20.180000000000007,
+   "m3_resp_ms_mean": 85.43660914320314,
+   "m3_resp_ms_p50": 73.89,
+   "m3_resp_ms_p95": 202.759,
+   "m3_resp_ms_p99": 507.98720000000003,
+   "m3_light_resp_ms_mean": 23.849732868757258,
+   "m3_light_resp_ms_p95": 100.83,
+   "m4_throughput_rps": 13.7625,
+   "m5_error_rate_pct": 0.0,
+   "total_requests": 3303,
+   "failed_requests": 0,
+   "m6_cpu_pct_mean": 115.08786320122667,
+   "m6_cpu_pct_peak": 168.16758265848702,
+   "m7_mem_pct_mean": null,
+   "m7_mem_pct_peak": null,
+   "m8_reversals": 0,
+   "m9_verified_events": 1,
+   "m9_total_events": 3,
+   "m9_verification_success_pct": 33.33333333333333,
+   "kp_internal_executions": null,
+   "kp_internal_verified": null,
+   "reaction_s_first_out": 59.099999999999994,
+   "scalein_s_first_in": null,
+   "load_onset_s": 30,
+   "profile": {
+    "name": "variable",
+    "dur": 240,
+    "schedule": [
+     [
+      0,
+      30,
+      2
+     ],
+     [
+      30,
+      60,
+      5
+     ],
+     [
+      60,
+      90,
+      1
+     ],
+     [
+      90,
+      120,
+      8
+     ],
+     [
+      120,
+      150,
+      7
+     ],
+     [
+      150,
+      180,
+      7
+     ],
+     [
+      180,
+      210,
+      8
+     ],
+     [
+      210,
+      240,
+      8
+     ]
+    ],
+    "onset": 30,
+    "drop_t": 30
+   },
+   "seed": 357,
+   "pod_connected_all_samples": true,
+   "_file": "final_variable_p1_HPA.json"
+  },
+  {
+   "scenario": "variable",
+   "system": "KubePilot",
+   "trial": 1,
+   "duration_s": 240,
+   "t0_epoch": 1795618137.0958822,
+   "initial_replicas": 2,
+   "final_replicas": 8,
+   "peak_replicas": 8,
+   "ownership": {
+    "hpa_present": false,
+    "kubepilot_live": true
+   },
+   "hpa_present_at_end": false,
+   "scaling_events": [
+    {
+     "t": 51.03,
+     "from": 2,
+     "to": 4,
+     "dir": 1,
+     "exec_time_s": 33.06999999999999,
+     "verified": true
+    },
+    {
+     "t": 121.12,
+     "from": 4,
+     "to": 6,
+     "dir": 1,
+     "exec_time_s": 53.639999999999986,
+     "verified": true
+    },
+    {
+     "t": 190.77,
+     "from": 6,
+     "to": 8,
+     "dir": 1,
+     "exec_time_s": 37.76999999999998,
+     "verified": true
+    }
+   ],
+   "n_events": 3,
+   "telemetry_coverage": 0.996,
+   "telemetry_valid": true,
+   "m1_decision_latency_ms_mean": 271.61363199935295,
+   "m1_decision_latency_ms_median": 96.6309999639634,
+   "m1_decision_latency_ms_max": 2146.479300019564,
+   "controller_cycles": 25,
+   "m2_exec_time_s_mean": 41.49333333333332,
+   "m2_exec_time_s_first_out": 33.06999999999999,
+   "m3_resp_ms_mean": 81.65766889835666,
+   "m3_resp_ms_p50": 71.25999999999999,
+   "m3_resp_ms_p95": 199.32,
+   "m3_resp_ms_p99": 397.0145,
+   "m3_light_resp_ms_mean": 21.593420118343197,
+   "m3_light_resp_ms_p95": 99.71799999999996,
+   "m4_throughput_rps": 13.691666666666666,
+   "m5_error_rate_pct": 0.0,
+   "total_requests": 3286,
+   "failed_requests": 0,
+   "m6_cpu_pct_mean": 125.22153966679662,
+   "m6_cpu_pct_peak": 206.18903927610873,
+   "m7_mem_pct_mean": null,
+   "m7_mem_pct_peak": null,
+   "m8_reversals": 0,
+   "m9_verified_events": 3,
+   "m9_total_events": 3,
+   "m9_verification_success_pct": 100.0,
+   "kp_internal_executions": [
+    {
+     "t_start": 1795618187.5395591,
+     "t_end": 1795618203.4523656,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 2,
+     "target_replicas": 4,
+     "confirmed_replicas": 4,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 4, Ready: 2/4, Available: 2/4.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15911.925792694092,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795618257.414834,
+     "t_end": 1795618273.1002512,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 4,
+     "target_replicas": 6,
+     "confirmed_replicas": 6,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 6, Ready: 4/6, Available: 4/6.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15684.547424316406,
+     "patch_applied": true
+    },
+    {
+     "t_start": 1795618327.3160594,
+     "t_end": 1795618342.9812717,
+     "success": false,
+     "dry_run": false,
+     "initial_replicas": 6,
+     "target_replicas": 8,
+     "confirmed_replicas": 8,
+     "action_type": "SCALE_OUT",
+     "message": "Scaling patch sent, but pod readiness verification timed out. Desired: 8, Ready: 6/8, Available: 6/8.",
+     "error": "VerificationTimeout",
+     "execution_duration_ms": 15663.720846176147,
+     "patch_applied": true
+    }
+   ],
+   "kp_internal_verified": [
+    0,
+    3
+   ],
+   "reaction_s_first_out": 21.03,
+   "scalein_s_first_in": null,
+   "load_onset_s": 30,
+   "profile": {
+    "name": "variable",
+    "dur": 240,
+    "schedule": [
+     [
+      0,
+      30,
+      2
+     ],
+     [
+      30,
+      60,
+      5
+     ],
+     [
+      60,
+      90,
+      1
+     ],
+     [
+      90,
+      120,
+      8
+     ],
+     [
+      120,
+      150,
+      7
+     ],
+     [
+      150,
+      180,
+      7
+     ],
+     [
+      180,
+      210,
+      8
+     ],
+     [
+      210,
+      240,
+      8
+     ]
+    ],
+    "onset": 30,
+    "drop_t": 30
+   },
+   "seed": 357,
+   "pod_connected_all_samples": true,
+   "_file": "final_variable_p1_KubePilot.json"
+  }
+ ],
+ "excluded_trials": []
+}

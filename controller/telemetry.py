@@ -308,6 +308,24 @@ class PrometheusTelemetryProvider:
                     error_message=f"Non-finite metric value ({val_str}) rejected by telemetry safety validation.",
                 )
 
+            # Strict negative value rejection for physical utilization & rate metrics
+            if parsed_value < 0.0 and metric_name in (
+                "cpu_utilization_percent",
+                "memory_utilization_percent",
+                "http_requests_per_second",
+            ):
+                return MetricSample(
+                    metric_name=metric_name,
+                    value=None,
+                    timestamp=metric_timestamp,
+                    status=MetricStatus.INVALID,
+                    source="prometheus",
+                    query=query,
+                    unit=unit,
+                    freshness_seconds=max(0.0, now - metric_timestamp),
+                    error_message=f"Negative metric value ({val_str}) rejected by telemetry safety validation for '{metric_name}'.",
+                )
+
             # Staleness verification
             age_seconds = max(0.0, now - metric_timestamp)
             target_str = sample_item.get("metric", {}).get("instance", "")
@@ -439,29 +457,51 @@ class SimulatedTelemetryProvider:
 
 def build_metric_queries(namespace: str, deployment: str, pod_cpu_request_cores: float = 0.1) -> Dict[str, str]:
     """
-    Generates standard PromQL queries targeted at the application workload.
-    Calculates CPU utilization relative to CPU Requests (matching Kubernetes HPA semantics:
-    75% of request = 75m).
-    Supports fallback to container limits, quota, and application-level instrumentation.
+    Generates strict PromQL queries for the target workload. Exactly ONE definition per metric:
+    there are deliberately no `or` fallbacks that would silently change units or semantics; if the
+    series is absent the query returns no data and the sample is reported MISSING (fail-closed).
+
+    - cpu_utilization_percent: container CPU cores / (pod count * CPU request) * 100, i.e. percent of
+      request (HPA 'Utilization' semantics). Uses `max by (pod)` to eliminate double counting when
+      cAdvisor exports both container and pod-cgroup series. The pause container is excluded. Pods are
+      counted from series that have a live rate, so terminated pods (whose instant series linger ~5 min
+      and inflate the denominator) are not counted. `pod_cpu_request_cores` must come from the
+      Deployment's actual request (see KubernetesExecutor.get_pod_cpu_request_cores).
+    - memory_utilization_percent: working set / memory limit of the workload's containers, using
+      `max by (pod)` to prevent double counting container and pod-cgroup series.
+    - http_requests_per_second: request rate PER POD (total rate / number of active reporting pods,
+      ignoring terminated pods via live rate series).
     """
+    if pod_cpu_request_cores is None or pod_cpu_request_cores <= 0.0 or not math.isfinite(pod_cpu_request_cores):
+        raise ValueError(
+            f"pod_cpu_request_cores must be a positive finite number (got {pod_cpu_request_cores})"
+        )
+
+    # NOTE: on the validated Minikube/containerd cAdvisor, series carry NO `container` label (pod-level
+    # cgroup only), so `container!=""` would match nothing. `container!="POD"` matches label-less series
+    # and still excludes the pause container on clusters that do label it.
+    cpu_sel = f'namespace="{namespace}", pod=~"{deployment}-.*", container!="POD"'
+    app_sel = f'namespace="{namespace}", pod=~"{deployment}-.*"'
+    probe_paths = "/healthz|/readyz|/metrics"
     return {
         "cpu_utilization_percent": (
-            f'(sum(rate(container_cpu_usage_seconds_total{{namespace="{namespace}", pod=~"{deployment}-.*"}}[1m])) / '
-            f'(count(count by (pod) (container_cpu_usage_seconds_total{{namespace="{namespace}", pod=~"{deployment}-.*"}})) * {pod_cpu_request_cores}) * 100) '
-            f'or (sum(rate(container_cpu_usage_seconds_total{{namespace="{namespace}", pod=~"{deployment}-.*"}}[1m])) / '
-            f'(sum(container_spec_cpu_quota{{namespace="{namespace}", pod=~"{deployment}-.*"}}) / avg(container_spec_cpu_period{{namespace="{namespace}", pod=~"{deployment}-.*"}})) * 100) '
-            f'or (sum(rate(container_cpu_usage_seconds_total{{namespace="{namespace}", pod=~"{deployment}-.*"}}[1m])) * 100) '
-            f'or sum(sample_app_cpu_utilization_percent{{namespace="{namespace}"}}) '
-            f'or sum(sample_app_cpu_utilization_percent)'
+            f'sum(max by (pod) (rate(container_cpu_usage_seconds_total{{{cpu_sel}}}[1m]))) / '
+            f'(count(count by (pod) (rate(container_cpu_usage_seconds_total{{{cpu_sel}}}[1m]))) * {pod_cpu_request_cores}) * 100'
         ),
         "memory_utilization_percent": (
-            f'(sum(container_memory_working_set_bytes{{namespace="{namespace}", pod=~"{deployment}-.*"}}) / '
-            f'sum(container_spec_memory_limit_bytes{{namespace="{namespace}", pod=~"{deployment}-.*"}}) * 100) '
-            f'or sum(sample_app_memory_utilization_percent{{namespace="{namespace}"}}) '
-            f'or sum(sample_app_memory_utilization_percent)'
+            # Per-pod ratio matched on `pod`, so usage and limit always come from the same pods.
+            # (Summing usage over all pods but limits only over pods exposing a limit series
+            # inflated the value above 100 % after scale-out.)
+            f'sum(max by (pod) (container_memory_working_set_bytes{{{cpu_sel}}}) / on(pod) '
+            f'max by (pod) (container_spec_memory_limit_bytes{{{cpu_sel}}})) / '
+            f'count(max by (pod) (container_memory_working_set_bytes{{{cpu_sel}}}) / on(pod) '
+            f'max by (pod) (container_spec_memory_limit_bytes{{{cpu_sel}}})) * 100'
         ),
         "http_requests_per_second": (
-            f'sum(rate(sample_app_requests_total{{namespace="{namespace}"}}[1m])) '
-            f'or sum(rate(sample_app_requests_total[1m]))'
+            # Probe/scrape traffic is subtracted so health checks never count as workload load.
+            # Probe series exist whenever pods are live, so no fallback value is ever substituted.
+            f'(sum(rate(sample_app_requests_total{{{app_sel}}}[1m])) - '
+            f'sum(rate(sample_app_requests_total{{{app_sel}, endpoint=~"{probe_paths}"}}[1m]))) / '
+            f'count(count by (pod) (rate(sample_app_requests_total{{{app_sel}}}[1m])))'
         ),
     }

@@ -292,3 +292,92 @@ Retrieves the completed benchmark comparison data and time-series metrics.
 }
 ```
 * **Response `503 Service Unavailable`:** Returned if policies have not been loaded or the cluster connection is uninitialized.
+
+---
+
+## 7. Observability & Shadow Mode Endpoints
+
+### 7.1 Prometheus Metrics Exposition
+Exposes Prometheus-formatted operational metrics for the autoscaler control plane.
+
+* **Method:** `GET`
+* **Path:** `/metrics`
+* **Content-Type:** `text/plain; version=0.0.4; charset=utf-8`
+* **Sample Response:**
+```text
+# HELP kubepilot_cycle_duration_seconds Duration of KubePilot controller cycle
+# TYPE kubepilot_cycle_duration_seconds histogram
+kubepilot_cycle_duration_seconds_bucket{le="0.05"} 12
+kubepilot_cycle_duration_seconds_bucket{le="0.1"} 20
+kubepilot_cycle_duration_seconds_bucket{le="+Inf"} 25
+kubepilot_cycle_duration_seconds_count 25
+kubepilot_cycle_duration_seconds_sum 1.842
+
+# HELP kubepilot_scaling_decisions_total Scaling decisions evaluated by action
+# TYPE kubepilot_scaling_decisions_total counter
+kubepilot_scaling_decisions_total{action="HOLD"} 21
+kubepilot_scaling_decisions_total{action="SCALE_OUT"} 4
+kubepilot_scaling_decisions_total{action="SCALE_IN"} 0
+
+# HELP kubepilot_guardrail_rejections_total Scaling proposals rejected or clamped by guardrails
+# TYPE kubepilot_guardrail_rejections_total counter
+kubepilot_guardrail_rejections_total{guardrail="cooldown"} 1
+```
+
+---
+
+### 7.2 Get Shadow Mode State & Evaluations
+Returns current shadow mode activation status, summary agreement counts, recent evaluation comparisons against Native HPA, and explicit limitations statement.
+
+* **Method:** `GET`
+* **Path:** `/api/shadow`
+* **Response `200 OK`:**
+```json
+{
+  "shadow_mode_active": true,
+  "summary": {
+    "total_evaluations": 14,
+    "agree": 8,
+    "diverge_magnitude": 2,
+    "diverge_direction": 0,
+    "kubepilot_lead": 3,
+    "hpa_lead": 1,
+    "independent": 0,
+    "agreement_rate_pct": 57.1
+  },
+  "recent_evaluations": [
+    {
+      "timestamp": 1795423000.0,
+      "kubepilot_proposal": { "action": "SCALE_OUT", "target_replicas": 4 },
+      "hpa_observed": { "desired_replicas": 2, "action": "HOLD" },
+      "comparison": {
+        "outcome": "KUBEPILOT_LEAD",
+        "summary": "KubePilot proposes SCALE_OUT to 4 while HPA remains at HOLD (2)."
+      }
+    }
+  ],
+  "limitations": "Shadow Mode operates as a passive, non-actuating observer..."
+}
+```
+
+---
+
+### 7.3 Toggle Shadow Mode Dynamically
+Enables or disables shadow mode on the controller.
+
+* **Method:** `POST`
+* **Path:** `/api/controls/shadow-mode`
+* **Request Body:**
+```json
+{
+  "enabled": true
+}
+```
+* **Response `200 OK`:**
+```json
+{
+  "status": "success",
+  "shadow_mode": true,
+  "message": "Shadow mode enabled"
+}
+```

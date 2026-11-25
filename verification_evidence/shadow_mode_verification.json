@@ -1,0 +1,13 @@
+{
+  "shadow_mode_enabled": true,
+  "hpa_detected": true,
+  "hpa_name": "sample-web-app",
+  "kubepilot_action": "SCALE_OUT",
+  "kubepilot_target": null,
+  "hpa_action": "SCALE_IN",
+  "outcome": "DIVERGE_DIRECTION",
+  "initial_replicas": 2,
+  "post_cycle_replicas": 2,
+  "zero_mutation_verified": true,
+  "patch_applied": false
+}

@@ -102,6 +102,10 @@ Executes the **Policy-Driven Reactive-Arbitration Heuristic (PRAH)**:
 * Ingests recommendations from all simultaneously triggered policies.
 * Resolves competing recommendations (e.g. scale-out vs. scale-in) by selecting the highest-priority matched policy.
 * Ties between scale-out and scale-in of equal priority are resolved with an availability-first bias (`SCALE_OUT_WINS`).
+* **Direction-Flip Hysteresis & 5% Metric Deadband:** Evaluates candidates attempting to reverse recent scaling direction:
+  - Temporal anti-flapping guard: enforces `min_direction_flip_delay_seconds` (30s) before reversing direction.
+  - Metric deadband guard: suppresses reversals where the triggering metric value does not clear a 5% deadband beyond the threshold ($V < T \times 0.95$ for scale-in; $V > T \times 1.05$ for scale-out), converting borderline reversals into `HOLD`.
+* **Action Cooldown:** Enforces rule-level and controller-level cooldown windows.
 * Produces an unconstrained scaling recommendation tagged with rule metadata, priority score, and trigger rationale.
 
 ### 2.4 Guardrail Engine (`controller/guardrails.py`)
@@ -109,7 +113,7 @@ Enforces cluster stability, operational constraints, and economic bounds:
 * **Absolute Bounds:** Enforces `min_replicas: 2` (preventing single-pod SPOF) and `max_replicas: 10` (preventing cluster resource exhaustion).
 * **Step-Rate Limits:** Enforces `max_scale_step_up: 2` and `max_scale_step_down: 1` to ensure controlled transitions.
 * **Cooldown Timers:** Implements configurable cooldown periods (default: 30-60s) preventing scaling oscillation.
-* **Hysteresis Smoothing:** Maintains a 5% hysteresis band to prevent borderline telemetry values from triggering rapid reverse transitions.
+* **Guardrail Enforcement:** Clamps desired replica counts and blocks actions violating cluster limits.
 
 ### 2.5 Capacity Validator (`controller/capacity_validator.py`)
 Provides lightweight pre-scaling admission validation using live Kubernetes API cluster data:
@@ -143,8 +147,24 @@ Orchestrates the continuous reconciliation loop:
 
 ### 2.8 Decision Logger (`controller/decision_logger.py`)
 Maintains an immutable, append-only audit trail:
-* Writes structured JSON lines to `logs/decisions.jsonl`.
-* Captures timestamp, current replicas, recommended replicas, authorized replicas, execution result, cooldown state, triggered policy names, and telemetry snapshots.
+* Writes structured JSON lines to `data/decisions.jsonl`.
+* Captures timestamp, current replicas, recommended replicas, authorized replicas, execution result, cooldown state, triggered policy names, telemetry snapshots, and shadow mode comparison metadata.
+
+### 2.9 Shadow Evaluator (`controller/shadow.py`)
+Enables zero-mutation evaluation alongside native Kubernetes HPA:
+* Maintains an isolated `shadow_decision_controller: DecisionController` ensuring simulated cooldowns never contaminate live execution state.
+* Evaluates incoming telemetry against policy rules and guardrails in dry-run mode (`is_dry_run = True`, `patch_applied = False`).
+* Queries the live native HPA state via `AutoscalingV2Api` and categorizes the delta into deterministic outcome codes: `AGREE`, `DIVERGE_MAGNITUDE`, `DIVERGE_DIRECTION`, `KUBEPILOT_LEAD`, `HPA_LEAD`, or `INDEPENDENT`.
+* Exposes summary agreement metrics, historical evaluation windows, and an explicit limitations statement via REST API (`GET /api/shadow`).
+
+### 2.10 Controller Observability Exporter (`controller/metrics.py`)
+Exposes Prometheus-compatible metrics on `/metrics` without high-cardinality label risk:
+* `kubepilot_cycle_duration_seconds`: Histogram of controller execution loop latency.
+* `kubepilot_scaling_decisions_total`: Counter partitioned by action (`SCALE_OUT`, `SCALE_IN`, `HOLD`).
+* `kubepilot_decisions_by_policy_total`: Counter tracking triggers per policy rule.
+* `kubepilot_guardrail_rejections_total`: Counter tracking clamped or rejected scaling proposals.
+* `kubepilot_cooldown_active`: Binary gauge (1/0) indicating active scale-out or scale-in cooldown.
+* `kubepilot_metric_status`: Gauge indicating telemetry validity per metric.
 
 ---
 

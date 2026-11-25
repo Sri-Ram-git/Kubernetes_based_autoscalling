@@ -102,13 +102,17 @@ Parses and evaluates declarative YAML rules defined in `policies/scaling-policie
 
 ### 2.4 `controller.decision_controller.DecisionController`
 Implements the **PRAH** algorithm:
-* **`arbitrate(recommendations: List[PolicyRecommendation], current_replicas: int) -> Decision`**:
+* **`compute_decision(...) -> Decision` / `arbitrate(...) -> Decision`**:
   * Sorts recommendations by priority weight (1 to 100).
   * If both scale-up and scale-down rules trigger simultaneously:
-    * Selects the **scale-up** action to prioritize service availability and SLA protection.
+    * Selects the **scale-up** action to prioritize service availability and SLA protection (`SCALE_OUT_WINS`).
     * Chooses the highest replica target among competing scale-up rules.
   * If only scale-down rules trigger:
     * Selects the conservative scale-down target to prevent undershoot.
+  * **Direction-Flip Hysteresis & 5% Metric Deadband:** When a candidate action reverses previous scaling direction (`scale_out` -> `scale_in` or `scale_in` -> `scale_out`):
+    - Flap delay check: suppresses reversal if time elapsed since previous action is less than `min_direction_flip_delay_seconds` (30s).
+    - Metric deadband check: requires observed metric to clear a 5% deadband beyond the threshold ($V < T \times 0.95$ for scale-in; $V > T \times 1.05$ for scale-out). Borderline reversals within the deadband are converted to `HOLD`.
+  * **Cooldown Enforcement:** Checks rule cooldown and controller-level action cooldown.
   * Calculates a composite confidence score based on condition margin and rule weight:
     $$\text{confidence} = \min\left(1.0, 0.5 + 0.5 \times \frac{|\text{observed} - \text{threshold}|}{\text{threshold}}\right)$$
 

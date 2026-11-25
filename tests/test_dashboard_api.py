@@ -67,7 +67,8 @@ def test_api_status_endpoint(client):
     res = client.get("/api/status")
     assert res.status_code == 200
     data = res.get_json()
-    assert data["controller_running"] is True
+    # No autonomous controller publishes into the isolated test log directory.
+    assert data["controller_running"] is False
     assert "connectivity" in data
     assert "kubernetes" in data["connectivity"]
     assert "prometheus" in data["connectivity"]
@@ -380,3 +381,103 @@ def test_api_capacity_endpoint(client):
     assert "is_sufficient" in data
     assert "disclaimer" in data
     assert "evaluated_nodes" in data
+
+
+def test_policy_delete_success_persists_and_reloads(client, monkeypatch):
+    """Deletes an existing policy, confirming atomic file removal and engine reload."""
+    original_path = dashboard_module.controller.config.policies_path
+    policy_path = Path("tests") / ".policy-delete-regression.yaml"
+    policy_path.write_text(Path(original_path).read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(dashboard_module.controller.config, "policies_path", str(policy_path))
+    dashboard_module.controller.reload_policies()
+
+    try:
+        # First ensure we have a distinct policy to delete
+        payload = {
+            "id": "DELETE_TARGET_POLICY",
+            "name": "Policy to be deleted",
+            "metric": "cpu_utilization_percent",
+            "operator": ">",
+            "threshold": 92,
+            "priority": 15,
+            "action": "SCALE_OUT",
+            "replica_delta": 1,
+            "duration_seconds": 0,
+            "cooldown_seconds": 15,
+            "enabled": True,
+        }
+        create_res = client.post("/api/policies", json=payload)
+        assert create_res.status_code == 201
+
+        # Verify it exists in engine
+        assert any(r.id == "DELETE_TARGET_POLICY" for r in dashboard_module.controller.policy_engine.rules)
+
+        # Send DELETE
+        del_res = client.delete("/api/policies/DELETE_TARGET_POLICY")
+        assert del_res.status_code == 200
+        del_data = del_res.get_json()
+        assert del_data["success"] is True
+        assert del_data["policy_id"] == "DELETE_TARGET_POLICY"
+
+        # Verify removed from file on disk
+        saved = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+        assert not any(p["id"] == "DELETE_TARGET_POLICY" for p in saved.get("policies", []))
+
+        # Verify removed from active controller engine
+        assert not any(r.id == "DELETE_TARGET_POLICY" for r in dashboard_module.controller.policy_engine.rules)
+
+        # Verify removed from a newly instantiated engine
+        fresh_engine = PolicyEngine(str(policy_path))
+        assert not any(r.id == "DELETE_TARGET_POLICY" for r in fresh_engine.rules)
+    finally:
+        dashboard_module.controller.config.policies_path = original_path
+        dashboard_module.controller.reload_policies()
+        policy_path.unlink(missing_ok=True)
+
+
+def test_policy_delete_nonexistent_returns_404(client):
+    """Attempting to delete a non-existent policy ID must return 404."""
+    del_res = client.delete("/api/policies/NON_EXISTENT_POLICY_ABCXYZ")
+    assert del_res.status_code == 404
+    data = del_res.get_json()
+    assert "error" in data
+    assert "not found" in data["error"].lower()
+
+
+def test_policy_delete_last_remaining_policy_rejected(client, monkeypatch):
+    """Attempting to delete the last remaining policy must return 400 Bad Request."""
+    original_path = dashboard_module.controller.config.policies_path
+    policy_path = Path("tests") / ".policy-single-delete-regression.yaml"
+    single_policy = {
+        "version": "1.0",
+        "target": {"deployment": "sample-web-app", "namespace": "autoscaling-demo"},
+        "policies": [
+            {
+                "id": "ONLY_ONE_POLICY",
+                "name": "Sole Policy",
+                "metric": "cpu_utilization_percent",
+                "operator": ">",
+                "threshold": 80,
+                "priority": 50,
+                "action": "SCALE_OUT",
+                "replica_delta": 1,
+                "duration_seconds": 0,
+                "cooldown_seconds": 60,
+                "enabled": True,
+            }
+        ],
+    }
+    policy_path.write_text(yaml.safe_dump(single_policy), encoding="utf-8")
+    monkeypatch.setattr(dashboard_module.controller.config, "policies_path", str(policy_path))
+    dashboard_module.controller.reload_policies()
+
+    try:
+        del_res = client.delete("/api/policies/ONLY_ONE_POLICY")
+        assert del_res.status_code == 400
+        data = del_res.get_json()
+        assert "error" in data
+        assert "Cannot delete the last remaining policy" in data["error"]
+    finally:
+        dashboard_module.controller.config.policies_path = original_path
+        dashboard_module.controller.reload_policies()
+        policy_path.unlink(missing_ok=True)

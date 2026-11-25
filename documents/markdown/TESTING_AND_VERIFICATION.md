@@ -2,21 +2,29 @@
 
 ## 1. Test Suite Architecture
 
-KubePilot incorporates a comprehensive automated test suite spanning unit tests, integration tests, API contract tests, and regression safety tests. The test suite is organized into 9 dedicated test modules containing **102 automated test cases**.
+KubePilot incorporates a comprehensive automated test suite spanning unit tests, integration tests, API contract tests, safety guardrails, and regression verification. The test suite is organized into 17 dedicated test modules containing **187 automated test cases**:
 
 ```
 tests/
-├── test_telemetry.py           # 12 tests: Prometheus ingestion, fallback, mocks
-├── test_policy_engine.py       # 14 tests: YAML parsing, rule conditions, reset
-├── test_decision_controller.py # 15 tests: PRAH arbitration, confidence scoring
-├── test_guardrails.py          # 14 tests: Min/Max bounds, step limits, cooldowns
-├── test_hysteresis.py          # 10 tests: Sliding window smoothing & flapping
-├── test_kubernetes_executor.py # 11 tests: K8s client, scale patching, pod inspection
-├── test_dashboard_api.py       # 13 tests: REST routes, health/readiness, status codes
-├── test_experiments.py         #  6 tests: Workload generator & benchmark runner
-└── test_fixes_regression.py    #  7 tests: Regression guards for resolved bugs
+├── test_controller_phase1_correctness.py #  8 tests: Cooldowns, non-blocking polling, hysteresis
+├── test_telemetry_phase2_correctness.py  # 12 tests: Deduplicated PromQL, per-pod RPS, staleness
+├── test_scaling_safety_phase3.py         #  8 tests: Consensus, projected utilization, flip delay
+├── test_deployment_phase4.py             #  8 tests: RBAC scoping, PVC dependencies, fail-closed safety
+├── test_observability_phase5.py          #  8 tests: Prometheus /metrics exposition, latencies, counters
+├── test_shadow_mode_phase7.py            #  6 tests: Isolated simulation state, HPA peer detection
+├── test_capacity_validator.py            # 12 tests: Headroom admission, cordon, taints, CoreV1 fallback
+├── test_decision_controller.py           # 15 tests: PRAH arbitration, confidence, tie-breaking
+├── test_guardrails.py                    # 14 tests: Min/Max bounds, step limits, cooldown checks
+├── test_hysteresis.py                    # 10 tests: Sliding window smoothing & flapping dampening
+├── test_kubernetes_executor.py           # 11 tests: Scale subresource patching, pod readiness polling
+├── test_policy_engine.py                 # 14 tests: YAML parsing, relational operators, hot reloads
+├── test_telemetry.py                     # 12 tests: Prometheus vector queries, JSON parsing, fallback
+├── test_dashboard_api.py                 # 28 tests: REST routes, live controls, policy CRUD, health
+├── test_experiments.py                   #  6 tests: Workload generator, benchmark runner lifecycle
+├── test_fixes_regression.py              #  7 tests: Regression guards for live deployment mutations
+└── test_research_fixes.py                # 13 tests: Empirical research fixes and query verification
 ---------------------------------------------------------------------------------
-Total: 102 Passing Automated Tests (100% Pass Rate)
+Total: 187 Passing Automated Tests (100% Pass Rate)
 ```
 
 ---

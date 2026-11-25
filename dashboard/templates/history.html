@@ -1,1 +1,92 @@
-{% extends "base.html" %}{% block content %}<section class="section-block"><div class="section-heading"><div><div class="eyebrow">Controller audit</div><h2>Execution history</h2><p class="panel-subtitle">Records returned by the controller decision logger. No synthetic history is added.</p></div><span class="badge" id="history-count-badge">0 records</span></div></section><section class="panel"><div class="table-wrap"><table class="data-table" id="history-table"><thead><tr><th>Time (UTC)</th><th>Action</th><th>Replicas</th><th>Mode</th><th>Policy</th><th>Guardrail</th><th>Outcome</th></tr></thead><tbody id="history-table-body"><tr><td colspan="7" class="empty-state">No execution records logged yet.</td></tr></tbody></table></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">Controller audit & explainability</div>
+      <h2>Execution history & decision traces</h2>
+      <p class="panel-subtitle">Complete, explainable autoscaling decisions with policy evaluations, rejection reasons, guardrails, and verification states.</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge" id="history-count-badge">0 records</span>
+      <button class="btn btn-quiet" onclick="triggerManualRefresh()" title="Refresh records">↻ Refresh</button>
+    </div>
+  </div>
+</section>
+
+<!-- Timeline ribbon showing recent decisions chronologically -->
+<section class="panel" style="margin-bottom: 14px;">
+  <div class="timeline-ribbon" id="history-timeline-ribbon">
+    <span class="timeline-ribbon-label">Recent Timeline:</span>
+    <span class="muted" style="font-size: 11px;">Loading decision timeline…</span>
+  </div>
+</section>
+
+<!-- Filter strip for instant client-side filtering -->
+<section class="panel">
+  <div class="filter-strip">
+    <div class="filter-group">
+      <label for="filter-action">Action:</label>
+      <select id="filter-action" onchange="filterHistory()">
+        <option value="">All Actions</option>
+        <option value="SCALE_OUT">SCALE_OUT</option>
+        <option value="SCALE_IN">SCALE_IN</option>
+        <option value="HOLD">HOLD</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="filter-status">Status:</label>
+      <select id="filter-status" onchange="filterHistory()">
+        <option value="">All Statuses</option>
+        <option value="VERIFIED">VERIFIED</option>
+        <option value="EXECUTED">EXECUTED</option>
+        <option value="DRY_RUN">DRY_RUN</option>
+        <option value="BLOCKED">BLOCKED</option>
+        <option value="FAILED">FAILED</option>
+        <option value="HOLD">HOLD</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="filter-source">Source:</label>
+      <select id="filter-source" onchange="filterHistory()">
+        <option value="">All Sources</option>
+        <option value="LIVE_CONTROLLER">LIVE_CONTROLLER</option>
+        <option value="SIMULATED">SIMULATED</option>
+        <option value="MANUAL">MANUAL</option>
+      </select>
+    </div>
+
+    <div class="filter-group" style="flex: 1;">
+      <label for="filter-search">Search:</label>
+      <input type="text" id="filter-search" placeholder="Search by policy, action, explanation..." oninput="filterHistory()">
+    </div>
+
+    <div class="filter-group">
+      <button class="btn btn-quiet" onclick="resetHistoryFilters()">Reset filters</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table" id="history-table">
+      <thead>
+        <tr>
+          <th>Time (UTC)</th>
+          <th>Trace ID</th>
+          <th>Action</th>
+          <th>Replicas</th>
+          <th>Source / Mode</th>
+          <th>Selected Policy</th>
+          <th>Guardrail</th>
+          <th>Verification</th>
+          <th>Inspect</th>
+        </tr>
+      </thead>
+      <tbody id="history-table-body">
+        <tr><td colspan="9" class="empty-state">No execution records logged yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

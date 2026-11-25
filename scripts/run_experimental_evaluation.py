@@ -129,7 +129,8 @@ class Rig:
         t_end = time.time() + 180
         while time.time() < t_end:
             st = self.state()
-            if st.desired_replicas == 2 and st.ready_replicas == 2 and len(st.pods) == 2:
+            ready_pods = [p for p in st.pods if p.get('ready', False)]
+            if st.desired_replicas == 2 and st.ready_replicas == 2 and (len(st.pods) == 2 or len(ready_pods) == 2):
                 break
             time.sleep(1)
         t_end = time.time() + 240
@@ -143,6 +144,7 @@ class Rig:
 
 
 def start_loadgen(spec):
+    sh(f"kubectl exec -n {NS} {POD} -- rm -f /tmp/lg_result.json")
     p = subprocess.Popen(["kubectl", "exec", "-i", "-n", NS, POD, "--", "python", "-u", "/tmp/lg.py"],
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     p.stdin.write(json.dumps(spec) + "\n"); p.stdin.flush()
@@ -152,7 +154,7 @@ def start_loadgen(spec):
     return p, t0
 
 
-def run_trial(rig, prof, system, n, seed):
+def run_trial(rig, prof, system, n, seed, tag=""):
     sc, dur, onset = prof['name'], prof['dur'], prof['onset']
     if not rig.c.executor.is_connected()[0]:
         rig.c.executor._initialize_client()
@@ -205,7 +207,23 @@ def run_trial(rig, prof, system, n, seed):
     stop.set()
     if th: th.join(timeout=30)
     out, _ = proc.communicate(timeout=60)
-    res = json.loads([l for l in out.splitlines() if l.startswith("RESULT:")][0][7:])
+    rl = [l for l in out.splitlines() if l.startswith("RESULT:")]
+    if not rl:
+        cat_res = sh(f"kubectl exec -n {NS} {POD} -- cat /tmp/lg_result.json")
+        if cat_res.returncode == 0 and cat_res.stdout.strip():
+            try:
+                _ = json.loads(cat_res.stdout)
+                rl = ["RESULT:" + cat_res.stdout]
+            except Exception:
+                pass
+    if not rl:  # load generator stream lost (e.g. kubectl exec dropped): trial invalid, preserved as excluded
+        (OUT / "excluded_trials").mkdir(exist_ok=True)
+        json.dump({"scenario": sc, "system": system, "trial": n, "reason": "loadgen output lost", "samples": samples},
+                  open(OUT / "excluded_trials" / f"{sc}_p{n}_{system}_loadgen_lost.json", "w"))
+        sh(f"kubectl delete hpa {DEP} -n {NS} --ignore-not-found=true"); rig.c.set_live_execution(False)
+        return {"telemetry_valid": False, "peak_replicas": 0, "final_replicas": 0, "n_events": 0, "m8_reversals": 0,
+                "m3_resp_ms_mean": 0, "m5_error_rate_pct": 0, "m6_cpu_pct_mean": 0, "telemetry_coverage": 0, "_lost": True}
+    res = json.loads(rl[0][7:])
     reqs = res["requests"]
     final = rig.state().desired_replicas
     hpa_end = rig.hpa_present()
@@ -214,7 +232,7 @@ def run_trial(rig, prof, system, n, seed):
     rec['profile'] = prof; rec['seed'] = seed
     rec['pod_connected_all_samples'] = all(x['connected'] for x in samples)
     rec['telemetry_valid'] = rec['telemetry_valid'] and rec['pod_connected_all_samples']
-    save(rec, samples, reqs)
+    save(rec, samples, reqs, tag=tag)
     return rec
 
 
@@ -274,8 +292,9 @@ def summarize(sc, system, n, dur, onset, init, final, samples, reqs, rig, t0, ow
     }
 
 
-def save(rec, samples, reqs):
-    base = f"{rec['scenario']}_p{rec['trial']}_{rec['system']}"
+def save(rec, samples, reqs, tag=""):
+    prefix = f"{tag}_" if tag else ""
+    base = f"{prefix}{rec['scenario']}_p{rec['trial']}_{rec['system']}"
     with open(RAW / f"{base}.json", "w") as f:
         json.dump({"summary": rec, "samples": samples, "requests_fields": ["t_rel_s", "latency_ms", "ok", "status", "kind"], "requests": reqs}, f)
     with open(RAW / f"{base}_samples.csv", "w", newline="") as f:
@@ -300,46 +319,75 @@ def ensure_loadgen_pod():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=357)
-    ap.add_argument("--pairs", type=int, default=2)
+    ap.add_argument("--pairs", type=int, default=1)
+    ap.add_argument("--scenarios", type=str, default="spike", help="Comma-separated scenarios, e.g. spike,variable")
+    ap.add_argument("--systems", type=str, default="HPA,KubePilot", help="Comma-separated systems to evaluate")
+    ap.add_argument("--tag", type=str, default="phase6", help="Prefix tag for saved trial files")
+    ap.add_argument("--force", action="store_true", help="Re-run trial even if target file exists")
+    ap.add_argument("--scale-controller-pod", action="store_true", default=True, help="Temporarily scale in-cluster controller to 0")
     a = ap.parse_args()
+
+    selected_scenarios = [s.strip() for s in a.scenarios.split(",") if s.strip()]
+    selected_systems = [s.strip() for s in a.systems.split(",") if s.strip()]
+
     ensure_loadgen_pod()
     rig = Rig()
     ok, msg = rig.c.prometheus_provider.check_connection()
     if not ok:
         sys.exit(f"STOP: Prometheus not reachable: {msg}")
-    master = np.random.default_rng(a.seed)
-    plan = [(pn, p) for p in range(1, a.pairs + 1) for pn in PROFILES]
-    order = list(master.permutation(len(plan)))
-    plan = [plan[i] for i in order]
-    items = []
-    for pn, p in plan:
-        prof = make_profile(pn, np.random.default_rng([a.seed, PROFILES.index(pn), p]))
-        sysorder = ["HPA", "KubePilot"] if master.random() < 0.5 else ["KubePilot", "HPA"]
-        items.append({"profile": prof, "pair": p, "system_order": sysorder})
-    json.dump({"seed": a.seed, "pairs": a.pairs, "plan": items}, open(OUT / "run_plan.json", "w"), indent=1)
-    for it in items:
-        prof, n = it["profile"], it["pair"]
-        for system in it["system_order"]:
-            if (RAW / f"{prof['name']}_p{n}_{system}.json").exists():
-                continue
-            t = time.time()
-            r = run_trial(rig, prof, system, n, a.seed)
-            print(f"[{datetime.now():%H:%M:%S}] {prof['name']} {system} p{n} sched={prof['schedule']}: peak={r['peak_replicas']} final={r['final_replicas']} "
-                  f"events={r['n_events']} rev={r['m8_reversals']} resp={r['m3_resp_ms_mean']:.0f}ms err={r['m5_error_rate_pct']:.1f}% "
-                  f"cpu={r['m6_cpu_pct_mean']:.0f} cov={r['telemetry_coverage']} valid={r['telemetry_valid']} ({time.time()-t:.0f}s)", flush=True)
-            if not r["telemetry_valid"]:
-                # invalid trial: preserve raw data separately, never count it; abort only on repeated failure
-                import shutil
-                (OUT / "excluded_trials").mkdir(exist_ok=True)
-                for f_ in RAW.glob(f"{prof['name']}_p{n}_{system}*"):
-                    shutil.move(str(f_), str(OUT / "excluded_trials" / f_.name))
-                bad = globals().get("_BAD", 0) + 1; globals()["_BAD"] = bad
-                if bad >= 3:
-                    sys.exit("STOP: 3 invalid trials - environment unstable")
-            else:
-                globals()["_BAD"] = 0
-    rig.c.set_live_execution(False)
-    sh(f"kubectl delete hpa {DEP} -n {NS} --ignore-not-found=true"); sh(f"kubectl scale deployment {DEP} -n {NS} --replicas=2")
+
+    if a.scale_controller_pod:
+        print("[INFO] Temporarily scaling in-cluster autoscaling-controller deployment to 0 replicas to prevent interference...", flush=True)
+        sh(f"kubectl scale deployment autoscaling-controller -n {NS} --replicas=0")
+        time.sleep(3)
+
+    try:
+        master = np.random.default_rng(a.seed)
+        plan = [(pn, p) for p in range(1, a.pairs + 1) for pn in selected_scenarios]
+        order = list(master.permutation(len(plan)))
+        plan = [plan[i] for i in order]
+        items = []
+        for pn, p in plan:
+            prof = make_profile(pn, np.random.default_rng([a.seed, PROFILES.index(pn) if pn in PROFILES else 0, p]))
+            sysorder = [s for s in selected_systems]
+            if len(sysorder) > 1 and master.random() < 0.5:
+                sysorder.reverse()
+            items.append({"profile": prof, "pair": p, "system_order": sysorder})
+
+        plan_filename = f"{a.tag}_run_plan.json" if a.tag else "run_plan.json"
+        json.dump({"seed": a.seed, "pairs": a.pairs, "scenarios": selected_scenarios, "systems": selected_systems, "tag": a.tag, "plan": items},
+                  open(OUT / plan_filename, "w"), indent=1)
+
+        for it in items:
+            prof, n = it["profile"], it["pair"]
+            for system in it["system_order"]:
+                prefix = f"{a.tag}_" if a.tag else ""
+                target_file = RAW / f"{prefix}{prof['name']}_p{n}_{system}.json"
+                if target_file.exists() and not a.force:
+                    print(f"Skipping existing trial: {target_file.name}", flush=True)
+                    continue
+                t = time.time()
+                r = run_trial(rig, prof, system, n, a.seed, tag=a.tag)
+                print(f"[{datetime.now():%H:%M:%S}] {prof['name']} {system} p{n} sched={prof['schedule']}: peak={r['peak_replicas']} final={r['final_replicas']} "
+                      f"events={r['n_events']} rev={r['m8_reversals']} resp={r['m3_resp_ms_mean']:.0f}ms err={r['m5_error_rate_pct']:.1f}% "
+                      f"cpu={r['m6_cpu_pct_mean']:.0f} cov={r['telemetry_coverage']} valid={r['telemetry_valid']} ({time.time()-t:.0f}s)", flush=True)
+                if not r["telemetry_valid"]:
+                    import shutil
+                    (OUT / "excluded_trials").mkdir(exist_ok=True)
+                    for f_ in ([] if r.get('_lost') else RAW.glob(f"{prefix}{prof['name']}_p{n}_{system}*")):
+                        shutil.move(str(f_), str(OUT / "excluded_trials" / f_.name))
+                    bad = globals().get("_BAD", 0) + 1; globals()["_BAD"] = bad
+                    if bad >= 3:
+                        sys.exit("STOP: 3 invalid trials - environment unstable")
+                else:
+                    globals()["_BAD"] = 0
+    finally:
+        rig.c.set_live_execution(False)
+        sh(f"kubectl delete hpa {DEP} -n {NS} --ignore-not-found=true")
+        sh(f"kubectl scale deployment {DEP} -n {NS} --replicas=2")
+        if a.scale_controller_pod:
+            print("[INFO] Restoring in-cluster autoscaling-controller deployment to 1 replica...", flush=True)
+            sh(f"kubectl scale deployment autoscaling-controller -n {NS} --replicas=1")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,14 @@
+# Keep the build context to what the Dockerfile copies
+.git
+**/__pycache__
+**/*.pyc
+*.zip
+logs
+data
+monitoring
+tests
+research*
+verification_evidence
+IEEE_Research_Evidence_Package*
+experimental_evaluation/figures
+experimental_evaluation/datasets

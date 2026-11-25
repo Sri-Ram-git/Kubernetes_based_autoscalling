@@ -10,6 +10,8 @@ guardrails:
   max_scale_step_down: 1
   cooldown_seconds: 60
   hysteresis_band_percent: 5.0
+  min_direction_flip_delay_seconds: 30.0
+  require_scale_in_consensus: true
   dry_run_default: true
 fallback_behavior:
   on_missing_metrics: HOLD

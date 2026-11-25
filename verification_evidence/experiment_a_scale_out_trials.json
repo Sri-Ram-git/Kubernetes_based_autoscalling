@@ -1,0 +1,117 @@
+[
+  {
+    "trial_id": "scale_out_trial_1",
+    "timestamp_start": "2026-11-23T14:43:18.806823+00:00",
+    "timestamp_end": "2026-11-23T14:43:32.855686+00:00",
+    "duration_ms": 13914.665699005127,
+    "initial_replicas": 2,
+    "initial_ready": 2,
+    "target_replicas": 4,
+    "policy_triggered": "CPU_CRITICAL_SPIKE",
+    "action": "SCALE_OUT",
+    "guardrail_action": "EXECUTE",
+    "patch_applied": true,
+    "confirmed_replicas": 4,
+    "k8s_observed_desired": 4,
+    "k8s_observed_ready": 4,
+    "pods_observed": [
+      "sample-web-app-67b459b545-5rf6v",
+      "sample-web-app-67b459b545-8s94l",
+      "sample-web-app-67b459b545-hw9qv",
+      "sample-web-app-67b459b545-ncplv"
+    ],
+    "success": true
+  },
+  {
+    "trial_id": "scale_out_trial_2",
+    "timestamp_start": "2026-11-23T14:43:35.136264+00:00",
+    "timestamp_end": "2026-11-23T14:43:45.303690+00:00",
+    "duration_ms": 10007.267951965332,
+    "initial_replicas": 2,
+    "initial_ready": 2,
+    "target_replicas": 4,
+    "policy_triggered": "CPU_CRITICAL_SPIKE",
+    "action": "SCALE_OUT",
+    "guardrail_action": "EXECUTE",
+    "patch_applied": true,
+    "confirmed_replicas": 4,
+    "k8s_observed_desired": 4,
+    "k8s_observed_ready": 4,
+    "pods_observed": [
+      "sample-web-app-67b459b545-5rf6v",
+      "sample-web-app-67b459b545-8fjkp",
+      "sample-web-app-67b459b545-8s94l",
+      "sample-web-app-67b459b545-dpmk2"
+    ],
+    "success": true
+  },
+  {
+    "trial_id": "scale_out_trial_3",
+    "timestamp_start": "2026-11-23T14:43:49.115922+00:00",
+    "timestamp_end": "2026-11-23T14:44:00.079029+00:00",
+    "duration_ms": 10652.085065841675,
+    "initial_replicas": 2,
+    "initial_ready": 2,
+    "target_replicas": 4,
+    "policy_triggered": "CPU_CRITICAL_SPIKE",
+    "action": "SCALE_OUT",
+    "guardrail_action": "EXECUTE",
+    "patch_applied": true,
+    "confirmed_replicas": 4,
+    "k8s_observed_desired": 4,
+    "k8s_observed_ready": 4,
+    "pods_observed": [
+      "sample-web-app-67b459b545-5rf6v",
+      "sample-web-app-67b459b545-8s94l",
+      "sample-web-app-67b459b545-d72nq",
+      "sample-web-app-67b459b545-v9nv4"
+    ],
+    "success": true
+  },
+  {
+    "trial_id": "scale_out_trial_4",
+    "timestamp_start": "2026-11-23T14:44:02.685461+00:00",
+    "timestamp_end": "2026-11-23T14:44:12.473976+00:00",
+    "duration_ms": 9368.92557144165,
+    "initial_replicas": 2,
+    "initial_ready": 2,
+    "target_replicas": 4,
+    "policy_triggered": "CPU_CRITICAL_SPIKE",
+    "action": "SCALE_OUT",
+    "guardrail_action": "EXECUTE",
+    "patch_applied": true,
+    "confirmed_replicas": 4,
+    "k8s_observed_desired": 4,
+    "k8s_observed_ready": 4,
+    "pods_observed": [
+      "sample-web-app-67b459b545-5rf6v",
+      "sample-web-app-67b459b545-8s94l",
+      "sample-web-app-67b459b545-c4g47",
+      "sample-web-app-67b459b545-qp2hm"
+    ],
+    "success": true
+  },
+  {
+    "trial_id": "scale_out_trial_5",
+    "timestamp_start": "2026-11-23T14:44:16.423981+00:00",
+    "timestamp_end": "2026-11-23T14:44:25.410008+00:00",
+    "duration_ms": 8824.379205703735,
+    "initial_replicas": 2,
+    "initial_ready": 2,
+    "target_replicas": 4,
+    "policy_triggered": "CPU_CRITICAL_SPIKE",
+    "action": "SCALE_OUT",
+    "guardrail_action": "EXECUTE",
+    "patch_applied": true,
+    "confirmed_replicas": 4,
+    "k8s_observed_desired": 4,
+    "k8s_observed_ready": 4,
+    "pods_observed": [
+      "sample-web-app-67b459b545-5rf6v",
+      "sample-web-app-67b459b545-7swkk",
+      "sample-web-app-67b459b545-8s94l",
+      "sample-web-app-67b459b545-8w292"
+    ],
+    "success": true
+  }
+]

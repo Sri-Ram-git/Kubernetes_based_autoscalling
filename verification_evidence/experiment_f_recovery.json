@@ -1,0 +1,13 @@
+{
+  "fault_cycle": {
+    "action": "HOLD",
+    "explanation": "PRAH Fallback Triggered: Telemetry safety check failed for cpu_utilization_percent (MISSING), memory_utilization_percent (MISSING), http_requests_per_second (MISSING). Holding replica count to prevent unsafe scaling during complete telemetry degradation.",
+    "patch_applied": false
+  },
+  "recovered_cycle": {
+    "action": "HOLD",
+    "explanation": "No policy thresholds breached. Workload operating within nominal parameters; holding current replicas.",
+    "policy": null
+  },
+  "recovery_successful": true
+}

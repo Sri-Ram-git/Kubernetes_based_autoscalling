@@ -18,6 +18,7 @@ documents/
 │   ├── TESTING_AND_VERIFICATION.md # Test suite inventory, Pytest commands, acceptance checks
 │   ├── EXPERIMENTS_AND_EVALUATION.md # Benchmark evaluation: Stable Workload & Sudden Traffic Spike
 │   ├── API_REFERENCE.md          # REST API contracts, JSON schemas, endpoints & probes
+│   ├── SHADOW_MODE_REPORT.md     # Phase 7 Shadow Mode verification & state separation report
 │   └── TROUBLESHOOTING.md        # Real error diagnostics, recovery procedures & recovery scripts
 │
 ├── pdf/                          # Formatted Publication Reference Documents
@@ -51,9 +52,10 @@ documents/
 | [**`SYSTEM_ARCHITECTURE.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/SYSTEM_ARCHITECTURE.md) | Architects / Engineers | Control plane topology, sequence diagrams, reconciliation loop, PRAH arbitration flow, state machine. |
 | [**`IMPLEMENTATION_DETAILS.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/IMPLEMENTATION_DETAILS.md) | Developers / Reviewers | Module-by-module walkthrough (`controller/`, `dashboard/`, `policies/`), classes, methods, and configurations. |
 | [**`SETUP_AND_EXECUTION.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/SETUP_AND_EXECUTION.md) | Operators / DevOps | Step-by-step setup: Minikube provisioning, Prometheus setup, running the dashboard, executing experiments. |
-| [**`TESTING_AND_VERIFICATION.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/TESTING_AND_VERIFICATION.md) | QA / Reviewers | 102 automated tests across 9 test suites, coverage details, cluster acceptance checklists. |
-| [**`EXPERIMENTS_AND_EVALUATION.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/EXPERIMENTS_AND_EVALUATION.md) | Researchers / Reviewers | Empirical benchmarking: Stable Workload vs. Sudden Traffic Spike, empirical tables, survivability analysis. |
-| [**`API_REFERENCE.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/API_REFERENCE.md) | API Consumers / UI Devs | REST API endpoint catalog, JSON schemas, query parameters, health (`/healthz`) and readiness (`/readyz`) probes. |
+| [**`TESTING_AND_VERIFICATION.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/TESTING_AND_VERIFICATION.md) | QA / Reviewers | 187 automated tests across 17 test suites, coverage details, cluster acceptance checklists. |
+| [**`EXPERIMENTS_AND_EVALUATION.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/EXPERIMENTS_AND_EVALUATION.md) | Researchers / Reviewers | Empirical benchmarking: Spike & Variable 240s trials, empirical tables, survivability analysis. |
+| [**`API_REFERENCE.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/API_REFERENCE.md) | API Consumers / UI Devs | REST API endpoint catalog, JSON schemas, Prometheus `/metrics`, and `/api/shadow` endpoints. |
+| [**`SHADOW_MODE_REPORT.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/SHADOW_MODE_REPORT.md) | Researchers / Reviewers | Phase 7 Shadow Mode verification report: isolated simulation state, peer HPA comparison, and limitations. |
 | [**`TROUBLESHOOTING.md`**](file:///c:/Users/SRIRAM/design_project/documents/markdown/TROUBLESHOOTING.md) | Support / Operators | Diagnostic workflows for cluster disconnects, Prometheus failures, cooldown blocks, port collisions, and HPA conflicts. |
 
 ---

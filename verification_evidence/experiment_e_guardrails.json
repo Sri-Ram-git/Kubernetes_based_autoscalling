@@ -1,0 +1,34 @@
+{
+  "E1_min_replicas_floor": {
+    "action": "REJECTED",
+    "approved": false,
+    "rejection_reason": "Workload already at minimum replica boundary (2). Scale-in from 2 to 1 rejected.",
+    "authorized_target": 2
+  },
+  "E2_max_replicas_ceiling": {
+    "action": "EXECUTE",
+    "clamped": true,
+    "authorized_target": 10,
+    "rejection_reason": null
+  },
+  "E3_max_step_clamp": {
+    "action": "EXECUTE",
+    "clamped": true,
+    "authorized_target": 4,
+    "rejection_reason": null
+  },
+  "E4_missing_telemetry_hold": {
+    "action": "HOLD",
+    "explanation": "PRAH Fallback Triggered: Telemetry safety check failed for cpu_utilization_percent (MISSING), memory_utilization_percent (MISSING), http_requests_per_second (MISSING). Holding replica count to prevent unsafe scaling during complete telemetry degradation."
+  },
+  "E5_stale_telemetry_hold": {
+    "action": "HOLD",
+    "explanation": "PRAH Fallback Triggered: Telemetry safety check failed for cpu_utilization_percent (STALE), memory_utilization_percent (STALE), http_requests_per_second (STALE). Holding replica count to prevent unsafe scaling during complete telemetry degradation."
+  },
+  "E6_hpa_conflict_active_mode": {
+    "guardrail_action": "REJECTED",
+    "approved": false,
+    "rejection_reason": "Conflict detected: Native HPA 'sample-web-app' is already targeting Deployment 'sample-web-app'. Competing writes prohibited.",
+    "patch_applied": false
+  }
+}

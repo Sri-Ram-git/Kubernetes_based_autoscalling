@@ -11,12 +11,19 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 ROOT = Path(__file__).resolve().parent.parent
 EV = ROOT / "experimental_evaluation"
-RAW, FIG, DATA = EV / "raw", EV / "figures", EV / "datasets"
+import os
+# Optional: KP_TAG=final analyses only trials saved with that tag, into separate output folders,
+# so earlier evidence is never overwritten. Unset -> original behaviour.
+TAG = os.getenv("KP_TAG", "").strip()
+SUFFIX = f"_{TAG}" if TAG else ""
+RAW, FIG, DATA = EV / "raw", EV / f"figures{SUFFIX}", EV / f"datasets{SUFFIX}"
 FIG.mkdir(exist_ok=True); DATA.mkdir(exist_ok=True)
 SCS = ["low", "moderate", "spike", "sustained_high", "reduction_recovery", "variable"]
 SYS = ["HPA", "KubePilot"]
 COL = {"HPA": "#1f77b4", "KubePilot": "#d95f02"}
 NM = "NOT MEASURED"
+# KP_INVALID_METRICS=m7_mem_pct_mean,m7_mem_pct_peak -> reported as NOT MEASURED (defective query).
+INVALID_METRICS = [m.strip() for m in os.getenv("KP_INVALID_METRICS", "").split(",") if m.strip()]
 METRICS = [
     ("m1_decision_latency_ms_mean", "1. Scaling decision latency", "ms"),
     ("m2_exec_time_s_mean", "2. Scaling execution time", "s"),
@@ -43,7 +50,7 @@ EVID = {"m1_decision_latency_ms_mean": "KubePilot: instrumented wrapper around f
 
 def load():
     out = []
-    for f in sorted(RAW.glob("*_p[0-9]_*.json")):
+    for f in sorted(RAW.glob(f"{TAG}_*_p[0-9]_*.json" if TAG else "*_p[0-9]_*.json")):
         d = json.load(open(f, encoding="utf-8")); d["summary"]["_file"] = f.name
         out.append(d)
     return out
@@ -70,6 +77,11 @@ def main():
     invalid = [t for t in ALL if not t["summary"]["telemetry_valid"]]
     T = [t for t in ALL if t["summary"]["telemetry_valid"]]
     S = [t["summary"] for t in T]
+    # Metrics whose collection query is known to be defective are excluded (raw files keep the values).
+    for s_ in S:
+        for k in INVALID_METRICS:
+            if k in s_:
+                s_[k] = None
     by = {(sc, sy): [s for s in S if s["scenario"] == sc and s["system"] == sy] for sc in SCS for sy in SYS}
     present = [sc for sc in SCS if by[(sc, "HPA")] or by[(sc, "KubePilot")]]
 
@@ -187,7 +199,10 @@ def main():
     acc = [[t["summary"]["scenario"], t["summary"]["system"], t["summary"]["trial"], "VALID" if t["summary"]["telemetry_valid"] else "EXCLUDED (invalid telemetry/connection)"]
            for t in sorted(ALL, key=lambda x: (x["summary"]["scenario"], x["summary"]["trial"], x["summary"]["system"]))]
     table(["Profile", "System", "Pair", "Classification"], acc)
-    P("A first execution (experimental_evaluation/invalid_run1_executor_disconnected) was excluded in full: the Kubernetes executor connection had failed, so replica observations were invalid. It is kept for transparency and used in no statistic. Trials stopped by the runner's safeguards are not reported as results.")
+    if TAG:
+        P(f"Integrity: all trials in this '{TAG}' run were re-checked against their raw 1 s samples and request logs (ownership, HPA state, replica transitions, event and reversal counts, request counts, error rate, CPU means) by scripts/verify_final_trials.py; see datasets_{TAG}/integrity_check.json.")
+    else:
+        P("A first execution (experimental_evaluation/invalid_run1_executor_disconnected) was excluded in full: the Kubernetes executor connection had failed, so replica observations were invalid. It is kept for transparency and used in no statistic. Trials stopped by the runner's safeguards are not reported as results.")
     H("1.3 Randomised workload design and reproducibility")
     pl = json.load(open(EV / "run_plan.json", encoding="utf-8"))
     P(f"Master seed {pl['seed']} (numpy default_rng). It determines the execution order of profile×pair items, which system runs first within each pair, and workload intensities (worker counts/change times drawn from rng([seed, profile_index, pair])). Both systems in a pair get the identical schedule. Random numbers choose the workload only; every reported value is an observation.")
@@ -204,7 +219,7 @@ def main():
         "KubePilot (PRAH): deterministic policy-driven reactive arbitration (policies/scaling-policies.yaml): CPU>75 % (+1), CPU>=90 % (+2), scale-in CPU<25 % (-1); 10 s evaluation interval; guardrails 2..10, +2/-1 step, 60 s cooldown, 5 % hysteresis; live execution through the scale subresource with readiness verification. Telemetry is Prometheus rate()[1m] CPU relative to requests.",
         "Ownership: exactly one controller owns the Deployment per trial. HPA trial: HPA applied, KubePilot never cycled, live execution off. KubePilot trial: HPA deleted and verified absent, live execution on. The in-cluster KubePilot controller runs in dry-run and never mutates replicas. Presence/absence is stored per trial (ownership). The runner aborts on ownership violation, Prometheus unreachability, executor disconnection or telemetry coverage < 80 %.",
         "Load: an in-cluster pod (kp-loadgen) calls the ClusterIP service so requests balance across all ready pods. Workers issue CPU-burn requests (/load?duration=0.05, about 0.1 core per worker) and light probe requests. A request FAILS on timeout (5 s), exception or non-200.",
-        "Profiles: low, moderate, sudden spike, sustained high, reduction and recovery, variable (30 s random levels). Durations 240 s (360 s for reduction/recovery). Same duration, monitoring interval (1 s) and workload for both systems.",
+        ("Profiles in this run: " + ", ".join(present) + "." if TAG else "Profiles: low, moderate, sudden spike, sustained high, reduction and recovery, variable (30 s random levels).") + " Durations 240 s (360 s for reduction/recovery). Same duration, monitoring interval (1 s) and workload for both systems.",
         "Trial hygiene: before each trial the HPA is removed, replicas reset to 2 and awaited ready, and Prometheus CPU must be below 20 %.",
     ]:
         doc.add_paragraph(t, style="List Bullet")
@@ -245,14 +260,18 @@ def main():
     for sc in present:
         pic(figs["tl_" + sc])
     H("6. Interpretation and conclusion")
-    ip = EV / "interpretation.txt"
+    ip = EV / f"interpretation{SUFFIX}.txt"
     for para in (ip.read_text(encoding="utf-8").split("\n\n") if ip.exists() else ["(interpretation pending)"]):
         doc.add_paragraph(para.strip())
     H("7. Limitations and unmeasured metrics")
     for t in [
         "Metric 1 (decision latency) is NOT MEASURED for Native HPA (internal to kube-controller-manager; no timestamp is exposed). Missing: instrumentation of the controller manager.",
+        *([("Metric 7 (memory utilisation) is reported as NOT MEASURED for this run: the PromQL query divided working-set memory summed over ALL pods by memory limits of only the pods exposing a limit series (the 2 pre-existing pods), inflating values above 100 % after scale-out. "
+            "The defect was found during integrity review and fixed in controller/telemetry.py (per-pod ratio matched on pod) after this run; the raw (defective) values remain in the raw trial files. "
+            "The same defective value fed KubePilot's memory policy during these trials: 1 of 7 KubePilot scale-out decisions was triggered by 'High Memory Utilization Scale-Out'.")] if "m7_mem_pct_mean" in INVALID_METRICS else []),
         "No cloud infrastructure was used (see 1.4): single-node local Minikube on a Windows/WSL2 host; absolute numbers are specific to it and to the synthetic CPU-burn workload.",
-        "Only two pairs per profile were run to limit time; standard deviations are indicative and no significance claims are made.",
+        ("Only one trial per system per profile (n = 1) was run in this tagged run because of time limits; no standard deviation, confidence interval or significance claim is possible, and single-trial differences may be within run-to-run variation."
+         if TAG else "Only two pairs per profile were run to limit time; standard deviations are indicative and no significance claims are made."),
         "1 s observer resolution (±1 s) for execution and reaction times; load clock starts when the host receives the READY line (±0.2 s).",
         "The systems use different telemetry paths by design (HPA: metrics-server; KubePilot: Prometheus rate()[1m], 5 s scrape) and different control parameters (HPA proportional with 300 s scale-down stabilisation; KubePilot step rules with 60 s cooldown). The comparison is of the systems as configured, not tuned equivalents.",
         "The Flask development server and fixed-duration burn requests make response time weakly sensitive to replica count.",
@@ -261,7 +280,7 @@ def main():
         doc.add_paragraph(t, style="List Bullet")
     H("8. Data")
     P("Raw per-trial JSON/CSV (1 s replica/CPU/memory samples, every request, scaling events, KubePilot execution logs, seeds): experimental_evaluation/raw. Plan and seed: experimental_evaluation/run_plan.json. Datasets: experimental_evaluation/datasets. Figures: experimental_evaluation/figures. See EXPERIMENT_REPRODUCIBILITY_GUIDE.md.")
-    doc.save(ROOT / "KUBEPILOT_EXPERIMENTAL_EVALUATION_REPORT.docx")
+    doc.save(ROOT / f"KUBEPILOT_EXPERIMENTAL_EVALUATION_REPORT{SUFFIX.upper()}.docx")
     print("report written; valid:", len(S), "excluded:", len(invalid))
 
 

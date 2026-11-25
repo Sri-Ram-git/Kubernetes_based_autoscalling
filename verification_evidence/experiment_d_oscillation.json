@@ -1,0 +1,19 @@
+[
+  {
+    "step": "t1_cross_threshold_spike",
+    "action": "SCALE_OUT",
+    "target": 4,
+    "policy": "CPU_CRITICAL_SPIKE"
+  },
+  {
+    "step": "t2_rapid_reverse_attempt",
+    "action": "HOLD",
+    "cooldown_active": false,
+    "explanation": "No policy thresholds breached. Workload operating within nominal parameters; holding current replicas."
+  },
+  {
+    "step": "t3_sub_threshold_74pct_deadband",
+    "action": "HOLD",
+    "policy": null
+  }
+]

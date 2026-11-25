@@ -51,7 +51,7 @@
   </div>
   <form id="policy-editor" class="policy-editor" onsubmit="savePolicy(event)">
     <input type="hidden" id="policy-edit-id">
-    <label>ID <input id="policy-id" required pattern="[A-Za-z0-9_-]+"></label>
+    <label>ID <input id="policy-id" required pattern="[A-Za-z0-9_\-]+"></label>
     <label>Name <input id="policy-name" required></label>
     <label>Metric <select id="policy-metric" required>
       <option value="cpu_utilization_percent">cpu_utilization_percent</option>
@@ -67,7 +67,7 @@
     <label>Cooldown (s) <input id="policy-cooldown" type="number" min="0" step="any" value="60" required></label>
     <label class="policy-editor-wide">Description <input id="policy-description"></label>
     <label class="policy-enabled"><input id="policy-enabled" type="checkbox" checked> Enabled</label>
-    <div class="policy-editor-actions"><button class="btn btn-primary" type="submit" id="policy-save-btn">Create policy</button><button class="btn btn-quiet" type="button" onclick="resetPolicyEditor()">Clear</button></div>
+    <div class="policy-editor-actions"><button class="btn btn-primary" type="submit" id="policy-save-btn">Create policy</button><button class="btn btn-danger hidden" type="button" id="policy-delete-btn" onclick="onFormDeletePolicy()">Delete policy</button><button class="btn btn-quiet" type="button" onclick="resetPolicyEditor()">Clear</button></div>
     <p id="policy-editor-status" class="control-note" role="status"></p>
   </form>
 </section>

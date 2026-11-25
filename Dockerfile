@@ -14,6 +14,8 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY controller/ /app/controller/
 COPY dashboard/ /app/dashboard/
 COPY policies/ /app/policies/
+# Recorded telemetry used by Replay & Evaluation
+COPY experimental_evaluation/raw/*.json /app/experimental_evaluation/raw/
 RUN mkdir -p /app/logs
 
 EXPOSE 5000

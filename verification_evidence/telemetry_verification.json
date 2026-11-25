@@ -1,0 +1,201 @@
+{
+  "timestamp_utc": "2026-11-23T14:43:02.865371+00:00",
+  "configured_cpu_request_cores": 0.1,
+  "queries_tested": {
+    "cpu_utilization_percent": "sum(max by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) / (count(count by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) * 0.1) * 100",
+    "memory_utilization_percent": "sum(max by (pod) (container_memory_working_set_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) / sum(max by (pod) (container_spec_memory_limit_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) * 100",
+    "http_requests_per_second": "sum(rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])) / count(count by (pod) (rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])))"
+  },
+  "results": {
+    "cpu_utilization_percent": {
+      "metric_name": "cpu_utilization_percent",
+      "value": 2.56,
+      "unit": "%",
+      "timestamp": 1795444983.231,
+      "freshness_seconds": 0.0,
+      "status": "VALID",
+      "is_usable": true,
+      "source": "prometheus",
+      "query": "sum(max by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) / (count(count by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) * 0.1) * 100",
+      "error_message": null,
+      "scrape_target": ""
+    },
+    "memory_utilization_percent": {
+      "metric_name": "memory_utilization_percent",
+      "value": 49.06,
+      "unit": "%",
+      "timestamp": 1795444983.341,
+      "freshness_seconds": 0.0,
+      "status": "VALID",
+      "is_usable": true,
+      "source": "prometheus",
+      "query": "sum(max by (pod) (container_memory_working_set_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) / sum(max by (pod) (container_spec_memory_limit_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) * 100",
+      "error_message": null,
+      "scrape_target": ""
+    },
+    "http_requests_per_second": {
+      "metric_name": "http_requests_per_second",
+      "value": 383.17,
+      "unit": "req/s",
+      "timestamp": 1795444983.771,
+      "freshness_seconds": 0.0,
+      "status": "VALID",
+      "is_usable": true,
+      "source": "prometheus",
+      "query": "sum(rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])) / count(count by (pod) (rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])))",
+      "error_message": null,
+      "scrape_target": ""
+    }
+  },
+  "counter_analysis": {
+    "raw_series_count": 8,
+    "series": [
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/healthz",
+          "instance": "10.244.0.227:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-8s94l",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "1283"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/readyz",
+          "instance": "10.244.0.227:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-8s94l",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "2585"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/healthz",
+          "instance": "10.244.0.226:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-5rf6v",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "1246"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/readyz",
+          "instance": "10.244.0.226:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-5rf6v",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "2671"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/",
+          "instance": "10.244.0.227:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-8s94l",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "242"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/",
+          "instance": "10.244.0.226:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-5rf6v",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "236"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/load",
+          "instance": "10.244.0.227:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-8s94l",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "600"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "sample_app_requests_total",
+          "app": "sample-web-app",
+          "endpoint": "/load",
+          "instance": "10.244.0.226:8080",
+          "job": "kubernetes-pods",
+          "method": "GET",
+          "namespace": "autoscaling-demo",
+          "pod": "sample-web-app-67b459b545-5rf6v",
+          "pod_template_hash": "67b459b545",
+          "status": "200"
+        },
+        "value": [
+          1795444987.542,
+          "642"
+        ]
+      }
+    ],
+    "total_counter_sum": 9505.0,
+    "port_8080_accessible": true
+  }
+}

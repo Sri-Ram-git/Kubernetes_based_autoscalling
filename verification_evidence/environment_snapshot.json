@@ -1,0 +1,76 @@
+{
+  "audit_timestamp_utc": "2026-11-23T14:50:00Z",
+  "audit_timestamp_ist": "2026-11-23T20:20:00+05:30",
+  "kubernetes_context": "minikube",
+  "kubernetes_version": "v1.35.1",
+  "node": {
+    "name": "minikube",
+    "status": "Ready",
+    "roles": ["control-plane"],
+    "internal_ip": "192.168.49.2",
+    "os_image": "Debian GNU/Linux 12 (bookworm)",
+    "kernel_version": "6.6.87.2-microsoft-standard-WSL2",
+    "container_runtime": "docker://29.2.1"
+  },
+  "namespaces": [
+    "autoscaling-demo",
+    "default",
+    "kube-node-lease",
+    "kube-public",
+    "kube-system",
+    "kubernetes-dashboard",
+    "monitoring"
+  ],
+  "in_cluster_pods": {
+    "autoscaling-demo": [
+      {
+        "name": "autoscaling-controller-7c87f97fd9-69r42",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 0,
+        "image": "autoscaling-framework:latest",
+        "image_id": "docker://sha256:f19416cd8e549e93d2e0055257c3edeada24a8619a41a011f5c97e2f3f70489b",
+        "dry_run_env": "true",
+        "enable_live_execution_env": "false"
+      },
+      {
+        "name": "autoscaling-dashboard-5bdcb8d5c6-v2sjk",
+        "ready": "1/1",
+        "status": "Running",
+        "restarts": 0,
+        "image": "autoscaling-framework:latest"
+      },
+      {
+        "name": "kp-loadgen",
+        "ready": "1/1",
+        "status": "Running",
+        "command": ["sleep", "86400"]
+      },
+      {
+        "name": "sample-web-app-67b459b545-5rf6v",
+        "ready": "1/1",
+        "status": "Running",
+        "image": "sample-web-app:latest"
+      },
+      {
+        "name": "sample-web-app-67b459b545-8s94l",
+        "ready": "1/1",
+        "status": "Running",
+        "image": "sample-web-app:latest"
+      }
+    ],
+    "monitoring": [
+      {
+        "name": "prometheus-server-857bbff68c-nw5s8",
+        "ready": "1/1",
+        "status": "Running",
+        "image": "prom/prometheus:v2.51.0"
+      }
+    ]
+  },
+  "port_forwards_active": {
+    "9090": "prometheus-server (PID 13108)",
+    "8080": "sample-web-app (PID 6752)",
+    "5055": "autoscaling-dashboard (PID 29392)"
+  }
+}

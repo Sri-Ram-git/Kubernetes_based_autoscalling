@@ -31,4 +31,11 @@ def worker(ph):
 ths = [threading.Thread(target=worker, args=(p,), daemon=True) for p in spec["phases"]]
 [t.start() for t in ths]
 [t.join() for t in ths]
-print("RESULT:" + json.dumps({"t0_pod": T0, "requests": recs}), flush=True)
+res_payload = {"t0_pod": T0, "requests": recs}
+try:
+    with open("/tmp/lg_result.json", "w", encoding="utf-8") as f:
+        json.dump(res_payload, f)
+except Exception as e:
+    sys.stderr.write(f"Failed to write /tmp/lg_result.json: {e}\n")
+print("RESULT_FILE:/tmp/lg_result.json", flush=True)
+print("RESULT:" + json.dumps(res_payload), flush=True)

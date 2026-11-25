@@ -7,13 +7,116 @@
 let pollInterval = null;
 let isFetching = false;
 let currentLiveStatus = false;
-let pendingModalAction = null;
-let isSimulationModeActive = false;
+let modalResolver = null;
+let latestDecisionId = null;
+let allHistoryRecords = [];
+let allPolicies = [];
+let latestReplayTrace = null;
+let currentReplaySessionId = null;
+let replayPlaying = false;
+let apiErrorSeen = false;
+
+function setApiError(message) {
+  apiErrorSeen = true;
+  const banner = document.getElementById("global-api-error");
+  const text = document.getElementById("global-api-error-text");
+  if (text) text.textContent = message;
+  if (banner) banner.classList.remove("hidden");
+}
+
+function clearApiError() {
+  const banner = document.getElementById("global-api-error");
+  if (banner) banner.classList.add("hidden");
+}
+
+function showToast(message, kind = "error") {
+  const region = document.getElementById("toast-region");
+  if (!region) return;
+  const toast = document.createElement("div");
+  toast.className = `toast toast-${kind}`;
+  toast.textContent = message;
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "toast-close";
+  close.setAttribute("aria-label", "Dismiss notification");
+  close.textContent = "\u2715";
+  close.addEventListener("click", () => toast.remove());
+  toast.appendChild(close);
+  region.appendChild(toast);
+  setTimeout(() => toast.remove(), kind === "error" ? 10000 : 5000);
+}
+
+// In-page replacement for window.confirm(). Resolves true only on explicit confirmation.
+function showConfirm({ title, html, confirmLabel = "Proceed", confirmClass = "btn btn-primary" }) {
+  const modal = document.getElementById("modal-confirm");
+  if (!modal) return Promise.resolve(false);
+  if (modalResolver) modalResolver(false);
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body-text").innerHTML = html;
+  const confirmBtn = document.getElementById("modal-confirm-btn");
+  confirmBtn.className = confirmClass;
+  confirmBtn.textContent = confirmLabel;
+  modal.classList.remove("hidden");
+  confirmBtn.focus();
+  return new Promise(resolve => { modalResolver = resolve; });
+}
+
+function settleModal(result) {
+  document.getElementById("modal-confirm").classList.add("hidden");
+  const resolve = modalResolver;
+  modalResolver = null;
+  if (resolve) resolve(result);
+}
+
+function closeModal() { settleModal(false); }
+
+function executeModalAction() { settleModal(true); }
+
+// fetch() wrapper: returns parsed JSON and throws with the backend's own error message.
+async function apiRequest(url, { method = "GET", body } = {}) {
+  const options = { method, headers: { "Accept": "application/json" } };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || data.success === false) {
+    const detail = data && (data.error || data.execution?.error || data.execution?.message);
+    throw new Error(detail || `Backend returned HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function setText(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
+function setDot(id, state) {
+  const el = document.getElementById(id);
+  if (el) el.className = `status-dot ${state}`;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  loadUiOverrides();
-  ensureWorkloadControls();
   fetchAllData();
+
+
+  const policyBody = document.getElementById("policies-table-body");
+  if (policyBody) policyBody.addEventListener("click", onPolicyTableClick);
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    if (modalResolver) closeModal();
+    closeDecisionTraceModal();
+  });
+  document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    overlay.addEventListener("click", event => {
+      if (event.target !== overlay) return;
+      if (overlay.id === "modal-confirm") closeModal();
+      else closeDecisionTraceModal();
+    });
+  });
 
   // Poll every 3 seconds
   startPolling();
@@ -28,26 +131,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
-
-function loadUiOverrides() {
-  if (document.querySelector('link[data-kubepilot-ui-overrides]')) return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = "/static/css/ui-overrides.css";
-  link.dataset.kubepilotUiOverrides = "true";
-  document.head.appendChild(link);
-}
-
-function ensureWorkloadControls() {
-  const table = document.getElementById("pod-table");
-  if (!table || document.getElementById("workload-control-panel")) return;
-  const panel = document.createElement("section");
-  panel.id = "workload-control-panel";
-  panel.className = "panel control-panel";
-  panel.innerHTML = `<div class="panel-header"><div><div class="eyebrow">Guarded manual operation</div><h2>Request replica change</h2><p class="panel-subtitle">Requests pass through the controller guardrails and require a verified Kubernetes connection.</p></div></div><form id="manual-scale-form" class="control-stack"><label for="manual-target-replicas">Target replicas</label><input id="manual-target-replicas" type="number" min="1" max="100" step="1" required><button class="btn btn-danger" id="btn-manual-scale" type="submit">Request guarded scale</button><p id="manual-scale-status" class="control-note" role="status">No operation submitted.</p></form>`;
-  panel.querySelector("#manual-scale-form").addEventListener("submit", requestWorkloadScale);
-  table.closest(".panel").insertAdjacentElement("afterend", panel);
-}
 
 function startPolling() {
   if (pollInterval) clearInterval(pollInterval);
@@ -71,6 +154,7 @@ async function triggerManualRefresh() {
 async function fetchAllData() {
   if (isFetching) return;
   isFetching = true;
+  apiErrorSeen = false;
 
   try {
     await Promise.all([
@@ -79,8 +163,9 @@ async function fetchAllData() {
       fetchDecisions(),
       fetchPolicies(),
       fetchHistory(),
-      fetchExperimentsState(),
     ]);
+
+    if (!apiErrorSeen) clearApiError();
 
     // Update refresh timestamp
     const now = new Date();
@@ -90,6 +175,7 @@ async function fetchAllData() {
 
   } catch (err) {
     console.error("Dashboard synchronization error:", err);
+    setApiError(`Unable to refresh dashboard data: ${err.message}`);
   } finally {
     isFetching = false;
   }
@@ -98,7 +184,10 @@ async function fetchAllData() {
 async function fetchStatus() {
   try {
     const res = await fetch("/api/status");
-    if (!res.ok) return;
+    if (!res.ok) {
+      setApiError(`System status request failed (HTTP ${res.status}).`);
+      return;
+    }
     const data = await res.json();
     const targetContext = document.getElementById("target-context");
     if (targetContext) targetContext.textContent = `${data.target.namespace} / ${data.target.deployment}`;
@@ -128,23 +217,45 @@ async function fetchStatus() {
     const promPill = document.getElementById("badge-prom");
     const promText = document.getElementById("prom-status-text");
     const promEndpoint = document.getElementById("telemetry-endpoint-tag");
-    const dotProm = document.getElementById("dot-prom");
     const dotTargets = document.getElementById("dot-targets");
-    const dotK8s = document.getElementById("dot-k8s");
 
     if (data.connectivity.prometheus.connected) {
       promPill.className = "status-pill pill-success";
       promText.textContent = "Online";
       if (promEndpoint) promEndpoint.textContent = data.connectivity.prometheus.url || "http://localhost:9090";
-      if (dotProm) dotProm.className = "status-dot success";
     } else {
       promPill.className = "status-pill pill-danger";
       promText.textContent = "Offline";
       if (promEndpoint) promEndpoint.textContent = "Endpoint Unreachable";
-      if (dotProm) dotProm.className = "status-dot danger";
     }
 
-    if (dotK8s) dotK8s.className = `status-dot ${data.connectivity.kubernetes.connected ? 'success' : 'danger'}`;
+    const k8sUp = data.connectivity.kubernetes.connected;
+    const promUp = data.connectivity.prometheus.connected;
+    ["dot-k8s", "strip-dot-k8s", "overview-dot-k8s"].forEach(id => setDot(id, k8sUp ? "success" : "danger"));
+    ["dot-prom", "strip-dot-prom"].forEach(id => setDot(id, promUp ? "success" : "danger"));
+    setText("cluster-status-note", data.connectivity.kubernetes.message || "");
+    setText("telemetry-staleness-limit", `Staleness Threshold: ${data.staleness_threshold_seconds}s`);
+
+    // Autonomous controller heartbeat (published by the controller process itself)
+    const auto = data.controller;
+    let controllerText = "Not detected";
+    let controllerState = "warning";
+    if (auto) {
+      const autoMode = auto.shadow_mode ? "SHADOW" : (auto.enable_live_execution && !auto.dry_run ? "LIVE" : "DRY RUN");
+      controllerText = auto.running
+        ? `Running \u00b7 ${autoMode} \u00b7 ${Math.round(auto.age_seconds)}s ago`
+        : `Stopped \u00b7 last seen ${Math.round(auto.age_seconds)}s ago`;
+      controllerState = auto.running ? "success" : "danger";
+    }
+    ["controller-status-text", "health-controller-detail"].forEach(id => setText(id, controllerText));
+    ["strip-dot-controller", "dot-controller", "env-dot"].forEach(id => setDot(id, controllerState));
+    setText("env-label", auto && auto.running ? "Controller online" : "Controller not detected");
+
+    const scaleInput = document.getElementById("manual-target-replicas");
+    if (scaleInput) {
+      scaleInput.min = data.guardrails.min_replicas;
+      scaleInput.max = data.guardrails.max_replicas;
+    }
 
     const healthProm = document.getElementById("health-prom-detail");
     if (healthProm) healthProm.textContent = data.connectivity.prometheus.connected ? `Online — Reachable at ${data.connectivity.prometheus.url || "http://localhost:9090"}` : `Unavailable — ${data.connectivity.prometheus.message || "connection failed"}`;
@@ -172,15 +283,14 @@ async function fetchStatus() {
     if (data.enable_live_execution && !data.dry_run) {
       modePill.className = "status-pill pill-live";
       modeText.textContent = "LIVE EXECUTION";
-      if (btnToggle) { btnToggle.textContent = "Disable Live Execution (Switch to Dry-Run)"; btnToggle.className = "btn btn-secondary"; }
+      if (btnToggle) { btnToggle.textContent = "Disable live execution (switch to dry-run)"; btnToggle.className = "btn btn-secondary"; }
     } else {
       modePill.className = "status-pill pill-dry-run";
       modeText.textContent = "DRY RUN (Preview)";
-      if (btnToggle) { btnToggle.textContent = "Enable Live Execution (Caution)"; btnToggle.className = "btn btn-warning"; }
+      if (btnToggle) { btnToggle.textContent = "Enable live execution (caution)"; btnToggle.className = "btn btn-warning"; }
     }
 
     // 4. Global Simulation Banner
-    isSimulationModeActive = data.simulation_mode;
     const banner = document.getElementById("global-mode-banner");
     if (banner) {
       if (data.simulation_mode) {
@@ -232,13 +342,17 @@ async function fetchStatus() {
 
   } catch (e) {
     console.error("fetchStatus error:", e);
+    setApiError(`System status unavailable: ${e.message}`);
   }
 }
 
 async function fetchMetrics() {
   try {
     const res = await fetch("/api/metrics");
-    if (!res.ok) return;
+    if (!res.ok) {
+      setApiError(`Telemetry request failed (HTTP ${res.status}).`);
+      return;
+    }
     const data = await res.json();
     const metrics = data.metrics || {};
     if (!document.getElementById("val-cpu")) return;
@@ -322,6 +436,7 @@ async function fetchMetrics() {
 
   } catch (e) {
     console.error("fetchMetrics error:", e);
+    setApiError(`Telemetry unavailable: ${e.message}`);
   }
 }
 
@@ -331,6 +446,11 @@ function updateMetricCard(prefix, metricObj, defaultUnit, scaleMax) {
   const statusEl = document.getElementById(`status-${prefix}`);
   const freshnessEl = document.getElementById(`freshness-${prefix}`);
   const unitEl = document.getElementById(`unit-${prefix}`);
+
+  const queryEl = document.getElementById(`query-${prefix}`);
+  if (queryEl) {
+    queryEl.title = metricObj && metricObj.query ? metricObj.query : "No query recorded";
+  }
 
   const unit = (metricObj && metricObj.unit) ? metricObj.unit : defaultUnit;
   if (unitEl) unitEl.textContent = unit;
@@ -386,11 +506,11 @@ async function refreshTelemetryManual() {
     btn.textContent = "Querying Prometheus...";
   }
   try {
-    const res = await fetch("/api/telemetry/refresh", { method: "POST" });
-    if (res.ok) {
-      await fetchAllData();
-    }
+    await apiRequest("/api/telemetry/refresh", { method: "POST" });
+    await fetchAllData();
+    showToast("Telemetry re-queried.", "success");
   } catch (e) {
+    showToast(`Telemetry refresh failed: ${e.message}`);
     console.error("Telemetry refresh error:", e);
   } finally {
     if (btn) {
@@ -403,10 +523,16 @@ async function refreshTelemetryManual() {
 async function fetchDecisions() {
   try {
     const res = await fetch("/api/decisions");
-    if (!res.ok) return;
+    if (!res.ok) {
+      setApiError(`Decision trace request failed (HTTP ${res.status}).`);
+      return;
+    }
     const data = await res.json();
     const d = data.decision;
     const g = data.guardrail;
+
+    latestDecisionId = data.decision_id || null;
+
     if (!document.getElementById("decision-action-badge")) return;
 
     const actionBadge = document.getElementById("decision-action-badge");
@@ -415,8 +541,15 @@ async function fetchDecisions() {
     if (!d) {
       actionBadge.textContent = "IDLE";
       actionBadge.className = "action-badge badge-hold";
+      setText("decision-explanation", "No cycle recorded yet. Start the controller or run an evaluation.");
       return;
     }
+
+    const originLabel = data.origin === "AUTONOMOUS_CONTROLLER"
+      ? (data.controller_running ? "Autonomous controller" : "Autonomous controller (stopped)")
+      : "Evaluation run from this dashboard";
+    const when = data.timestamp ? ` \u00b7 ${data.timestamp.substring(11, 19)} UTC` : "";
+    setText("decision-origin", `${originLabel}${when}`);
 
     if (d.cooldown_active) {
       actionBadge.textContent = `BLOCKED BY COOLDOWN (${d.cooldown_remaining_seconds ? d.cooldown_remaining_seconds.toFixed(0) + 's' : 'ACTIVE'})`;
@@ -466,12 +599,40 @@ async function fetchDecisions() {
       }
     }
 
-    // Populate competing proposals with properly mapped columns
+    renderDecisionTimeline(d, g, data.execution);
+
+    // Populate proposals / evaluated policies table with rich arbitration reasons
     const proposalsBody = document.getElementById("proposals-table-body");
+    const evaluated = d.evaluated_policies && d.evaluated_policies.length > 0
+      ? withRejections(d.evaluated_policies, d.rejected_policies) : null;
     const proposals = d.competing_proposals || [];
-    if (proposals.length === 0) {
-      proposalsBody.innerHTML = `<tr><td colspan="7" class="empty-state">NO POLICY MATCHED — Workload operating within nominal parameters.</td></tr>`;
-    } else {
+
+    if (evaluated && evaluated.length > 0) {
+      proposalsBody.innerHTML = evaluated.map(p => {
+        const isSelected = (d.selected_policy_id && (p.policy_id === d.selected_policy_id || p.name === d.selected_policy_name));
+        let reasonNote = '';
+        if (isSelected) {
+          reasonNote = '<span class="badge badge-success">SELECTED</span>';
+        } else if (p.rejection_code) {
+          reasonNote = `<span class="badge badge-warning" style="margin-right: 4px;">${escapeHtml(p.rejection_code)}</span> <small>${escapeHtml(p.rejection_reason || '')}</small>`;
+        } else if (p.matched) {
+          reasonNote = '<small class="text-muted">Eligible rule superseded</small>';
+        } else {
+          reasonNote = `<small class="text-muted">${escapeHtml(p.rejection_reason || p.reason || 'Condition not breached')}</small>`;
+        }
+        return `
+          <tr class="${isSelected ? 'selected-policy-row' : ''}">
+            <td><span class="badge font-mono">${p.priority ?? '--'}</span></td>
+            <td><strong>${escapeHtml(p.policy_name || p.name || p.policy_id || '')}</strong></td>
+            <td><span class="font-mono ${p.action === 'SCALE_OUT' ? 'highlight' : ''}">${p.action || '--'}</span></td>
+            <td class="font-mono">${p.replica_delta >= 0 ? '+' : ''}${p.replica_delta ?? '--'}</td>
+            <td class="font-mono">${p.observed_value !== null && p.observed_value !== undefined ? Number(p.observed_value).toFixed(1) : '--'}</td>
+            <td class="font-mono">${p.threshold !== null && p.threshold !== undefined ? p.threshold : (p.condition_threshold ?? '--')}</td>
+            <td>${reasonNote}</td>
+          </tr>
+        `;
+      }).join("");
+    } else if (proposals.length > 0) {
       proposalsBody.innerHTML = proposals.map(p => `
         <tr>
           <td><span class="badge font-mono">${p.priority}</span></td>
@@ -483,20 +644,29 @@ async function fetchDecisions() {
           <td><small>${escapeHtml(p.reason || '')}</small></td>
         </tr>
       `).join("");
+    } else {
+      proposalsBody.innerHTML = `<tr><td colspan="7" class="empty-state">NO POLICY MATCHED — Workload operating within nominal parameters.</td></tr>`;
     }
 
   } catch (e) {
     console.error("fetchDecisions error:", e);
+    setApiError(`Decision engine unavailable: ${e.message}`);
   }
 }
 
 async function fetchPolicies() {
   try {
     const res = await fetch("/api/policies");
-    if (!res.ok) return;
+    if (!res.ok) {
+      setApiError(`Policy request failed (HTTP ${res.status}).`);
+      return;
+    }
     const data = await res.json();
     const policies = data.policies || [];
+    allPolicies = policies;
     const evaluations = data.evaluations || [];
+    const policyCount = document.getElementById("health-policy-count");
+    if (policyCount) policyCount.textContent = `${policies.filter(p => p.enabled !== false).length} active rules`;
     if (!document.getElementById("policies-table-body")) return;
     const fileLabel = document.getElementById("policy-file-label");
     if (fileLabel) fileLabel.textContent = data.policy_file || "";
@@ -535,15 +705,58 @@ async function fetchPolicies() {
           <td>${p.cooldown_seconds}s</td>
           <td>${statusHtml}</td>
           <td class="policy-actions">
-            <button class="btn btn-sm btn-quiet" type="button" onclick='editPolicy(${JSON.stringify(p)})'>Edit</button>
-            <button class="btn btn-sm ${p.enabled ? "btn-warning" : "btn-secondary"}" type="button" onclick="togglePolicy('${escapeHtml(p.id)}', ${!p.enabled})">${p.enabled ? "Disable" : "Enable"}</button>
+            <button class="btn btn-sm btn-quiet" type="button" data-policy-action="edit" data-policy-id="${escapeHtml(p.id)}">Edit</button>
+            <button class="btn btn-sm ${p.enabled ? "btn-warning" : "btn-secondary"}" type="button" data-policy-action="toggle" data-policy-id="${escapeHtml(p.id)}">${p.enabled ? "Disable" : "Enable"}</button>
+            <button class="btn btn-sm btn-danger" type="button" data-policy-action="delete" data-policy-id="${escapeHtml(p.id)}">Delete</button>
           </td>
         </tr>
       `;
     }).join("");
   } catch (e) {
     console.error("fetchPolicies error:", e);
+    setApiError(`Policy configuration unavailable: ${e.message}`);
   }
+}
+
+function onPolicyTableClick(event) {
+  const button = event.target.closest("button[data-policy-action]");
+  if (!button) return;
+  const policy = allPolicies.find(p => p.id === button.dataset.policyId);
+  if (!policy) return;
+  if (button.dataset.policyAction === "edit") editPolicy(policy);
+  else if (button.dataset.policyAction === "toggle") togglePolicy(policy.id, !policy.enabled);
+  else confirmDeletePolicy(policy.id, policy.name);
+}
+
+// The controller records rejection codes separately; attach them to each evaluated rule.
+function withRejections(evaluated, rejected) {
+  const byId = {};
+  (rejected || []).forEach(r => { byId[r.policy_id] = r; });
+  return (evaluated || []).map(p => {
+    const r = byId[p.policy_id];
+    return {
+      ...p,
+      rejection_code: r ? (r.rejection_reason_code || r.rejection_code) : p.rejection_code,
+      rejection_reason: r ? r.rejection_reason : p.rejection_reason,
+    };
+  });
+}
+
+function renderDecisionTimeline(d, g, execution) {
+  const metrics = Object.values(d.telemetry_snapshot || d.telemetry_summary || {});
+  setText("timeline-step-telemetry", metrics.length
+    ? `${metrics.filter(m => m !== null && (typeof m !== "object" || (m.value != null && m.is_usable !== false))).length} of ${metrics.length} metrics usable (${d.telemetry_validity || "status unknown"}).`
+    : "No telemetry recorded for this cycle.");
+  const evaluated = d.evaluated_policies || [];
+  setText("timeline-step-policies", `${evaluated.length} rules evaluated, ${evaluated.filter(p => p.matched).length} matched.`);
+  let verification = "No execution recorded.";
+  if (execution) {
+    if (execution.action_type === "HOLD") verification = "No replica change requested.";
+    else if (execution.dry_run) verification = "Dry run: nothing was changed in the cluster.";
+    else if (execution.success) verification = `Verified: ${execution.confirmed_replicas} replicas.`;
+    else verification = execution.message || execution.error || "Execution failed.";
+  }
+  setText("timeline-step-verification", verification);
 }
 
 function editPolicy(policy) {
@@ -562,6 +775,8 @@ function editPolicy(policy) {
   document.getElementById("policy-description").value = policy.description || "";
   document.getElementById("policy-enabled").checked = policy.enabled !== false;
   document.getElementById("policy-save-btn").textContent = "Save policy";
+  const deleteBtn = document.getElementById("policy-delete-btn");
+  if (deleteBtn) deleteBtn.classList.remove("hidden");
   document.getElementById("policy-editor").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -572,9 +787,51 @@ function resetPolicyEditor(clearStatus = true) {
   document.getElementById("policy-edit-id").value = "";
   document.getElementById("policy-id").disabled = false;
   document.getElementById("policy-save-btn").textContent = "Create policy";
+  const deleteBtn = document.getElementById("policy-delete-btn");
+  if (deleteBtn) deleteBtn.classList.add("hidden");
   if (clearStatus) {
     const statusEl = document.getElementById("policy-editor-status");
     if (statusEl) statusEl.textContent = "";
+  }
+}
+
+function onFormDeletePolicy() {
+  const editId = document.getElementById("policy-edit-id").value;
+  const name = document.getElementById("policy-name").value;
+  if (editId) {
+    confirmDeletePolicy(editId, name || editId);
+  }
+}
+
+async function confirmDeletePolicy(policyId, policyName) {
+  const confirmed = await showConfirm({
+    title: "Confirm policy deletion",
+    html: `Delete policy <strong>${escapeHtml(policyId)}</strong> (${escapeHtml(policyName)})?<br><br>
+      This permanently removes the rule from active evaluation and updates the policy configuration on disk.`,
+    confirmLabel: "Delete policy",
+    confirmClass: "btn btn-danger",
+  });
+  if (confirmed) await deletePolicy(policyId);
+}
+
+async function deletePolicy(policyId) {
+  const statusEl = document.getElementById("policy-editor-status");
+  try {
+    await apiRequest(`/api/policies/${encodeURIComponent(policyId)}`, { method: "DELETE" });
+    const editIdInput = document.getElementById("policy-edit-id");
+    if (editIdInput && editIdInput.value === policyId) resetPolicyEditor(false);
+    if (statusEl) {
+      statusEl.textContent = `Confirmed deleted: ${policyId}.`;
+      statusEl.className = "control-note text-success";
+    }
+    showToast(`Policy ${policyId} deleted.`, "success");
+    await fetchAllData();
+  } catch (e) {
+    showToast(`Deletion rejected: ${e.message}`);
+    if (statusEl) {
+      statusEl.textContent = `Deletion failed: ${e.message}`;
+      statusEl.className = "control-note text-danger";
+    }
   }
 }
 
@@ -636,119 +893,463 @@ async function savePolicy(event) {
 }
 
 async function togglePolicy(policyId, enabled) {
-  if (!window.confirm(`${enabled ? "Enable" : "Disable"} policy ${policyId}?`)) return;
+  const confirmed = await showConfirm({
+    title: `${enabled ? "Enable" : "Disable"} policy`,
+    html: `${enabled ? "Enable" : "Disable"} policy <strong>${escapeHtml(policyId)}</strong>? The change is written to the active policy file.`,
+    confirmLabel: enabled ? "Enable" : "Disable",
+  });
+  if (!confirmed) return;
   try {
-    const res = await fetch(`/api/policies/${encodeURIComponent(policyId)}/enabled`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify({ enabled }),
-    });
-
-    const contentType = res.headers.get("content-type") || "";
-    let data = null;
-    if (contentType.includes("application/json")) {
-      data = await res.json();
-    } else {
-      const text = await res.text();
-      throw new Error(`Server returned status ${res.status} (${res.statusText || "non-JSON response"})`);
-    }
-
-    if (!res.ok) {
-      throw new Error(data && data.error ? data.error : `Policy state was not changed (HTTP ${res.status})`);
-    }
-
+    await apiRequest(`/api/policies/${encodeURIComponent(policyId)}/enabled`, { method: "PATCH", body: { enabled } });
+    showToast(`Policy ${policyId} ${enabled ? "enabled" : "disabled"}.`, "success");
     await fetchAllData();
   } catch (error) {
-    window.alert(`Failed to update policy: ${error.message}`);
+    showToast(`Failed to update policy: ${error.message}`);
   }
 }
 
 async function fetchHistory() {
   try {
-    const res = await fetch("/api/history?limit=30");
-    if (!res.ok) return;
+    const res = await fetch("/api/history?limit=200");
+    if (!res.ok) {
+      setApiError(`Execution history request failed (HTTP ${res.status}).`);
+      return;
+    }
     const data = await res.json();
     const records = data.records || [];
-    const tbody = document.getElementById("history-table-body");
-    if (!tbody) return;
+    allHistoryRecords = records;
+
     const histBadge = document.getElementById("history-count-badge");
     if (histBadge) histBadge.textContent = `${records.length} records`;
 
-    const isHistoryPage = !!document.getElementById("history-table");
+    renderHistoryTimeline(records);
+    applyHistoryFiltersAndRender();
+  } catch (e) {
+    console.error("fetchHistory error:", e);
+    setApiError(`Execution history unavailable: ${e.message}`);
+  }
+}
 
-    if (records.length === 0) {
-      tbody.innerHTML = isHistoryPage
-        ? `<tr><td colspan="7" class="empty-state">No execution records logged yet.</td></tr>`
-        : `<tr><td colspan="5" class="empty-state">No verified decision records loaded.</td></tr>`;
+function renderHistoryTimeline(records) {
+  const ribbon = document.getElementById("history-timeline-ribbon");
+  if (!ribbon) return;
+
+  if (!records || records.length === 0) {
+    ribbon.innerHTML = `<span class="timeline-ribbon-label">Recent Timeline:</span> <span class="muted" style="font-size: 11px;">No decision records logged yet.</span>`;
+    return;
+  }
+
+  // Display the 15 most recent records chronologically
+  const recent = records.slice(0, 15);
+  const itemsHtml = recent.map(r => {
+    const d = r.decision || {};
+    const g = r.guardrail || r.guardrail_evaluation || {};
+    const e = r.execution || {};
+    const id = r.decision_id || r.id || d.id || "";
+    const action = r.proposed_action || d.action || r.decision_type || "HOLD";
+    const status = r.status || (e.success ? (r.mode === "DRY_RUN" ? "DRY_RUN" : "VERIFIED") : (g.action === "REJECTED" ? "BLOCKED" : "HOLD"));
+    const timeStr = r.timestamp ? r.timestamp.replace("T", " ").substring(11, 19) : "--";
+
+    let badgeClass = "badge-hold";
+    if (action === "SCALE_OUT") badgeClass = "badge-scale-out";
+    else if (action === "SCALE_IN") badgeClass = "badge-scale-in";
+    if (status === "BLOCKED") badgeClass = "badge-warning";
+    if (status === "FAILED") badgeClass = "badge-danger";
+
+    const prev = r.previous_replicas ?? d.current_replicas ?? "-";
+    const target = r.resulting_replicas ?? r.requested_replicas ?? d.target_replicas ?? "-";
+    const repStr = action !== "HOLD" ? `${prev}→${target}` : `${prev}`;
+
+    return `
+      <button class="timeline-pill ${badgeClass}" onclick="inspectDecision('${escapeHtml(id)}')" title="Click to inspect trace ${escapeHtml(id)}">
+        <span class="timeline-pill-time">${escapeHtml(timeStr)}</span>
+        <strong class="timeline-pill-action">${escapeHtml(action)}</strong>
+        <span class="timeline-pill-rep">${escapeHtml(repStr)}</span>
+      </button>
+    `;
+  }).join("");
+
+  ribbon.innerHTML = `<span class="timeline-ribbon-label">Decision Timeline:</span>` + itemsHtml;
+}
+
+function filterHistory() {
+  applyHistoryFiltersAndRender();
+}
+
+function resetHistoryFilters() {
+  const fa = document.getElementById("filter-action");
+  const fs = document.getElementById("filter-status");
+  const fsrc = document.getElementById("filter-source");
+  const fq = document.getElementById("filter-search");
+  if (fa) fa.value = "";
+  if (fs) fs.value = "";
+  if (fsrc) fsrc.value = "";
+  if (fq) fq.value = "";
+  applyHistoryFiltersAndRender();
+}
+
+function updateExportLinks() {
+  const params = new URLSearchParams();
+  const fields = { action: "filter-action", status: "filter-status", source: "filter-source", search: "filter-search" };
+  Object.entries(fields).forEach(([key, id]) => {
+    const value = (document.getElementById(id)?.value || "").trim();
+    if (value) params.set(key, value);
+  });
+  ["json", "csv"].forEach(format => {
+    const link = document.getElementById(`export-decisions-${format}`);
+    if (!link) return;
+    const query = new URLSearchParams(params);
+    query.set("format", format);
+    link.href = `/api/export/decisions?${query}`;
+  });
+}
+
+function applyHistoryFiltersAndRender() {
+  updateExportLinks();
+  const tbody = document.getElementById("history-table-body");
+  if (!tbody) return;
+
+  const isHistoryPage = !!document.getElementById("history-table");
+
+  const actionFilter = document.getElementById("filter-action")?.value || "";
+  const statusFilter = document.getElementById("filter-status")?.value || "";
+  const sourceFilter = document.getElementById("filter-source")?.value || "";
+  const searchFilter = (document.getElementById("filter-search")?.value || "").toLowerCase().trim();
+
+  let filtered = allHistoryRecords;
+
+  if (isHistoryPage) {
+    if (actionFilter) {
+      filtered = filtered.filter(r => {
+        const act = r.proposed_action || (r.decision && r.decision.action) || r.decision_type || "HOLD";
+        return act === actionFilter;
+      });
+    }
+    if (statusFilter) {
+      filtered = filtered.filter(r => {
+        const d = r.decision || {};
+        const g = r.guardrail || r.guardrail_evaluation || {};
+        const e = r.execution || {};
+        const status = r.status || (e.success ? (r.mode === "DRY_RUN" ? "DRY_RUN" : "VERIFIED") : (g.action === "REJECTED" ? "BLOCKED" : "HOLD"));
+        return status === statusFilter;
+      });
+    }
+    if (sourceFilter) {
+      filtered = filtered.filter(r => {
+        const src = r.decision_source || r.source || "LIVE_CONTROLLER";
+        return src === sourceFilter;
+      });
+    }
+    if (searchFilter) {
+      filtered = filtered.filter(r => {
+        const jsonStr = JSON.stringify(r).toLowerCase();
+        return jsonStr.includes(searchFilter);
+      });
+    }
+  }
+
+  const histBadge = document.getElementById("history-count-badge");
+  if (histBadge) {
+    if (filtered.length !== allHistoryRecords.length) {
+      histBadge.textContent = `${filtered.length} / ${allHistoryRecords.length} records`;
+    } else {
+      histBadge.textContent = `${allHistoryRecords.length} records`;
+    }
+  }
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = isHistoryPage
+      ? `<tr><td colspan="9" class="empty-state">No matching execution records found.</td></tr>`
+      : `<tr><td colspan="5" class="empty-state">No verified decision records loaded.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const d = r.decision || {};
+    const g = r.guardrail || r.guardrail_evaluation || {};
+    const e = r.execution || {};
+    const id = r.decision_id || r.id || d.id || "";
+    const shortId = id.length > 12 ? id.substring(0, 10) + '…' : (id || '--');
+    const ts = r.timestamp ? r.timestamp.replace("T", " ").substring(11, 19) : "--";
+
+    const mode = r.mode || (g.is_dry_run ? "DRY_RUN" : "LIVE");
+    const isDry = mode === "DRY_RUN";
+    const source = r.decision_source || r.source || "LIVE_CONTROLLER";
+    const action = r.proposed_action || d.action || r.decision_type || "HOLD";
+    const status = r.status || (e.success ? (isDry ? "DRY_RUN" : "VERIFIED") : (g.action === "REJECTED" ? "BLOCKED" : "HOLD"));
+    const policyId = r.policy_id || d.selected_policy_id || "Nominal";
+    const explanation = r.explanation || e.message || d.explanation || g.authorization_note || "";
+
+    let statusClass = "badge";
+    if (status === "VERIFIED") statusClass = "badge badge-success";
+    else if (status === "BLOCKED") statusClass = "badge badge-warning";
+    else if (status === "FAILED") statusClass = "badge badge-danger";
+    else if (status === "DRY_RUN") statusClass = "badge badge-accent";
+    else if (status === "EXECUTED") statusClass = "badge badge-accent";
+
+    let actionClass = "badge";
+    if (action === "SCALE_OUT") actionClass = "badge badge-accent";
+    else if (action === "SCALE_IN") actionClass = "badge badge-scale-in";
+
+    const prev = r.previous_replicas ?? d.current_replicas ?? "-";
+    let repStr = `${prev}`;
+    if (action !== "HOLD") {
+      if (isDry) {
+        repStr = `${prev} &rarr; ${r.requested_replicas ?? d.target_replicas ?? '-'} <small class="text-muted">(preview)</small>`;
+      } else if (status === "VERIFIED") {
+        repStr = `${prev} &rarr; ${r.resulting_replicas ?? e.confirmed_replicas ?? '-'}`;
+      } else {
+        repStr = `${prev} &rarr; ${r.requested_replicas ?? d.target_replicas ?? '-'}`;
+      }
+    }
+
+    const guardrailAction = g.action || (r.guardrail_evaluation && r.guardrail_evaluation.action) || "--";
+    let guardrailClass = "text-muted";
+    if (guardrailAction === "EXECUTE") guardrailClass = "text-success";
+    else if (guardrailAction === "REJECTED") guardrailClass = "text-danger";
+
+    if (isHistoryPage) {
+      return `
+        <tr>
+          <td class="font-mono"><small>${ts}</small></td>
+          <td class="font-mono"><code style="font-size: 11px;">${escapeHtml(shortId)}</code></td>
+          <td><span class="${actionClass}">${action}</span></td>
+          <td class="font-mono">${repStr}</td>
+          <td><span class="badge font-mono" style="font-size: 10px;">${escapeHtml(source)}</span> <small class="text-muted">${mode}</small></td>
+          <td><strong>${escapeHtml(policyId)}</strong></td>
+          <td><small class="${guardrailClass}">${escapeHtml(guardrailAction)}</small></td>
+          <td><span class="${statusClass}">${status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-quiet inspect-btn" onclick="inspectDecision('${escapeHtml(id)}')" title="Inspect complete decision trace">
+              Inspect &rarr;
+            </button>
+          </td>
+        </tr>
+      `;
+    } else {
+      return `
+        <tr>
+          <td class="font-mono"><small>${ts}</small></td>
+          <td><span class="${actionClass}">${action}</span></td>
+          <td><small class="font-mono">${mode}</small></td>
+          <td><small>${escapeHtml(policyId)}</small></td>
+          <td><span class="${statusClass}" style="margin-right: 6px;">${status}</span><small title="${escapeHtml(explanation)}">${escapeHtml(explanation.substring(0, 60))}${explanation.length > 60 ? '…' : ''}</small></td>
+        </tr>
+      `;
+    }
+  }).join("");
+}
+
+async function inspectDecision(decisionId) {
+  const modal = document.getElementById("decision-trace-modal");
+  if (!modal) return;
+
+  modal.classList.remove("hidden");
+  const loading = document.getElementById("trace-modal-loading");
+  const content = document.getElementById("trace-modal-content-inner");
+  if (loading) loading.classList.remove("hidden");
+  if (content) content.classList.add("hidden");
+
+  try {
+    let t = null;
+    if (latestReplayTrace && decisionId && latestReplayTrace.decision_id === decisionId) {
+      t = latestReplayTrace;
+    }
+    if (!t && decisionId) {
+      const res = await fetch(`/api/decisions/${encodeURIComponent(decisionId)}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.success && json.decision) {
+          t = json.decision;
+        }
+      }
+    }
+
+    if (!t) {
+      t = allHistoryRecords.find(r => (r.decision_id === decisionId || r.id === decisionId));
+    }
+
+    if (!t && (!decisionId || decisionId === "latest")) {
+      const curRes = await fetch("/api/decisions");
+      if (curRes.ok) {
+        const curJson = await curRes.json();
+        t = curJson.decision;
+      }
+    }
+
+    if (!t) {
+      if (loading) loading.innerHTML = `<span class="text-danger">Decision record '${escapeHtml(decisionId || '')}' could not be loaded.</span>`;
       return;
     }
 
-    tbody.innerHTML = records.map(r => {
-      const d = r.decision || {};
-      const g = r.guardrail || {};
-      const e = r.execution || {};
-      const ts = r.timestamp ? r.timestamp.replace("T", " ").substring(11, 19) : "--";
+    const d = t.decision || t;
+    const g = t.guardrail || t.guardrail_evaluation || {};
+    const e = t.execution || {};
 
-      const mode = r.mode || (g.is_dry_run ? "DRY_RUN" : "LIVE");
-      const isDry = mode === "DRY_RUN";
-      const action = r.proposed_action || d.action || "HOLD";
-      const status = r.status || (e.success ? (isDry ? "DRY_RUN" : "VERIFIED") : (g.action === "REJECTED" ? "BLOCKED" : "HOLD"));
-      const policyId = r.policy_id || d.selected_policy_id || "Nominal";
-      const explanation = r.explanation || e.message || d.explanation || g.authorization_note || "";
+    const traceId = t.decision_id || t.id || d.id || "--";
+    const ts = t.timestamp || d.timestamp || "--";
+    const targetNs = t.namespace || d.namespace || "autoscaling-demo";
+    const targetWk = t.workload_id || d.workload_id || "sample-web-app";
+    const controllerId = t.controller_id || d.controller_id || "kubepilot-controller";
+    const action = t.decision_type || d.action || t.proposed_action || "HOLD";
+    const prevRep = t.previous_replicas ?? d.current_replicas ?? "--";
+    const targetRep = t.requested_target_replicas ?? t.resulting_replicas ?? d.target_replicas ?? "--";
+    const execStatus = t.execution_status || (e.success ? (t.mode === "DRY_RUN" ? "DRY_RUN_COMPLETED" : "EXECUTED") : "STANDBY");
+    const verifStatus = t.verification_status || (e.verified ? "VERIFIED" : (t.mode === "DRY_RUN" ? "DRY_RUN_NO_MUTATION" : "PENDING"));
+    const explanation = t.decision_explanation || t.explanation || d.explanation || g.authorization_note || "No explanation provided.";
 
-      let statusClass = "badge";
-      if (status === "VERIFIED") statusClass = "badge badge-success";
-      else if (status === "BLOCKED") statusClass = "badge badge-warning";
-      else if (status === "FAILED") statusClass = "badge badge-danger";
-      else if (status === "DRY_RUN") statusClass = "badge badge-accent";
-      else if (status === "EXECUTED") statusClass = "badge badge-accent";
+    const elId = document.getElementById("trace-id");
+    const elTs = document.getElementById("trace-timestamp");
+    const elWk = document.getElementById("trace-workload");
+    const elCtrl = document.getElementById("trace-controller-id");
+    const elAct = document.getElementById("trace-action");
+    const elRep = document.getElementById("trace-replicas");
+    const elExec = document.getElementById("trace-execution-status");
+    const elVer = document.getElementById("trace-verification-status");
+    const elExp = document.getElementById("trace-explanation");
+    const elSource = document.getElementById("trace-modal-source");
 
-      let actionClass = "badge";
-      if (action === "SCALE_OUT") actionClass = "badge badge-accent";
-      else if (action === "SCALE_IN") actionClass = "badge badge-scale-in";
+    if (elId) elId.textContent = traceId;
+    if (elTs) elTs.textContent = t.last_evaluated_at ? `${ts} (unchanged through ${t.last_evaluated_at})` : ts;
+    if (elWk) elWk.textContent = `${targetNs} / ${targetWk}`;
+    if (elCtrl) elCtrl.textContent = controllerId;
+    if (elAct) {
+      elAct.innerHTML = `<span class="action-badge ${action === 'SCALE_OUT' ? 'badge-scale-out' : (action === 'SCALE_IN' ? 'badge-scale-in' : 'badge-hold')}">${action}</span>`;
+    }
+    if (elRep) elRep.textContent = `${prevRep} → ${targetRep}`;
+    if (elExec) elExec.textContent = execStatus;
+    if (elVer) elVer.textContent = verifStatus;
+    if (elExp) elExp.textContent = explanation;
+    if (elSource) elSource.textContent = `TRACE SOURCE: ${t.decision_source || 'LIVE_CONTROLLER'}`;
 
-      const prev = r.previous_replicas ?? d.current_replicas ?? "-";
-      let repStr = `${prev}`;
-      if (action !== "HOLD") {
-        if (isDry) {
-          repStr = `${prev} &rarr; ${r.requested_replicas ?? d.target_replicas ?? '-'} <small class="text-muted">(preview)</small>`;
-        } else if (status === "VERIFIED") {
-          repStr = `${prev} &rarr; ${r.resulting_replicas ?? e.confirmed_replicas ?? '-'}`;
-        } else {
-          repStr = `${prev} &rarr; ${r.requested_replicas ?? d.target_replicas ?? '-'}`;
-        }
-      }
+    // Selected Policy Box
+    const selectedPolicy = t.selected_policy || (d.selected_policy_id ? {
+      id: d.selected_policy_id,
+      name: d.selected_policy_name,
+      priority: d.priority,
+      replica_delta: d.proposed_replica_delta,
+      action: d.action
+    } : null);
 
-      if (isHistoryPage) {
-        return `
-          <tr>
-            <td class="font-mono"><small>${ts}</small></td>
-            <td><span class="${actionClass}">${action}</span></td>
-            <td class="font-mono">${repStr}</td>
-            <td><small class="font-mono">${mode}</small></td>
-            <td><small>${escapeHtml(policyId)}</small></td>
-            <td><span class="${statusClass}">${status}</span></td>
-            <td><small title="${escapeHtml(explanation)}">${escapeHtml(explanation.substring(0, 85))}${explanation.length > 85 ? '…' : ''}</small></td>
-          </tr>
+    const selBox = document.getElementById("trace-selected-policy-content");
+    if (selBox) {
+      if (selectedPolicy && selectedPolicy.id) {
+        selBox.innerHTML = `
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <strong>${escapeHtml(selectedPolicy.name || selectedPolicy.id)}</strong>
+            <span class="badge">Priority: ${selectedPolicy.priority ?? '--'}</span>
+            <span class="badge ${selectedPolicy.action === 'SCALE_OUT' ? 'badge-success' : 'badge-scale-in'}">${selectedPolicy.action || action}</span>
+            <span class="font-mono">Delta: ${selectedPolicy.replica_delta >= 0 ? '+' : ''}${selectedPolicy.replica_delta ?? 0}</span>
+          </div>
         `;
       } else {
-        return `
-          <tr>
-            <td class="font-mono"><small>${ts}</small></td>
-            <td><span class="${actionClass}">${action}</span></td>
-            <td><small class="font-mono">${mode}</small></td>
-            <td><small>${escapeHtml(policyId)}</small></td>
-            <td><span class="${statusClass}" style="margin-right: 6px;">${status}</span><small title="${escapeHtml(explanation)}">${escapeHtml(explanation.substring(0, 60))}${explanation.length > 60 ? '…' : ''}</small></td>
-          </tr>
-        `;
+        selBox.innerHTML = `<span class="text-muted">No policy matched (Nominal operating conditions or hold triggered).</span>`;
       }
-    }).join("");
-  } catch (e) {
-    console.error("fetchHistory error:", e);
+    }
+
+    // Telemetry Snapshot
+    const telBody = document.getElementById("trace-telemetry-body");
+    if (telBody) {
+      const snap = t.telemetry_snapshot || d.telemetry_snapshot || {};
+      const entries = Object.entries(snap);
+      if (entries.length === 0) {
+        telBody.innerHTML = `<tr><td colspan="7" class="empty-state">No telemetry snapshot recorded in trace.</td></tr>`;
+      } else {
+        telBody.innerHTML = entries.map(([mName, mObj]) => {
+          const val = mObj && mObj.value !== null && mObj.value !== undefined ? Number(mObj.value).toFixed(2) : '--';
+          const unit = (mObj && mObj.unit) || '';
+          const st = (mObj && mObj.status) || 'UNKNOWN';
+          const fresh = mObj && (mObj.freshness_seconds != null ? `${Number(mObj.freshness_seconds).toFixed(1)}s` : '--');
+          const src = (mObj && mObj.source) || 'prometheus';
+          const usable = mObj && (mObj.is_usable ? '✓ Yes' : '✗ No');
+          return `
+            <tr>
+              <td><strong>${escapeHtml(mName)}</strong></td>
+              <td class="font-mono">${val}</td>
+              <td>${escapeHtml(unit)}</td>
+              <td><span class="metric-status-tag ${st === 'VALID' ? '' : 'stale'}">${escapeHtml(st)}</span></td>
+              <td class="font-mono">${fresh}</td>
+              <td>${escapeHtml(src)}</td>
+              <td>${usable}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // Evaluated Policies & Rejection Table
+    const polBody = document.getElementById("trace-policies-body");
+    if (polBody) {
+      const evaluated = withRejections(t.evaluated_policies || d.evaluated_policies,
+        t.rejected_policies || d.rejected_policies);
+      if (evaluated.length === 0) {
+        polBody.innerHTML = `<tr><td colspan="8" class="empty-state">No evaluated policies logged.</td></tr>`;
+      } else {
+        polBody.innerHTML = evaluated.map(p => {
+          const isSelected = selectedPolicy && (p.policy_id === selectedPolicy.id || p.id === selectedPolicy.id);
+          const pName = p.policy_name || p.name || p.policy_id || '--';
+          const pAct = p.action || '--';
+          const pCond = `${p.condition_operator || p.operator || ''} ${p.condition_threshold ?? p.threshold ?? ''}`;
+          const pObs = p.observed_value != null ? Number(p.observed_value).toFixed(1) : '--';
+          const pStatus = isSelected ? '<span class="badge badge-success">SELECTED</span>' : (p.matched ? '<span class="badge">MATCHED</span>' : '<span class="badge badge-quiet">NOT BREACHED</span>');
+          const pRejCode = isSelected ? '—' : (p.rejection_code ? `<code class="font-mono text-xs">${escapeHtml(p.rejection_code)}</code>` : '—');
+          const pRejReason = isSelected ? 'Highest priority eligible rule chosen' : escapeHtml(p.rejection_reason || 'Condition not satisfied');
+
+          return `
+            <tr class="${isSelected ? 'selected-policy-row' : ''}">
+              <td class="font-mono"><span class="badge">${p.priority ?? '--'}</span></td>
+              <td><strong>${escapeHtml(pName)}</strong></td>
+              <td><span class="font-mono ${pAct === 'SCALE_OUT' ? 'highlight' : ''}">${pAct}</span></td>
+              <td class="font-mono"><small>${escapeHtml(pCond)}</small></td>
+              <td class="font-mono">${pObs}</td>
+              <td>${pStatus}</td>
+              <td>${pRejCode}</td>
+              <td><small>${pRejReason}</small></td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // Guardrail & Verification
+    const gAction = g.action || (t.guardrail_evaluation && t.guardrail_evaluation.action) || "--";
+    const gDelta = g.authorized_replica_delta ?? (t.guardrail_evaluation && t.guardrail_evaluation.authorized_replica_delta) ?? "--";
+    const gClamped = g.clamped ? "YES" : "NO";
+    const vResult = t.verification_result || (e.verified ? "Replicas verified matching desired target" : (t.mode === "DRY_RUN" ? "Dry run (no cluster mutation)" : "Pending confirmation"));
+    const gNote = g.authorization_note || g.rejection_reason || (t.guardrail_evaluation && t.guardrail_evaluation.rejection_reason) || "Guardrail evaluation nominal.";
+
+    const elGAct = document.getElementById("trace-guardrail-action");
+    const elGDel = document.getElementById("trace-guardrail-delta");
+    const elGClamp = document.getElementById("trace-guardrail-clamped");
+    const elVRes = document.getElementById("trace-verification-result");
+    const elGNote = document.getElementById("trace-guardrail-note");
+
+    if (elGAct) elGAct.textContent = gAction;
+    if (elGDel) elGDel.textContent = String(gDelta);
+    if (elGClamp) elGClamp.textContent = gClamped;
+    if (elVRes) elVRes.textContent = vResult;
+    if (elGNote) elGNote.textContent = gNote;
+
+    if (loading) loading.classList.add("hidden");
+    if (content) content.classList.remove("hidden");
+
+  } catch (err) {
+    console.error("inspectDecision error:", err);
+    if (loading) loading.innerHTML = `<span class="text-danger">Failed to load decision trace: ${escapeHtml(err.message)}</span>`;
   }
+}
+
+async function inspectLatestDecision() {
+  if (!latestDecisionId) {
+    showToast("No recorded decision trace is available to inspect yet.", "info");
+    return;
+  }
+  await inspectDecision(latestDecisionId);
+}
+
+function closeDecisionTraceModal() {
+  const modal = document.getElementById("decision-trace-modal");
+  if (modal) modal.classList.add("hidden");
 }
 
 // ==============================================================================
@@ -759,21 +1360,28 @@ async function requestWorkloadScale(event) {
   const button = document.getElementById("btn-manual-scale");
   if (!status || !button) return;
   if (!Number.isInteger(target) || target < 1) { status.textContent = "Target replicas must be a positive integer."; return; }
-  if (!window.confirm(`Request a guarded scale operation to ${target} replicas?`)) return;
-  button.disabled = true; status.textContent = "Submitting to the controller…";
+  const mode = currentLiveStatus
+    ? "<strong>LIVE EXECUTION is enabled:</strong> the Deployment will be changed."
+    : "Dry-run mode: the request is checked by guardrails and nothing in the cluster changes.";
+  const confirmed = await showConfirm({
+    title: "Request guarded scale",
+    html: `Request a guarded scale operation to <strong>${target}</strong> replicas?<br><br>${mode}`,
+    confirmLabel: "Submit request",
+    confirmClass: currentLiveStatus ? "btn btn-danger" : "btn btn-primary",
+  });
+  if (!confirmed) return;
+  button.disabled = true; status.textContent = "Submitting to the controller\u2026";
   try {
-    const res = await fetch("/api/workloads/scale", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_replicas: target }) });
-    const data = await res.json().catch(() => ({ error: `Backend returned HTTP ${res.status} without JSON` }));
-    if (!res.ok) {
-      const detail = data.error || data.execution?.error || data.execution?.message || `HTTP ${res.status}`;
-      throw new Error(detail);
-    }
+    const data = await apiRequest("/api/workloads/scale", { method: "POST", body: { target_replicas: target } });
     const workload = data.workload || {};
     const stateText = workload.connected
-      ? `Verified state: desired ${workload.desired_replicas}, observed ${workload.current_replicas}, ready ${workload.ready_replicas}.`
+      ? `Cluster state: desired ${workload.desired_replicas}, observed ${workload.current_replicas}, ready ${workload.ready_replicas}.`
       : "Kubernetes state could not be verified.";
-    const outcome = data.applied ? "Kubernetes state applied and verified." : "No Kubernetes mutation was applied.";
-    status.textContent = `${data.execution?.message || "Controller completed the request."} ${outcome} ${stateText}`;
+    const clamp = data.authorized_replicas !== data.requested_replicas
+      ? ` Guardrails limited the request from ${data.requested_replicas} to ${data.authorized_replicas}.`
+      : "";
+    const outcome = data.applied ? "Kubernetes change applied and verified." : "No Kubernetes mutation was applied.";
+    status.textContent = `${data.execution?.message || "Controller completed the request."}${clamp} ${outcome} ${stateText}`;
     await fetchAllData();
   } catch (error) { status.textContent = `Operation not completed: ${error.message}`; }
   finally { button.disabled = false; }
@@ -784,534 +1392,68 @@ async function requestWorkloadScale(event) {
 
 async function triggerEvaluation() {
   const btn = document.getElementById("btn-eval");
-  btn.disabled = true;
-  btn.textContent = "Evaluating...";
+  const label = btn ? btn.innerHTML : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Evaluating\u2026"; }
   try {
-    const res = await fetch("/api/evaluate", { method: "POST" });
-    const data = await res.json();
-    if (data.success) {
-      await fetchAllData();
-    } else {
-      alert(data.error || "Evaluation did not complete.");
-    }
+    await apiRequest("/api/evaluate", { method: "POST" });
+    await fetchAllData();
+    showToast("Evaluation cycle completed.", "success");
   } catch (e) {
-    alert("Evaluation trigger failed: " + e.message);
+    showToast(`Evaluation did not complete: ${e.message}`);
   } finally {
-    btn.disabled = false;
-    btn.innerHTML = `<span class="icon">&#9658;</span> Trigger Evaluation Cycle`;
+    if (btn) { btn.disabled = false; btn.innerHTML = label; }
   }
 }
 
-function promptToggleLive() {
-  const modal = document.getElementById("modal-confirm");
-  const modalTitle = document.getElementById("modal-title");
-  const modalText = document.getElementById("modal-body-text");
-  const confirmBtn = document.getElementById("modal-confirm-btn");
-
-  if (!currentLiveStatus) {
-    modalTitle.textContent = "Confirm LIVE CLUSTER Execution";
-    modalText.innerHTML = `
-      Are you sure you want to enable <strong>LIVE EXECUTION</strong>?
-      <br><br>
-      This will authorize the framework to issue real Kubernetes API patch commands to modify Deployment replicas.
-    `;
-    confirmBtn.className = "btn btn-danger";
-    confirmBtn.textContent = "Enable Live Execution";
-    pendingModalAction = true;
-  } else {
-    modalTitle.textContent = "Switch to Safe DRY-RUN Mode";
-    modalText.innerHTML = `
-      Switch controller back to <strong>DRY-RUN PREVIEW</strong> mode?
-      <br><br>
-      Cluster mutations will be safely simulated without issuing live Kubernetes API writes.
-    `;
-    confirmBtn.className = "btn btn-primary";
-    confirmBtn.textContent = "Switch to Dry-Run";
-    pendingModalAction = false;
-  }
-  modal.classList.remove("hidden");
-}
-
-function closeModal() {
-  document.getElementById("modal-confirm").classList.add("hidden");
-  pendingModalAction = null;
-}
-
-async function executeModalAction() {
-  const enable = pendingModalAction;
-  closeModal();
+async function promptToggleLive() {
+  const enable = !currentLiveStatus;
+  const confirmed = await showConfirm(enable ? {
+    title: "Confirm LIVE cluster execution",
+    html: `Enable <strong>LIVE EXECUTION</strong> for actions run from this dashboard?<br><br>
+      Evaluations and manual scale requests will patch real Deployment replicas. The autonomous controller keeps its own configured mode.`,
+    confirmLabel: "Enable live execution",
+    confirmClass: "btn btn-danger",
+  } : {
+    title: "Switch to safe dry-run mode",
+    html: "Switch this dashboard back to <strong>dry-run preview</strong>? No Kubernetes writes will be issued.",
+    confirmLabel: "Switch to dry-run",
+  });
+  if (!confirmed) return;
   try {
-    const res = await fetch("/api/controls/live-execution", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ enable }),
-    });
-    const data = await res.json();
-    if (data.success) {
-      await fetchAllData();
-    } else {
-      alert(data.error || "Live execution change was not applied.");
-    }
+    await apiRequest("/api/controls/live-execution", { method: "POST", body: { enable } });
+    await fetchAllData();
   } catch (e) {
-    alert("Toggle failed: " + e.message);
+    showToast(`Execution mode was not changed: ${e.message}`);
   }
 }
 
 async function resetCooldown() {
   try {
-    await fetch("/api/controls/reset-cooldown", { method: "POST" });
+    await apiRequest("/api/controls/reset-cooldown", { method: "POST" });
     await fetchAllData();
+    showToast("Dashboard evaluation cooldown reset. The autonomous controller's cooldown is unaffected.", "success");
   } catch (e) {
-    alert("Reset cooldown failed: " + e.message);
+    showToast(`Reset cooldown failed: ${e.message}`);
   }
 }
 
 async function clearSimulationMode() {
   try {
-    await fetch("/api/controls/clear-simulation", { method: "POST" });
+    await apiRequest("/api/controls/clear-simulation", { method: "POST" });
     await fetchAllData();
   } catch (e) {
-    alert("Clear simulation failed: " + e.message);
-  }
-}
-
-async function injectScenario(scenario) {
-  try {
-    if (scenario === "HIGH_CPU") {
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "cpu_utilization_percent", value: 85.0 }),
-      });
-    } else if (scenario === "CRITICAL_CPU") {
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "cpu_utilization_percent", value: 95.0 }),
-      });
-    } else if (scenario === "EQUAL_PRIORITY_CONFLICT") {
-      // High CPU (scale out) and low memory (scale in)
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "cpu_utilization_percent", value: 88.0 }),
-      });
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "memory_utilization_percent", value: 20.0 }),
-      });
-    } else if (scenario === "LOW_CPU") {
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "cpu_utilization_percent", value: 15.0 }),
-      });
-    } else if (scenario === "MISSING_METRICS") {
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "cpu_utilization_percent", status: "MISSING" }),
-      });
-    } else if (scenario === "NOMINAL") {
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "cpu_utilization_percent", value: 45.0, status: "SIMULATED" }),
-      });
-      await fetch("/api/controls/simulate-metric", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metric_name: "memory_utilization_percent", value: 50.0, status: "SIMULATED" }),
-      });
-    }
-
-    // Trigger immediate evaluation cycle to display outcome
-    await triggerEvaluation();
-
-  } catch (e) {
-    alert("Scenario injection failed: " + e.message);
+    showToast(`Clear simulation failed: ${e.message}`);
   }
 }
 
 function escapeHtml(str) {
-  if (!str) return "";
-  return str.replace(/[&<>'"]/g, tag => ({
+  if (str === null || str === undefined) return "";
+  return String(str).replace(/[&<>'"]/g, tag => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     "'": "&#39;",
     '"': "&quot;",
   }[tag] || tag));
-}
-
-// ==============================================================================
-// Automated Experiments Manager (Project 357)
-// ==============================================================================
-
-let activeExpPollInterval = null;
-
-async function fetchExperimentsState() {
-  const runnerPill = document.getElementById("experiment-runner-pill");
-  const overviewPanel = document.getElementById("benchmark-experiments-panel");
-  if (!runnerPill && !overviewPanel) return;
-
-  try {
-    const res = await fetch("/api/experiments");
-    if (!res.ok) return;
-    const data = await res.json();
-    const current = data.current_run;
-
-    const runnerText = document.getElementById("experiment-runner-text");
-    const monitorCard = document.getElementById("experiment-monitor-card");
-
-    if (current && (current.status === "RUNNING" || current.status === "PENDING")) {
-      if (runnerPill) runnerPill.className = "status-pill pill-warning";
-      if (runnerText) runnerText.textContent = "RUNNING";
-      if (monitorCard) monitorCard.classList.remove("hidden");
-
-      updateActiveMonitor(current);
-      if (!activeExpPollInterval) {
-        activeExpPollInterval = setInterval(pollActiveExperiment, 1000);
-      }
-    } else {
-      if (current && current.status === "COMPLETED") {
-        if (runnerPill) runnerPill.className = "status-pill pill-success";
-        if (runnerText) runnerText.textContent = "COMPLETED";
-      } else if (current && current.status === "FAILED") {
-        if (runnerPill) runnerPill.className = "status-pill pill-danger";
-        if (runnerText) runnerText.textContent = "FAILED";
-      } else {
-        if (runnerPill) runnerPill.className = "status-pill";
-        if (runnerText) runnerText.textContent = "IDLE";
-      }
-      const activeStrip = document.getElementById("benchmark-active-strip");
-      if (activeStrip) activeStrip.classList.add("hidden");
-
-      // Populate latest benchmark table on overview if available
-      if (data.history && data.history.length > 0) {
-        const latestRunId = data.history[0].run_id;
-        const detailsRes = await fetch(`/api/experiments/runs/${encodeURIComponent(latestRunId)}`);
-        if (detailsRes.ok) {
-          const runDetails = await detailsRes.json();
-          renderOverviewBenchmarkTable(runDetails);
-        }
-      }
-    }
-
-    renderExperimentHistory(data.history || []);
-  } catch (e) {
-    console.error("fetchExperimentsState error:", e);
-  }
-}
-
-function updateActiveMonitor(run) {
-  // Legacy / generic selectors
-  const title = document.getElementById("active-exp-title");
-  const subtitle = document.getElementById("active-exp-subtitle");
-  const stageBadge = document.getElementById("active-exp-stage-badge");
-  const stageText = document.getElementById("active-exp-stage-text");
-  const progressText = document.getElementById("active-exp-progress-text");
-  const progressBar = document.getElementById("active-exp-progress-bar");
-
-  if (title) title.textContent = run.experiment_name;
-  if (subtitle) subtitle.textContent = `Run ID: ${run.run_id} · Started at: ${run.started_at ? run.started_at.split("T")[1].slice(0, 8) : "—"}`;
-  if (stageBadge) {
-    stageBadge.textContent = run.stage;
-    stageBadge.className = run.status === "FAILED" ? "badge badge-danger" : "badge badge-accent";
-  }
-  if (stageText) stageText.textContent = `Current Stage: ${run.stage.replace(/_/g, " ")}`;
-  if (progressText) progressText.textContent = `${run.progress_percent || 0}%`;
-  if (progressBar) progressBar.style.width = `${run.progress_percent || 0}%`;
-
-  // Overview embedded selectors
-  const activeStrip = document.getElementById("benchmark-active-strip");
-  if (activeStrip) activeStrip.classList.remove("hidden");
-  const liveName = document.getElementById("benchmark-live-name");
-  if (liveName) liveName.textContent = run.experiment_name;
-  const liveStage = document.getElementById("benchmark-live-stage");
-  if (liveStage) {
-    liveStage.textContent = run.stage.replace(/_/g, " ");
-    liveStage.className = run.stage.includes("PROPOSED") ? "status-pill pill-live" : "status-pill pill-dry-run";
-  }
-  const liveStageText = document.getElementById("benchmark-live-stage-text");
-  if (liveStageText) liveStageText.textContent = run.stage.replace(/_/g, " ");
-  const ovProgressBar = document.getElementById("benchmark-progress-bar");
-  if (ovProgressBar) ovProgressBar.style.width = `${run.progress_percent || 0}%`;
-  const ovProgressPct = document.getElementById("benchmark-progress-pct");
-  if (ovProgressPct) ovProgressPct.textContent = `${run.progress_percent || 0}%`;
-
-  // Pick up latest sample if available
-  const resObj = run.proposed_result || run.baseline_result;
-  if (resObj && resObj.samples && resObj.samples.length > 0) {
-    const lastSample = resObj.samples[resObj.samples.length - 1];
-    const ovReplicas = document.getElementById("benchmark-replicas");
-    if (ovReplicas) ovReplicas.textContent = `${lastSample.desired_replicas} desired (${lastSample.ready_replicas} ready)`;
-  }
-}
-
-function renderOverviewBenchmarkTable(run) {
-  const tbody = document.getElementById("benchmark-results-body");
-  const tag = document.getElementById("benchmark-last-run-tag");
-  if (!tbody) return;
-
-  if (!run) {
-    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No benchmark has been executed yet. Click "Run Experiment" above to evaluate.</td></tr>`;
-    return;
-  }
-
-  if (tag) {
-    tag.textContent = `${run.experiment_name} · ${run.status}`;
-  }
-
-  const b = run.baseline_result;
-  const p = run.proposed_result;
-  const comp = run.comparison_summary || {};
-
-  tbody.innerHTML = `
-    <tr>
-      <td><strong>Workload Replicas (Initial &rarr; Peak)</strong></td>
-      <td class="font-mono">${b ? `${b.initial_replicas} &rarr; ${b.peak_replicas} replicas` : '—'}</td>
-      <td class="font-mono"><strong>${p ? `${p.initial_replicas} &rarr; ${p.peak_replicas} replicas` : '—'}</strong></td>
-      <td>${p && b && p.peak_replicas === b.peak_replicas ? 'Equivalent scale achieved' : (p && b ? `KubePilot: ${p.peak_replicas} vs HPA: ${b.peak_replicas}` : 'Completed')}</td>
-    </tr>
-    <tr>
-      <td><strong>Scale Latency (Reaction Time)</strong></td>
-      <td class="font-mono">${b && b.time_to_first_scale_seconds != null ? `${b.time_to_first_scale_seconds}s` : 'Steady load (no scale)'}</td>
-      <td class="font-mono"><strong>${p && p.time_to_first_scale_seconds != null ? `${p.time_to_first_scale_seconds}s` : 'Steady load (no scale)'}</strong></td>
-      <td>${comp.scale_latency_improvement_seconds != null ? `KubePilot reacted ${Math.abs(comp.scale_latency_improvement_seconds)}s faster` : 'Steady state preserved'}</td>
-    </tr>
-    <tr>
-      <td><strong>Peak & Avg CPU Utilization</strong></td>
-      <td class="font-mono">${b ? `${b.max_cpu_percent}% / ${b.avg_cpu_percent}%` : '—'}</td>
-      <td class="font-mono"><strong>${p ? `${p.max_cpu_percent}% / ${p.avg_cpu_percent}%` : '—'}</strong></td>
-      <td>${p && b ? `Observed peak: ${p.max_cpu_percent}%` : 'Telemetry recorded'}</td>
-    </tr>
-    <tr>
-      <td><strong>Scaling Stability & Flapping</strong></td>
-      <td class="font-mono">${b ? `${b.scaling_events_count} event(s)` : '—'}</td>
-      <td class="font-mono"><strong>${p ? `${p.scaling_events_count} event(s)` : '—'}</strong></td>
-      <td><span class="status-pill ${p && p.scaling_events_count <= 2 ? 'pill-live' : 'pill-dry-run'}">${comp.scaling_stability || 'Verified'}</span></td>
-    </tr>
-    <tr>
-      <td><strong>Workload Throughput & Requests</strong></td>
-      <td class="font-mono">${b ? `${b.total_requests_sent} req (${b.avg_request_latency_ms}ms)` : '—'}</td>
-      <td class="font-mono"><strong>${p ? `${p.total_requests_sent} req (${p.avg_request_latency_ms}ms)` : '—'}</strong></td>
-      <td>${p && p.failed_requests === 0 ? '✓ 100% Request Success Rate' : 'Executed'}</td>
-    </tr>
-  `;
-}
-
-async function abortExperiment() {
-  await stopActiveExperiment();
-}
-
-async function triggerExperiment(experimentId) {
-  const selectId = experimentId === "stable_workload" ? "mode-stable" : "mode-spike";
-  const btnId = experimentId === "stable_workload" ? "btn-run-stable" : "btn-run-spike";
-  const modeSelect = document.getElementById(selectId);
-  const mode = modeSelect ? modeSelect.value : "both";
-
-  const btn = document.getElementById(btnId);
-  if (btn) btn.disabled = true;
-
-  try {
-    const res = await fetch(`/api/experiments/${encodeURIComponent(experimentId)}/run`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      alert(`Could not start experiment: ${data.message || data.error || "Execution rejected"}`);
-      return;
-    }
-
-    // Show monitor card immediately
-    const monitorCard = document.getElementById("experiment-monitor-card");
-    if (monitorCard) monitorCard.classList.remove("hidden");
-
-    if (activeExpPollInterval) clearInterval(activeExpPollInterval);
-    activeExpPollInterval = setInterval(pollActiveExperiment, 1000);
-    await pollActiveExperiment();
-
-  } catch (e) {
-    alert("Network error starting experiment: " + e.message);
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function pollActiveExperiment() {
-  try {
-    const res = await fetch("/api/experiments");
-    if (!res.ok) return;
-    const data = await res.json();
-    const current = data.current_run;
-
-    if (!current) {
-      if (activeExpPollInterval) {
-        clearInterval(activeExpPollInterval);
-        activeExpPollInterval = null;
-      }
-      return;
-    }
-
-    updateActiveMonitor(current);
-
-    if (current.status === "COMPLETED" || current.status === "FAILED" || current.status === "CANCELED") {
-      if (activeExpPollInterval) {
-        clearInterval(activeExpPollInterval);
-        activeExpPollInterval = null;
-      }
-
-      // Load full run details
-      if (current.run_id) {
-        await viewHistoricalRun(current.run_id);
-      }
-      renderExperimentHistory(data.history || []);
-    }
-  } catch (e) {
-    console.error("pollActiveExperiment error:", e);
-  }
-}
-
-async function stopActiveExperiment() {
-  if (!confirm("Are you sure you want to abort the currently running experiment?")) return;
-  try {
-    const res = await fetch("/api/experiments/stop", { method: "POST" });
-    const data = await res.json();
-    alert(data.message || "Experiment stopped.");
-    await pollActiveExperiment();
-  } catch (e) {
-    alert("Error stopping experiment: " + e.message);
-  }
-}
-
-async function viewHistoricalRun(runId) {
-  try {
-    const res = await fetch(`/api/experiments/runs/${encodeURIComponent(runId)}`);
-    if (!res.ok) return;
-    const data = await res.json();
-    renderExperimentResults(data);
-  } catch (e) {
-    console.error("viewHistoricalRun error:", e);
-  }
-}
-
-function renderExperimentResults(run) {
-  const container = document.getElementById("experiment-results-container");
-  if (!container) return;
-  container.classList.remove("hidden");
-  container.scrollIntoView({ behavior: "smooth", block: "start" });
-
-  const title = document.getElementById("res-title");
-  const subtitle = document.getElementById("res-subtitle");
-  const timestamp = document.getElementById("res-timestamp");
-  const badgeId = document.getElementById("res-badge-id");
-
-  if (title) title.textContent = `${run.experiment_name} — Results`;
-  if (subtitle) subtitle.textContent = `Run ID: ${run.run_id} · Status: ${run.status}`;
-  if (timestamp) timestamp.textContent = `Finished: ${run.finished_at ? run.finished_at.split("T")[1].slice(0, 8) : "—"}`;
-  if (badgeId) badgeId.textContent = run.status;
-
-  const tbodyComp = document.getElementById("res-comparison-tbody");
-  const b = run.baseline_result;
-  const p = run.proposed_result;
-  const comp = run.comparison_summary || {};
-
-  if (tbodyComp) {
-    tbodyComp.innerHTML = `
-      <tr>
-        <td><strong>Initial / Peak Replicas</strong></td>
-        <td class="font-mono">${b ? `${b.initial_replicas} &rarr; ${b.peak_replicas} replicas` : '—'}</td>
-        <td class="font-mono"><strong>${p ? `${p.initial_replicas} &rarr; ${p.peak_replicas} replicas` : '—'}</strong></td>
-        <td>${p && b && p.peak_replicas === b.peak_replicas ? 'Equivalent scale target achieved' : (p && b ? `KubePilot peaked at ${p.peak_replicas} vs HPA ${b.peak_replicas}` : 'Completed')}</td>
-      </tr>
-      <tr>
-        <td><strong>Time to Scale (Latency)</strong></td>
-        <td class="font-mono">${b && b.time_to_first_scale_seconds != null ? `${b.time_to_first_scale_seconds}s` : 'No scaling triggered'}</td>
-        <td class="font-mono"><strong>${p && p.time_to_first_scale_seconds != null ? `${p.time_to_first_scale_seconds}s` : 'No scaling triggered'}</strong></td>
-        <td>${comp.scale_latency_improvement_seconds != null ? `KubePilot reacted ${Math.abs(comp.scale_latency_improvement_seconds)}s ${comp.scale_latency_improvement_seconds > 0 ? 'faster' : 'slower'}` : 'Nominal load maintained'}</td>
-      </tr>
-      <tr>
-        <td><strong>Peak / Avg CPU Utilization</strong></td>
-        <td class="font-mono">${b ? `${b.max_cpu_percent}% / ${b.avg_cpu_percent}%` : '—'}</td>
-        <td class="font-mono"><strong>${p ? `${p.max_cpu_percent}% / ${p.avg_cpu_percent}%` : '—'}</strong></td>
-        <td>${p && b ? `CPU managed within safety bounds (${p.max_cpu_percent}% peak)` : 'Telemetry recorded'}</td>
-      </tr>
-      <tr>
-        <td><strong>Scaling Stability & Flapping</strong></td>
-        <td class="font-mono">${b ? `${b.scaling_events_count} mutation(s)` : '—'}</td>
-        <td class="font-mono"><strong>${p ? `${p.scaling_events_count} mutation(s)` : '—'}</strong></td>
-        <td><span class="badge ${p && p.scaling_events_count <= 2 ? 'badge-accent' : ''}">${comp.scaling_stability || 'Evaluated'}</span></td>
-      </tr>
-      <tr>
-        <td><strong>Total Requests & Avg Latency</strong></td>
-        <td class="font-mono">${b ? `${b.total_requests_sent} req (${b.avg_request_latency_ms}ms)` : '—'}</td>
-        <td class="font-mono"><strong>${p ? `${p.total_requests_sent} req (${p.avg_request_latency_ms}ms)` : '—'}</strong></td>
-        <td>${p && p.failed_requests === 0 ? '✓ 100% Request Success Rate' : `${p ? p.failed_requests : 0} errors`}</td>
-      </tr>
-    `;
-  }
-
-  // Populate time series observations table
-  const tbodyTs = document.getElementById("res-timeseries-tbody");
-  if (tbodyTs) {
-    const allSamples = [];
-    if (b && b.samples) {
-      b.samples.forEach(s => allSamples.push(s));
-    }
-    if (p && p.samples) {
-      p.samples.forEach(s => allSamples.push(s));
-    }
-
-    if (allSamples.length === 0) {
-      tbodyTs.innerHTML = `<tr><td colspan="8" class="empty-state">No time-series samples recorded for this run.</td></tr>`;
-    } else {
-      tbodyTs.innerHTML = allSamples.map(s => `
-        <tr>
-          <td class="font-mono">${s.elapsed_seconds}s</td>
-          <td><span class="badge ${s.system === 'proposed' ? 'badge-accent' : ''}">${s.system.toUpperCase()}</span></td>
-          <td class="font-mono">${s.cpu_utilization_percent}%</td>
-          <td class="font-mono">${s.memory_utilization_percent}%</td>
-          <td class="font-mono">${s.http_requests_per_second}</td>
-          <td class="font-mono"><strong>${s.desired_replicas}</strong> / ${s.ready_replicas}</td>
-          <td><span class="badge ${s.scaling_action === 'SCALE_OUT' ? 'badge-accent' : ''}">${s.scaling_action}</span></td>
-          <td class="font-mono"><small>${s.workload_latency_avg_ms}ms</small></td>
-        </tr>
-      `).join("");
-    }
-  }
-}
-
-function renderExperimentHistory(historyList) {
-  const tbody = document.getElementById("history-table-tbody");
-  if (!tbody) return;
-
-  if (!historyList || historyList.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No experiments executed yet. Choose an experiment above to run.</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = historyList.map(h => {
-    const comp = h.comparison_summary || {};
-    const bPeak = comp.baseline_peak_replicas != null ? comp.baseline_peak_replicas : '—';
-    const pPeak = comp.proposed_peak_replicas != null ? comp.proposed_peak_replicas : '—';
-    const isSuccess = h.status === "COMPLETED";
-
-    return `
-      <tr>
-        <td class="font-mono"><small>${escapeHtml(h.run_id)}</small></td>
-        <td><strong>${escapeHtml(h.experiment_name)}</strong></td>
-        <td><small>${h.started_at ? h.started_at.replace("T", " ").slice(0, 19) : "—"}</small></td>
-        <td><span class="status-pill ${isSuccess ? 'pill-success' : (h.status === 'RUNNING' ? 'pill-warning' : 'pill-danger')}">${escapeHtml(h.status)}</span></td>
-        <td class="font-mono">${bPeak} / <strong>${pPeak}</strong></td>
-        <td><small>${escapeHtml(comp.scaling_stability || h.status)}</small></td>
-        <td><button class="btn btn-secondary" onclick="viewHistoricalRun('${escapeHtml(h.run_id)}')" style="font-size:10px; padding:3px 7px;">View Details</button></td>
-      </tr>
-    `;
-  }).join("");
 }
 

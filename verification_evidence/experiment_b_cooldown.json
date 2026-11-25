@@ -1,0 +1,16 @@
+{
+  "cycle_1": {
+    "action": "SCALE_OUT",
+    "target": 4,
+    "patch_applied": true,
+    "cooldown_armed": true
+  },
+  "cycle_2_immediate": {
+    "action": "HOLD",
+    "cooldown_active": true,
+    "cooldown_remaining_sec": 44.64904189109802,
+    "patch_applied": false,
+    "k8s_observed_desired": 4
+  },
+  "cooldown_enforced": true
+}

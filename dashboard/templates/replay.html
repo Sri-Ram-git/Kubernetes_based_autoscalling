@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">Deterministic replay & what-if analysis</div>
+      <h2>Historical telemetry replay & policy simulation</h2>
+      <p class="panel-subtitle">Evaluate authentic recorded telemetry datasets through the deterministic PRAH engine. Strict cluster isolation: zero live Kubernetes mutations.</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge badge-success" id="replay-isolation-badge">Isolated (Zero K8s Mutations)</span>
+      <span class="badge" id="replay-status-badge">STATUS: IDLE</span>
+    </div>
+  </div>
+</section>
+
+<!-- Session Selection & Playback Controls Panel -->
+<section class="panel" style="margin-bottom: 16px;">
+  <div class="panel-header">
+    <div>
+      <div class="eyebrow">Recorded dataset selection</div>
+      <h3>Choose authentic recording</h3>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <select id="replay-session-select" style="min-width: 280px; padding: 6px 12px; background: var(--paper-dark); border: 1px solid var(--border-color); color: var(--text-normal); border-radius: 4px;">
+        <option value="">Loading recorded sessions…</option>
+      </select>
+      <button class="btn btn-primary" id="btn-load-session" onclick="loadSelectedReplaySession()">Load Dataset</button>
+    </div>
+  </div>
+
+  <div id="dataset-summary-box" class="trace-grid" style="margin-top: 10px; margin-bottom: 14px; background: var(--paper-light); border-radius: 4px; padding: 12px;">
+    <div class="trace-item">
+      <span>Scenario</span>
+      <strong id="meta-scenario">—</strong>
+    </div>
+    <div class="trace-item">
+      <span>Duration</span>
+      <strong id="meta-duration">—</strong>
+    </div>
+    <div class="trace-item">
+      <span>Total Frames</span>
+      <strong id="meta-frames">—</strong>
+    </div>
+    <div class="trace-item">
+      <span>Initial Replicas</span>
+      <strong id="meta-initial-replicas">—</strong>
+    </div>
+    <div class="trace-item">
+      <span>Recorded Scaling Events</span>
+      <strong id="meta-events">—</strong>
+    </div>
+  </div>
+
+  <!-- Playback Control Strip -->
+  <div class="filter-strip" style="align-items: center; gap: 10px; padding: 12px; background: var(--paper);">
+    <div style="display: flex; gap: 6px;">
+      <button class="btn btn-secondary" id="btn-replay-step" onclick="stepReplay()" title="Advance replay 1 frame">
+        Step 1 Frame &rarr;
+      </button>
+      <button class="btn btn-secondary" id="btn-replay-play" onclick="toggleReplayPlayback()" title="Play or pause frame-by-frame">&#9654; Play</button>
+      <select id="replay-speed" class="replay-speed" aria-label="Playback speed" title="Frames evaluated per tick">
+        <option value="1">1 frame/tick</option>
+        <option value="5">5 frames/tick</option>
+        <option value="20">20 frames/tick</option>
+      </select>
+      <button class="btn btn-primary" id="btn-replay-run" onclick="runReplayAll()" title="Run entire session to completion">
+        Run All Frames &#9658;&#9658;
+      </button>
+      <button class="btn btn-quiet" id="btn-replay-reset" onclick="resetReplay()" title="Reset replay to frame 0">
+        &#8634; Reset
+      </button>
+      <button class="btn btn-quiet" id="btn-replay-export-json" onclick="exportCurrentReplay('json')" title="Export replay trace as JSON">
+        ⬇ Export JSON
+      </button>
+      <button class="btn btn-quiet" id="btn-replay-export-csv" onclick="exportCurrentReplay('csv')" title="Export replay trace as CSV">
+        ⬇ Export CSV
+      </button>
+    </div>
+
+    <!-- Progress slider -->
+    <div style="flex: 1; display: flex; align-items: center; gap: 12px; margin: 0 10px;">
+      <input type="range" id="replay-frame-slider" min="0" max="0" value="0" style="flex: 1;" onchange="jumpReplay(this.value)">
+      <span class="font-mono text-sm" id="replay-frame-counter">Frame: 0 / 0</span>
+      <span class="badge font-mono" id="replay-progress-percent">0.0%</span>
+    </div>
+  </div>
+</section>
+
+<!-- Virtual Operating State & Telemetry Gauges at Current Replay Frame -->
+<div class="content-grid" style="margin-bottom: 16px;">
+  <section class="panel span-3">
+    <div class="panel-header">
+      <div>
+        <div class="eyebrow">Virtual Workload</div>
+        <h4 style="margin: 0;">Replicas</h4>
+      </div>
+      <span class="badge badge-accent" id="replay-virtual-replicas" style="font-size: 1.25rem; font-weight: bold;">2</span>
+    </div>
+    <div class="trace-item" style="margin-top: 8px;">
+      <span>Historical Desired Target</span>
+      <strong id="replay-historical-desired">—</strong>
+    </div>
+    <div class="trace-item" style="margin-top: 6px;">
+      <span>Cluster Safety</span>
+      <strong class="text-success" style="font-size: 11px;">Zero live mutations</strong>
+    </div>
+  </section>
+
+  <section class="panel span-3">
+    <div class="panel-header">
+      <div>
+        <div class="eyebrow">Telemetry</div>
+        <h4 style="margin: 0;">CPU Utilization</h4>
+      </div>
+      <span class="font-mono text-lg font-bold" id="replay-cpu-val">—</span>
+    </div>
+    <div class="progress-bar-wrap" style="height: 6px; background: var(--border-color); border-radius: 3px; margin-top: 10px;">
+      <div id="replay-cpu-fill" style="width: 0%; height: 100%; background: var(--color-accent); border-radius: 3px; transition: width 0.2s;"></div>
+    </div>
+    <small class="muted" id="replay-frame-t">Offset: 0.0s</small>
+  </section>
+
+  <section class="panel span-3">
+    <div class="panel-header">
+      <div>
+        <div class="eyebrow">Telemetry</div>
+        <h4 style="margin: 0;">Memory Utilization</h4>
+      </div>
+      <span class="font-mono text-lg font-bold" id="replay-mem-val">—</span>
+    </div>
+    <div class="progress-bar-wrap" style="height: 6px; background: var(--border-color); border-radius: 3px; margin-top: 10px;">
+      <div id="replay-mem-fill" style="width: 0%; height: 100%; background: var(--color-warning); border-radius: 3px; transition: width 0.2s;"></div>
+    </div>
+    <small class="muted">Unit: % container limit</small>
+  </section>
+
+  <section class="panel span-3">
+    <div class="panel-header">
+      <div>
+        <div class="eyebrow">Telemetry</div>
+        <h4 style="margin: 0;">Request Rate</h4>
+      </div>
+      <span class="font-mono text-lg font-bold" id="replay-rps-val">—</span>
+    </div>
+    <div class="progress-bar-wrap" style="height: 6px; background: var(--border-color); border-radius: 3px; margin-top: 10px;">
+      <div id="replay-rps-fill" style="width: 0%; height: 100%; background: var(--color-success); border-radius: 3px; transition: width 0.2s;"></div>
+    </div>
+    <small class="muted">Source: Authentically recorded HTTP scrape</small>
+  </section>
+</div>
+
+<!-- Active Replay Decision Trace Card -->
+<section class="panel" style="margin-bottom: 16px;">
+  <div class="panel-header">
+    <div>
+      <div class="eyebrow">PRAH Rule Arbitration Trace</div>
+      <h3>Decision at Current Frame</h3>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="action-badge badge-hold" id="replay-decision-badge">HOLD</span>
+      <button class="btn btn-quiet btn-sm" id="btn-inspect-replay-trace" onclick="inspectCurrentReplayTrace()">
+        🔍 Inspect full trace
+      </button>
+    </div>
+  </div>
+
+  <div class="trace-grid" style="margin-bottom: 14px;">
+    <div class="trace-item">
+      <span>Replay Trace ID</span>
+      <strong id="replay-trace-id">—</strong>
+    </div>
+    <div class="trace-item">
+      <span>Timestamp (Frame Time)</span>
+      <strong id="replay-trace-ts">—</strong>
+    </div>
+    <div class="trace-item">
+      <span>Selected Policy</span>
+      <strong id="replay-trace-policy">Nominal Operating State</strong>
+    </div>
+    <div class="trace-item">
+      <span>Replica Transition</span>
+      <strong id="replay-trace-replicas">2 &rarr; 2</strong>
+    </div>
+    <div class="trace-item full-width">
+      <span>Deterministic Explanation</span>
+      <strong id="replay-trace-explanation" style="font-family: var(--sans); font-size: 13px; font-weight: normal; line-height: 1.45;">No replay frame evaluated yet.</strong>
+    </div>
+  </div>
+
+  <!-- Replay Evaluated Policies Table -->
+  <div class="proposal-heading" style="margin-bottom: 6px;">
+    <span>Evaluated rules & rejection rationale</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table compact" id="replay-proposals-table">
+      <thead>
+        <tr>
+          <th>Priority</th>
+          <th>Policy Name</th>
+          <th>Action</th>
+          <th>Delta</th>
+          <th>Condition</th>
+          <th>Observed</th>
+          <th>Rejection Code</th>
+          <th>Rejection Rationale</th>
+        </tr>
+      </thead>
+      <tbody id="replay-proposals-tbody">
+        <tr><td colspan="8" class="empty-state">No frame evaluated yet. Click "Step 1 Frame" or "Run All Frames".</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Divergence & Comparison Against Historical Record -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <div class="eyebrow">Validation & verification</div>
+      <h3>Historical comparison & divergence audit</h3>
+      <p class="panel-subtitle">Compares replay decisions against actual historical cluster scaling events recorded in the experimental session.</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge" id="divergence-count-badge">0 divergences</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table" id="replay-divergence-table">
+      <thead>
+        <tr>
+          <th>Frame</th>
+          <th>Time Offset</th>
+          <th>Replay Replicas</th>
+          <th>Historical Desired</th>
+          <th>Historical Current</th>
+          <th>Replay Action</th>
+          <th>Evaluation Rationale</th>
+        </tr>
+      </thead>
+      <tbody id="replay-divergence-tbody">
+        <tr><td colspan="7" class="empty-state">No divergence recorded. Replay decisions align with historical ground truth or nominal operations.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Side-by-Side Policy Evaluation & What-If Comparison -->
+<section class="panel" style="margin-top: 16px;">
+  <div class="panel-header">
+    <div>
+      <div class="eyebrow">Offline what-if analysis</div>
+      <h3>Policy comparison & candidate evaluation</h3>
+      <p class="panel-subtitle">Run alternative scaling policies against authentic telemetry to compare responsiveness, conservatism, and stability without risking live workloads.</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button class="btn btn-primary" id="btn-run-comparison" onclick="runPolicyComparison()">Compare Against Baseline</button>
+      <button class="btn btn-quiet" id="btn-export-comp-json" onclick="exportComparisonResult('json')" title="Export comparison as JSON">⬇ Export JSON</button>
+      <button class="btn btn-quiet" id="btn-export-comp-csv" onclick="exportComparisonResult('csv')" title="Export comparison as CSV">⬇ Export CSV</button>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 14px;">
+    <label for="candidate-policy-yaml" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted);">Candidate Policy YAML (Edit to simulate alternative scaling behaviors):</label>
+    <textarea id="candidate-policy-yaml" rows="8" style="width: 100%; font-family: var(--font-mono, monospace); font-size: 12px; background: var(--paper-dark); color: var(--text-normal); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px;" placeholder="Paste candidate policies YAML here or click 'Load Baseline as Candidate' below..."></textarea>
+    <div style="margin-top: 6px; display: flex; gap: 8px;">
+      <button class="btn btn-quiet" onclick="loadBaselineIntoCandidateArea()" style="font-size: 11px;">Load Baseline as Candidate Template</button>
+    </div>
+  </div>
+
+  <!-- Comparison Verdict and Deltas Summary -->
+  <div id="comparison-results-panel" style="display: none; margin-top: 14px;">
+    <div style="display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap;">
+      <div class="panel" style="flex: 2; min-width: 280px; padding: 12px; background: var(--paper-light);">
+        <span class="eyebrow">Comparative verdict</span>
+        <div id="comp-verdict-banner" style="font-size: 16px; font-weight: bold; margin-top: 4px; color: var(--accent);">—</div>
+        <p id="comp-summary-text" style="font-size: 12px; color: var(--text-muted); margin-top: 4px; margin-bottom: 0;">—</p>
+      </div>
+
+      <div class="panel" style="flex: 3; min-width: 320px; padding: 12px; background: var(--paper-light);">
+        <span class="eyebrow">Key decision deltas</span>
+        <div class="trace-grid" style="margin-top: 6px;">
+          <div class="trace-item">
+            <span>Scale-Out Delta</span>
+            <strong id="delta-scale-out">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Peak Replicas Delta</span>
+            <strong id="delta-peak-replicas">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Scale-In Delta</span>
+            <strong id="delta-scale-in">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Differences Count</span>
+            <strong id="delta-differences-count">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Differences Table -->
+    <div class="proposal-heading" style="margin-bottom: 6px;">
+      <span>Side-by-side divergent frames</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="comparison-differences-table">
+        <thead>
+          <tr>
+            <th>Frame</th>
+            <th>Time</th>
+            <th>Baseline Action</th>
+            <th>Candidate Action</th>
+            <th>Baseline Replicas</th>
+            <th>Candidate Replicas</th>
+            <th>Comparative Explanation</th>
+          </tr>
+        </thead>
+        <tbody id="comparison-differences-tbody">
+          <tr><td colspan="7" class="empty-state">No differences detected. Both policies produced identical decisions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

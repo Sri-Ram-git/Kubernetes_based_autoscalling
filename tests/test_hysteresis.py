@@ -148,3 +148,150 @@ def test_reset_cooldown_allows_immediate_scaling():
     }
     d = ctrl.compute_decision(metrics_high, current_replicas=3, now=105.0)
     assert d.action == "SCALE_OUT"
+
+
+def test_hysteresis_band_scale_in_reversal_borderline_held():
+    """When reversing from SCALE_OUT to SCALE_IN after flip delay, values in deadband are held."""
+    engine = build_engine()
+    ctrl = DecisionController(
+        policy_engine=engine,
+        default_cooldown_seconds=10.0,
+        min_direction_flip_delay_seconds=30.0,
+        hysteresis_band_percent=5.0,
+    )
+    # SCALE_OUT at t=100s
+    ctrl.record_action_executed(action="SCALE_OUT", policy_id="POLICY_SCALE_OUT", cooldown_seconds=10.0, now=100.0)
+
+    # At t=170s (> 30s flip delay, > 60s policy cooldown):
+    # Rule threshold for SCALE_IN is 25.0%.
+    # 5% deadband limit is 25.0 * (1 - 0.05) = 23.75%.
+    # Observed value is 24.0% (< 25.0% triggers rule, but >= 23.75% falls within hysteresis deadband).
+    metrics = {
+        "cpu_utilization_percent": MetricSample(
+            metric_name="cpu_utilization_percent",
+            value=24.0,
+            timestamp=170.0,
+            status=MetricStatus.VALID,
+            source="test",
+            query="q",
+        )
+    }
+    d = ctrl.compute_decision(metrics, current_replicas=3, now=170.0)
+    assert d.action == "HOLD"
+    assert "within the 5.0% hysteresis deadband" in d.explanation
+    assert "threshold: 25.00, required: < 23.75" in d.explanation
+
+
+def test_hysteresis_band_scale_in_reversal_cleared():
+    """When reversing to SCALE_IN, values clearing the 5% deadband are executed."""
+    engine = build_engine()
+    ctrl = DecisionController(
+        policy_engine=engine,
+        default_cooldown_seconds=10.0,
+        min_direction_flip_delay_seconds=30.0,
+        hysteresis_band_percent=5.0,
+    )
+    ctrl.record_action_executed(action="SCALE_OUT", policy_id="POLICY_SCALE_OUT", cooldown_seconds=10.0, now=100.0)
+
+    # At t=170s (> 30s flip delay, > 60s cooldown), observed value is 20.0% (< 23.75% deadband limit)
+    metrics = {
+        "cpu_utilization_percent": MetricSample(
+            metric_name="cpu_utilization_percent",
+            value=20.0,
+            timestamp=170.0,
+            status=MetricStatus.VALID,
+            source="test",
+            query="q",
+        )
+    }
+    d = ctrl.compute_decision(metrics, current_replicas=3, now=170.0)
+    assert d.action == "SCALE_IN"
+    assert d.target_replicas == 2
+
+
+def test_hysteresis_band_scale_out_reversal_borderline_held():
+    """When reversing from SCALE_IN to SCALE_OUT after flip delay, values in deadband are held."""
+    engine = build_engine()
+    ctrl = DecisionController(
+        policy_engine=engine,
+        default_cooldown_seconds=10.0,
+        min_direction_flip_delay_seconds=30.0,
+        hysteresis_band_percent=5.0,
+    )
+    # SCALE_IN at t=100s
+    ctrl.record_action_executed(action="SCALE_IN", policy_id="POLICY_SCALE_IN", cooldown_seconds=10.0, now=100.0)
+
+    # At t=170s (> 30s flip delay, > 60s cooldown), rule threshold for SCALE_OUT is 75.0%.
+    # 5% deadband limit is 75.0 * (1 + 0.05) = 78.75%.
+    # Observed value is 77.0% (> 75.0% triggers rule, but <= 78.75% falls within hysteresis deadband).
+    metrics = {
+        "cpu_utilization_percent": MetricSample(
+            metric_name="cpu_utilization_percent",
+            value=77.0,
+            timestamp=170.0,
+            status=MetricStatus.VALID,
+            source="test",
+            query="q",
+        )
+    }
+    d = ctrl.compute_decision(metrics, current_replicas=2, now=170.0)
+    assert d.action == "HOLD"
+    assert "within the 5.0% hysteresis deadband" in d.explanation
+    assert "threshold: 75.00, required: > 78.75" in d.explanation
+
+
+def test_hysteresis_band_scale_out_reversal_cleared():
+    """When reversing to SCALE_OUT, values clearing the 5% deadband are executed."""
+    engine = build_engine()
+    ctrl = DecisionController(
+        policy_engine=engine,
+        default_cooldown_seconds=10.0,
+        min_direction_flip_delay_seconds=30.0,
+        hysteresis_band_percent=5.0,
+    )
+    ctrl.record_action_executed(action="SCALE_IN", policy_id="POLICY_SCALE_IN", cooldown_seconds=10.0, now=100.0)
+
+    # At t=170s (> 30s flip delay, > 60s cooldown), observed value is 82.0% (> 78.75% deadband limit)
+    metrics = {
+        "cpu_utilization_percent": MetricSample(
+            metric_name="cpu_utilization_percent",
+            value=82.0,
+            timestamp=170.0,
+            status=MetricStatus.VALID,
+            source="test",
+            query="q",
+        )
+    }
+    d = ctrl.compute_decision(metrics, current_replicas=2, now=170.0)
+    assert d.action == "SCALE_OUT"
+    assert d.target_replicas == 3
+
+
+def test_hysteresis_band_exact_boundary():
+    """Verifies behavior on exact boundary conditions."""
+    engine = build_engine()
+    ctrl = DecisionController(
+        policy_engine=engine,
+        default_cooldown_seconds=10.0,
+        min_direction_flip_delay_seconds=30.0,
+        hysteresis_band_percent=5.0,
+    )
+    # Boundary calculation tests
+    assert ctrl.calculate_hysteresis_bound(75.0, "SCALE_OUT") == 78.75
+    assert ctrl.calculate_hysteresis_bound(25.0, "SCALE_IN") == 23.75
+
+    # Scale in deadband checks
+    in_db, bound = ctrl.is_within_hysteresis_deadband("SCALE_IN", 25.0, 23.75)
+    assert in_db is True
+    assert bound == 23.75
+
+    in_db, bound = ctrl.is_within_hysteresis_deadband("SCALE_IN", 25.0, 23.74)
+    assert in_db is False
+
+    # Scale out deadband checks
+    in_db, bound = ctrl.is_within_hysteresis_deadband("SCALE_OUT", 75.0, 78.75)
+    assert in_db is True
+    assert bound == 78.75
+
+    in_db, bound = ctrl.is_within_hysteresis_deadband("SCALE_OUT", 75.0, 78.76)
+    assert in_db is False

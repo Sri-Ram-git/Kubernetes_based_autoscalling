@@ -25,6 +25,7 @@ spec:
             - sh
             - -c
             - |
+              mkdir -p /app/policies /app/logs
               if [ ! -f /app/policies/scaling-policies.yaml ]; then
                 echo "Initializing policies from seed ConfigMap..."
                 cp /config/policies/scaling-policies.yaml /app/policies/scaling-policies.yaml
@@ -34,6 +35,10 @@ spec:
           volumeMounts:
             - name: policies-data
               mountPath: /app/policies
+              subPath: policies
+            - name: policies-data
+              mountPath: /app/logs
+              subPath: logs
             - name: config-source
               mountPath: /config/policies
       containers:
@@ -56,6 +61,8 @@ spec:
               value: "10"
             - name: POLICIES_PATH
               value: "/app/policies/scaling-policies.yaml"
+            - name: LOG_FILE_PATH
+              value: "/app/logs/decisions.jsonl"
           resources:
             requests:
               cpu: "50m"
@@ -66,6 +73,10 @@ spec:
           volumeMounts:
             - name: policies-data
               mountPath: /app/policies
+              subPath: policies
+            - name: policies-data
+              mountPath: /app/logs
+              subPath: logs
       volumes:
         - name: policies-data
           persistentVolumeClaim:

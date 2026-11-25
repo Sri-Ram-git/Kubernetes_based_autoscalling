@@ -1,0 +1,679 @@
+{
+  "telemetry": {
+    "timestamp_utc": "2026-11-23T14:43:02.865371+00:00",
+    "configured_cpu_request_cores": 0.1,
+    "queries_tested": {
+      "cpu_utilization_percent": "sum(max by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) / (count(count by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) * 0.1) * 100",
+      "memory_utilization_percent": "sum(max by (pod) (container_memory_working_set_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) / sum(max by (pod) (container_spec_memory_limit_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) * 100",
+      "http_requests_per_second": "sum(rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])) / count(count by (pod) (rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])))"
+    },
+    "results": {
+      "cpu_utilization_percent": {
+        "metric_name": "cpu_utilization_percent",
+        "value": 2.56,
+        "unit": "%",
+        "timestamp": 1795444983.231,
+        "freshness_seconds": 0.0,
+        "status": "VALID",
+        "is_usable": true,
+        "source": "prometheus",
+        "query": "sum(max by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) / (count(count by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"}[1m]))) * 0.1) * 100",
+        "error_message": null,
+        "scrape_target": ""
+      },
+      "memory_utilization_percent": {
+        "metric_name": "memory_utilization_percent",
+        "value": 49.06,
+        "unit": "%",
+        "timestamp": 1795444983.341,
+        "freshness_seconds": 0.0,
+        "status": "VALID",
+        "is_usable": true,
+        "source": "prometheus",
+        "query": "sum(max by (pod) (container_memory_working_set_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) / sum(max by (pod) (container_spec_memory_limit_bytes{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\", container!=\"POD\"})) * 100",
+        "error_message": null,
+        "scrape_target": ""
+      },
+      "http_requests_per_second": {
+        "metric_name": "http_requests_per_second",
+        "value": 383.17,
+        "unit": "req/s",
+        "timestamp": 1795444983.771,
+        "freshness_seconds": 0.0,
+        "status": "VALID",
+        "is_usable": true,
+        "source": "prometheus",
+        "query": "sum(rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])) / count(count by (pod) (rate(sample_app_requests_total{namespace=\"autoscaling-demo\", pod=~\"sample-web-app-.*\"}[1m])))",
+        "error_message": null,
+        "scrape_target": ""
+      }
+    },
+    "counter_analysis": {
+      "raw_series_count": 8,
+      "series": [
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/healthz",
+            "instance": "10.244.0.227:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-8s94l",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "1283"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/readyz",
+            "instance": "10.244.0.227:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-8s94l",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "2585"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/healthz",
+            "instance": "10.244.0.226:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-5rf6v",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "1246"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/readyz",
+            "instance": "10.244.0.226:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-5rf6v",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "2671"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/",
+            "instance": "10.244.0.227:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-8s94l",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "242"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/",
+            "instance": "10.244.0.226:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-5rf6v",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "236"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/load",
+            "instance": "10.244.0.227:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-8s94l",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "600"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "sample_app_requests_total",
+            "app": "sample-web-app",
+            "endpoint": "/load",
+            "instance": "10.244.0.226:8080",
+            "job": "kubernetes-pods",
+            "method": "GET",
+            "namespace": "autoscaling-demo",
+            "pod": "sample-web-app-67b459b545-5rf6v",
+            "pod_template_hash": "67b459b545",
+            "status": "200"
+          },
+          "value": [
+            1795444987.542,
+            "642"
+          ]
+        }
+      ],
+      "total_counter_sum": 9505.0,
+      "port_8080_accessible": true
+    }
+  },
+  "experiment_a": [
+    {
+      "trial_id": "scale_out_trial_1",
+      "timestamp_start": "2026-11-23T14:43:18.806823+00:00",
+      "timestamp_end": "2026-11-23T14:43:32.855686+00:00",
+      "duration_ms": 13914.665699005127,
+      "initial_replicas": 2,
+      "initial_ready": 2,
+      "target_replicas": 4,
+      "policy_triggered": "CPU_CRITICAL_SPIKE",
+      "action": "SCALE_OUT",
+      "guardrail_action": "EXECUTE",
+      "patch_applied": true,
+      "confirmed_replicas": 4,
+      "k8s_observed_desired": 4,
+      "k8s_observed_ready": 4,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l",
+        "sample-web-app-67b459b545-hw9qv",
+        "sample-web-app-67b459b545-ncplv"
+      ],
+      "success": true
+    },
+    {
+      "trial_id": "scale_out_trial_2",
+      "timestamp_start": "2026-11-23T14:43:35.136264+00:00",
+      "timestamp_end": "2026-11-23T14:43:45.303690+00:00",
+      "duration_ms": 10007.267951965332,
+      "initial_replicas": 2,
+      "initial_ready": 2,
+      "target_replicas": 4,
+      "policy_triggered": "CPU_CRITICAL_SPIKE",
+      "action": "SCALE_OUT",
+      "guardrail_action": "EXECUTE",
+      "patch_applied": true,
+      "confirmed_replicas": 4,
+      "k8s_observed_desired": 4,
+      "k8s_observed_ready": 4,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8fjkp",
+        "sample-web-app-67b459b545-8s94l",
+        "sample-web-app-67b459b545-dpmk2"
+      ],
+      "success": true
+    },
+    {
+      "trial_id": "scale_out_trial_3",
+      "timestamp_start": "2026-11-23T14:43:49.115922+00:00",
+      "timestamp_end": "2026-11-23T14:44:00.079029+00:00",
+      "duration_ms": 10652.085065841675,
+      "initial_replicas": 2,
+      "initial_ready": 2,
+      "target_replicas": 4,
+      "policy_triggered": "CPU_CRITICAL_SPIKE",
+      "action": "SCALE_OUT",
+      "guardrail_action": "EXECUTE",
+      "patch_applied": true,
+      "confirmed_replicas": 4,
+      "k8s_observed_desired": 4,
+      "k8s_observed_ready": 4,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l",
+        "sample-web-app-67b459b545-d72nq",
+        "sample-web-app-67b459b545-v9nv4"
+      ],
+      "success": true
+    },
+    {
+      "trial_id": "scale_out_trial_4",
+      "timestamp_start": "2026-11-23T14:44:02.685461+00:00",
+      "timestamp_end": "2026-11-23T14:44:12.473976+00:00",
+      "duration_ms": 9368.92557144165,
+      "initial_replicas": 2,
+      "initial_ready": 2,
+      "target_replicas": 4,
+      "policy_triggered": "CPU_CRITICAL_SPIKE",
+      "action": "SCALE_OUT",
+      "guardrail_action": "EXECUTE",
+      "patch_applied": true,
+      "confirmed_replicas": 4,
+      "k8s_observed_desired": 4,
+      "k8s_observed_ready": 4,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l",
+        "sample-web-app-67b459b545-c4g47",
+        "sample-web-app-67b459b545-qp2hm"
+      ],
+      "success": true
+    },
+    {
+      "trial_id": "scale_out_trial_5",
+      "timestamp_start": "2026-11-23T14:44:16.423981+00:00",
+      "timestamp_end": "2026-11-23T14:44:25.410008+00:00",
+      "duration_ms": 8824.379205703735,
+      "initial_replicas": 2,
+      "initial_ready": 2,
+      "target_replicas": 4,
+      "policy_triggered": "CPU_CRITICAL_SPIKE",
+      "action": "SCALE_OUT",
+      "guardrail_action": "EXECUTE",
+      "patch_applied": true,
+      "confirmed_replicas": 4,
+      "k8s_observed_desired": 4,
+      "k8s_observed_ready": 4,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-7swkk",
+        "sample-web-app-67b459b545-8s94l",
+        "sample-web-app-67b459b545-8w292"
+      ],
+      "success": true
+    }
+  ],
+  "experiment_b": {
+    "cycle_1": {
+      "action": "SCALE_OUT",
+      "target": 4,
+      "patch_applied": true,
+      "cooldown_armed": true
+    },
+    "cycle_2_immediate": {
+      "action": "HOLD",
+      "cooldown_active": true,
+      "cooldown_remaining_sec": 44.64904189109802,
+      "patch_applied": false,
+      "k8s_observed_desired": 4
+    },
+    "cooldown_enforced": true
+  },
+  "experiment_c": [
+    {
+      "trial_id": "scale_in_trial_1",
+      "timestamp_start": "2026-11-23T14:44:58.154847+00:00",
+      "timestamp_end": "2026-11-23T14:45:02.285494+00:00",
+      "duration_ms": 3941.413164138794,
+      "initial_replicas": 3,
+      "target_replicas": 2,
+      "policy_triggered": "CPU_LOW_LOAD",
+      "action": "SCALE_IN",
+      "guardrail_action": "EXECUTE",
+      "patch_applied": true,
+      "confirmed_replicas": 2,
+      "k8s_observed_desired": 2,
+      "k8s_observed_ready": 2,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l"
+      ],
+      "success": true
+    },
+    {
+      "trial_id": "scale_in_trial_2",
+      "timestamp_start": "2026-11-23T14:45:15.878454+00:00",
+      "timestamp_end": "2026-11-23T14:45:17.301215+00:00",
+      "duration_ms": 1227.4160385131836,
+      "initial_replicas": 3,
+      "target_replicas": 2,
+      "policy_triggered": "CPU_LOW_LOAD",
+      "action": "HOLD",
+      "guardrail_action": "HOLD",
+      "patch_applied": false,
+      "confirmed_replicas": 2,
+      "k8s_observed_desired": 2,
+      "k8s_observed_ready": 2,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l"
+      ],
+      "success": false
+    },
+    {
+      "trial_id": "scale_in_trial_3",
+      "timestamp_start": "2026-11-23T14:45:29.603528+00:00",
+      "timestamp_end": "2026-11-23T14:45:33.963125+00:00",
+      "duration_ms": 4029.189109802246,
+      "initial_replicas": 3,
+      "target_replicas": 2,
+      "policy_triggered": "CPU_LOW_LOAD",
+      "action": "HOLD",
+      "guardrail_action": "HOLD",
+      "patch_applied": false,
+      "confirmed_replicas": 2,
+      "k8s_observed_desired": 2,
+      "k8s_observed_ready": 2,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l"
+      ],
+      "success": false
+    },
+    {
+      "trial_id": "scale_in_trial_4",
+      "timestamp_start": "2026-11-23T14:45:44.796736+00:00",
+      "timestamp_end": "2026-11-23T14:45:47.037901+00:00",
+      "duration_ms": 1872.706651687622,
+      "initial_replicas": 3,
+      "target_replicas": 2,
+      "policy_triggered": "CPU_LOW_LOAD",
+      "action": "HOLD",
+      "guardrail_action": "HOLD",
+      "patch_applied": false,
+      "confirmed_replicas": 2,
+      "k8s_observed_desired": 2,
+      "k8s_observed_ready": 2,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l"
+      ],
+      "success": false
+    },
+    {
+      "trial_id": "scale_in_trial_5",
+      "timestamp_start": "2026-11-23T14:46:00.776148+00:00",
+      "timestamp_end": "2026-11-23T14:46:03.200687+00:00",
+      "duration_ms": 2366.4638996124268,
+      "initial_replicas": 3,
+      "target_replicas": 2,
+      "policy_triggered": "CPU_LOW_LOAD",
+      "action": "HOLD",
+      "guardrail_action": "HOLD",
+      "patch_applied": false,
+      "confirmed_replicas": 2,
+      "k8s_observed_desired": 2,
+      "k8s_observed_ready": 2,
+      "pods_observed": [
+        "sample-web-app-67b459b545-5rf6v",
+        "sample-web-app-67b459b545-8s94l"
+      ],
+      "success": false
+    }
+  ],
+  "experiment_d": [
+    {
+      "step": "t1_cross_threshold_spike",
+      "action": "SCALE_OUT",
+      "target": 4,
+      "policy": "CPU_CRITICAL_SPIKE"
+    },
+    {
+      "step": "t2_rapid_reverse_attempt",
+      "action": "HOLD",
+      "cooldown_active": false,
+      "explanation": "No policy thresholds breached. Workload operating within nominal parameters; holding current replicas."
+    },
+    {
+      "step": "t3_sub_threshold_74pct_deadband",
+      "action": "HOLD",
+      "policy": null
+    }
+  ],
+  "experiment_e": {
+    "E1_min_replicas_floor": {
+      "action": "REJECTED",
+      "approved": false,
+      "rejection_reason": "Workload already at minimum replica boundary (2). Scale-in from 2 to 1 rejected.",
+      "authorized_target": 2
+    },
+    "E2_max_replicas_ceiling": {
+      "action": "EXECUTE",
+      "clamped": true,
+      "authorized_target": 10,
+      "rejection_reason": null
+    },
+    "E3_max_step_clamp": {
+      "action": "EXECUTE",
+      "clamped": true,
+      "authorized_target": 4,
+      "rejection_reason": null
+    },
+    "E4_missing_telemetry_hold": {
+      "action": "HOLD",
+      "explanation": "PRAH Fallback Triggered: Telemetry safety check failed for cpu_utilization_percent (MISSING), memory_utilization_percent (MISSING), http_requests_per_second (MISSING). Holding replica count to prevent unsafe scaling during complete telemetry degradation."
+    },
+    "E5_stale_telemetry_hold": {
+      "action": "HOLD",
+      "explanation": "PRAH Fallback Triggered: Telemetry safety check failed for cpu_utilization_percent (STALE), memory_utilization_percent (STALE), http_requests_per_second (STALE). Holding replica count to prevent unsafe scaling during complete telemetry degradation."
+    },
+    "E6_hpa_conflict_active_mode": {
+      "guardrail_action": "REJECTED",
+      "approved": false,
+      "rejection_reason": "Conflict detected: Native HPA 'sample-web-app' is already targeting Deployment 'sample-web-app'. Competing writes prohibited.",
+      "patch_applied": false
+    }
+  },
+  "experiment_f": {
+    "fault_cycle": {
+      "action": "HOLD",
+      "explanation": "PRAH Fallback Triggered: Telemetry safety check failed for cpu_utilization_percent (MISSING), memory_utilization_percent (MISSING), http_requests_per_second (MISSING). Holding replica count to prevent unsafe scaling during complete telemetry degradation.",
+      "patch_applied": false
+    },
+    "recovered_cycle": {
+      "action": "HOLD",
+      "explanation": "No policy thresholds breached. Workload operating within nominal parameters; holding current replicas.",
+      "policy": null
+    },
+    "recovery_successful": true
+  },
+  "shadow_mode": {
+    "shadow_mode_enabled": true,
+    "hpa_detected": true,
+    "hpa_name": "sample-web-app",
+    "kubepilot_action": "SCALE_OUT",
+    "kubepilot_target": null,
+    "hpa_action": "SCALE_IN",
+    "outcome": "DIVERGE_DIRECTION",
+    "initial_replicas": 2,
+    "post_cycle_replicas": 2,
+    "zero_mutation_verified": true,
+    "patch_applied": false
+  },
+  "dashboard": [
+    {
+      "method": "GET",
+      "route": "/healthz",
+      "url": "http://127.0.0.1:5055/healthz",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 3423.623561859131,
+      "error": null,
+      "body_preview": "{\"controller_running\":true,\"service\":\"autoscaling-dashboard\",\"status\":\"healthy\"}\n"
+    },
+    {
+      "method": "GET",
+      "route": "/readyz",
+      "url": "http://127.0.0.1:5055/readyz",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 543.6549186706543,
+      "error": null,
+      "body_preview": "{\"policies_count\":6,\"service\":\"autoscaling-dashboard\",\"status\":\"ready\"}\n"
+    },
+    {
+      "method": "GET",
+      "route": "/metrics",
+      "url": "http://127.0.0.1:5055/metrics",
+      "status_code": 404,
+      "content_type": "text/html; charset=utf-8",
+      "duration_ms": 266.3767337799072,
+      "error": "HTTPError 404",
+      "body_preview": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/controller/metrics",
+      "url": "http://127.0.0.1:5055/api/controller/metrics",
+      "status_code": 404,
+      "content_type": "application/json",
+      "duration_ms": 623.6324310302734,
+      "error": "HTTPError 404",
+      "body_preview": null
+    },
+    {
+      "method": "GET",
+      "route": "/api/status",
+      "url": "http://127.0.0.1:5055/api/status",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 4809.525489807129,
+      "error": null,
+      "body_preview": "{\"capacity\":{\"disclaimer\":\"Pre-scaling capacity check based on Kubernetes node allocatable resource requests. The authoritative placement decision is made solely by the Kubernetes scheduler at pod cre"
+    },
+    {
+      "method": "GET",
+      "route": "/api/capacity",
+      "url": "http://127.0.0.1:5055/api/capacity",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 2414.965867996216,
+      "error": null,
+      "body_preview": "{\"disclaimer\":\"Pre-scaling capacity check based on Kubernetes node allocatable resource requests. The authoritative placement decision is made solely by the Kubernetes scheduler at pod creation time.\""
+    },
+    {
+      "method": "GET",
+      "route": "/api/metrics",
+      "url": "http://127.0.0.1:5055/api/metrics",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 1203.6187648773193,
+      "error": null,
+      "body_preview": "{\"metrics\":{\"cpu_utilization_percent\":{\"error_message\":null,\"freshness_seconds\":0.0,\"is_usable\":true,\"metric_name\":\"cpu_utilization_percent\",\"query\":\"sum(rate(container_cpu_usage_seconds_total{namespa"
+    },
+    {
+      "method": "GET",
+      "route": "/api/telemetry/targets",
+      "url": "http://127.0.0.1:5055/api/telemetry/targets",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 567.4839019775391,
+      "error": null,
+      "body_preview": "{\"healthy_targets\":3,\"reachable\":true,\"targets\":[{\"health\":\"up\",\"instance\":\"minikube\",\"job\":\"kubernetes-cadvisor\",\"last_error\":\"\",\"last_scrape\":\"2026-11-23T14:47:56.887469712Z\",\"scrape_url\":\"https://k"
+    },
+    {
+      "method": "GET",
+      "route": "/api/policies",
+      "url": "http://127.0.0.1:5055/api/policies",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 962.050199508667,
+      "error": null,
+      "body_preview": "{\"conflict_resolution\":{\"arbitration_method\":\"PRAH\",\"tie_breaking\":\"SCALE_OUT_WINS\",\"tie_breaking_rationale\":\"When scale-out and scale-in have equal priority, scale-out is favored to preserve applicat"
+    },
+    {
+      "method": "GET",
+      "route": "/api/decisions",
+      "url": "http://127.0.0.1:5055/api/decisions",
+      "status_code": 200,
+      "content_type": "application/json",
+      "duration_ms": 582.9544067382812,
+      "error": null,
+      "body_preview": "{\"decision\":{\"action\":\"HOLD\",\"competing_proposals\":[],\"cooldown_active\":false,\"cooldown_remaining_seconds\":0.0,\"current_replicas\":2,\"explanation\":\"No policy thresholds breached. Workload operating wit"
+    },
+    {
+      "method": "GET",
+      "route": "/api/shadow",
+      "url": "http://127.0.0.1:5055/api/shadow",
+      "status_code": 404,
+      "content_type": "application/json",
+      "duration_ms": 431.41794204711914,
+      "error": "HTTPError 404",
+      "body_preview": null
+    },
+    {
+      "method": "GET",
+      "route": "/overview",
+      "url": "http://127.0.0.1:5055/overview",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "duration_ms": 602.3275852203369,
+      "error": null,
+      "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Cluster overview</title><link rel=\"icon\" type=\"imag"
+    },
+    {
+      "method": "GET",
+      "route": "/telemetry",
+      "url": "http://127.0.0.1:5055/telemetry",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "duration_ms": 586.8406295776367,
+      "error": null,
+      "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Telemetry</title><link rel=\"icon\" type=\"image/png\" "
+    },
+    {
+      "method": "GET",
+      "route": "/policies",
+      "url": "http://127.0.0.1:5055/policies",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "duration_ms": 417.224645614624,
+      "error": null,
+      "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Scaling policies</title><link rel=\"icon\" type=\"imag"
+    },
+    {
+      "method": "GET",
+      "route": "/workloads",
+      "url": "http://127.0.0.1:5055/workloads",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "duration_ms": 576.9741535186768,
+      "error": null,
+      "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Workloads</title><link rel=\"icon\" type=\"image/png\" "
+    },
+    {
+      "method": "GET",
+      "route": "/system-health",
+      "url": "http://127.0.0.1:5055/system-health",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "duration_ms": 499.8495578765869,
+      "error": null,
+      "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 System health</title><link rel=\"icon\" type=\"image/p"
+    }
+  ]
+}

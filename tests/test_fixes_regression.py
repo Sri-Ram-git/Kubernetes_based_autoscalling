@@ -163,6 +163,7 @@ def test_case_3_scale_in_matches_cooldown_blocks():
 # ==============================================================================
 # Case 4: Policy created, saved, reloaded, and used
 # ==============================================================================
+@pytest.mark.usefixtures("connected_workload")
 def test_case_4_policy_created_saved_reloaded_and_used(tmp_path, monkeypatch):
     test_yaml = tmp_path / "scaling-policies-test.yaml"
     shutil.copy("policies/scaling-policies.yaml", test_yaml)

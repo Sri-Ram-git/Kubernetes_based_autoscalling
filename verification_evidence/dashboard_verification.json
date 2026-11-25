@@ -1,0 +1,162 @@
+[
+  {
+    "method": "GET",
+    "route": "/healthz",
+    "url": "http://127.0.0.1:5055/healthz",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 3423.623561859131,
+    "error": null,
+    "body_preview": "{\"controller_running\":true,\"service\":\"autoscaling-dashboard\",\"status\":\"healthy\"}\n"
+  },
+  {
+    "method": "GET",
+    "route": "/readyz",
+    "url": "http://127.0.0.1:5055/readyz",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 543.6549186706543,
+    "error": null,
+    "body_preview": "{\"policies_count\":6,\"service\":\"autoscaling-dashboard\",\"status\":\"ready\"}\n"
+  },
+  {
+    "method": "GET",
+    "route": "/metrics",
+    "url": "http://127.0.0.1:5055/metrics",
+    "status_code": 404,
+    "content_type": "text/html; charset=utf-8",
+    "duration_ms": 266.3767337799072,
+    "error": "HTTPError 404",
+    "body_preview": null
+  },
+  {
+    "method": "GET",
+    "route": "/api/controller/metrics",
+    "url": "http://127.0.0.1:5055/api/controller/metrics",
+    "status_code": 404,
+    "content_type": "application/json",
+    "duration_ms": 623.6324310302734,
+    "error": "HTTPError 404",
+    "body_preview": null
+  },
+  {
+    "method": "GET",
+    "route": "/api/status",
+    "url": "http://127.0.0.1:5055/api/status",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 4809.525489807129,
+    "error": null,
+    "body_preview": "{\"capacity\":{\"disclaimer\":\"Pre-scaling capacity check based on Kubernetes node allocatable resource requests. The authoritative placement decision is made solely by the Kubernetes scheduler at pod cre"
+  },
+  {
+    "method": "GET",
+    "route": "/api/capacity",
+    "url": "http://127.0.0.1:5055/api/capacity",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 2414.965867996216,
+    "error": null,
+    "body_preview": "{\"disclaimer\":\"Pre-scaling capacity check based on Kubernetes node allocatable resource requests. The authoritative placement decision is made solely by the Kubernetes scheduler at pod creation time.\""
+  },
+  {
+    "method": "GET",
+    "route": "/api/metrics",
+    "url": "http://127.0.0.1:5055/api/metrics",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 1203.6187648773193,
+    "error": null,
+    "body_preview": "{\"metrics\":{\"cpu_utilization_percent\":{\"error_message\":null,\"freshness_seconds\":0.0,\"is_usable\":true,\"metric_name\":\"cpu_utilization_percent\",\"query\":\"sum(rate(container_cpu_usage_seconds_total{namespa"
+  },
+  {
+    "method": "GET",
+    "route": "/api/telemetry/targets",
+    "url": "http://127.0.0.1:5055/api/telemetry/targets",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 567.4839019775391,
+    "error": null,
+    "body_preview": "{\"healthy_targets\":3,\"reachable\":true,\"targets\":[{\"health\":\"up\",\"instance\":\"minikube\",\"job\":\"kubernetes-cadvisor\",\"last_error\":\"\",\"last_scrape\":\"2026-11-23T14:47:56.887469712Z\",\"scrape_url\":\"https://k"
+  },
+  {
+    "method": "GET",
+    "route": "/api/policies",
+    "url": "http://127.0.0.1:5055/api/policies",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 962.050199508667,
+    "error": null,
+    "body_preview": "{\"conflict_resolution\":{\"arbitration_method\":\"PRAH\",\"tie_breaking\":\"SCALE_OUT_WINS\",\"tie_breaking_rationale\":\"When scale-out and scale-in have equal priority, scale-out is favored to preserve applicat"
+  },
+  {
+    "method": "GET",
+    "route": "/api/decisions",
+    "url": "http://127.0.0.1:5055/api/decisions",
+    "status_code": 200,
+    "content_type": "application/json",
+    "duration_ms": 582.9544067382812,
+    "error": null,
+    "body_preview": "{\"decision\":{\"action\":\"HOLD\",\"competing_proposals\":[],\"cooldown_active\":false,\"cooldown_remaining_seconds\":0.0,\"current_replicas\":2,\"explanation\":\"No policy thresholds breached. Workload operating wit"
+  },
+  {
+    "method": "GET",
+    "route": "/api/shadow",
+    "url": "http://127.0.0.1:5055/api/shadow",
+    "status_code": 404,
+    "content_type": "application/json",
+    "duration_ms": 431.41794204711914,
+    "error": "HTTPError 404",
+    "body_preview": null
+  },
+  {
+    "method": "GET",
+    "route": "/overview",
+    "url": "http://127.0.0.1:5055/overview",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "duration_ms": 602.3275852203369,
+    "error": null,
+    "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Cluster overview</title><link rel=\"icon\" type=\"imag"
+  },
+  {
+    "method": "GET",
+    "route": "/telemetry",
+    "url": "http://127.0.0.1:5055/telemetry",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "duration_ms": 586.8406295776367,
+    "error": null,
+    "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Telemetry</title><link rel=\"icon\" type=\"image/png\" "
+  },
+  {
+    "method": "GET",
+    "route": "/policies",
+    "url": "http://127.0.0.1:5055/policies",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "duration_ms": 417.224645614624,
+    "error": null,
+    "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Scaling policies</title><link rel=\"icon\" type=\"imag"
+  },
+  {
+    "method": "GET",
+    "route": "/workloads",
+    "url": "http://127.0.0.1:5055/workloads",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "duration_ms": 576.9741535186768,
+    "error": null,
+    "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 Workloads</title><link rel=\"icon\" type=\"image/png\" "
+  },
+  {
+    "method": "GET",
+    "route": "/system-health",
+    "url": "http://127.0.0.1:5055/system-health",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "duration_ms": 499.8495578765869,
+    "error": null,
+    "body_preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>KubePilot \u00b7 System health</title><link rel=\"icon\" type=\"image/p"
+  }
+]

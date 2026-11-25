@@ -16,6 +16,7 @@ import re
 import sys
 import tempfile
 import time
+from functools import wraps
 from typing import Any, Dict
 
 # Ensure project root is in sys.path
@@ -23,7 +24,7 @@ project_root = str(Path(__file__).resolve().parent.parent)
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 import yaml
 
 from controller.config import ControllerConfig
@@ -58,6 +59,47 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 # Global controller instance
 controller_config = ControllerConfig.load()
 controller = AutoscalingController(config=controller_config)
+# Cycles run from this process are operator actions, distinct from the autonomous loop.
+controller.controller_id = "kubepilot-dashboard"
+
+
+
+def require_dashboard_auth(f):
+    """
+    Lightweight authentication and mutation guard for dashboard endpoints.
+    - Enforces DASHBOARD_READ_ONLY (rejects mutating requests with 403 Forbidden).
+    - Enforces DASHBOARD_API_KEY if configured (requires X-API-Key or Authorization Bearer header).
+    - Permissive when DASHBOARD_API_KEY is not set (preserves development & test compatibility).
+    """
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        read_only = (
+            os.getenv("DASHBOARD_READ_ONLY", "false").lower() in ("true", "1", "yes")
+            or app.config.get("DASHBOARD_READ_ONLY", False)
+        )
+        if read_only:
+            return jsonify({
+                "error": "Dashboard is operating in read-only observer mode. Mutations are prohibited.",
+                "status": 403,
+            }), 403
+
+        api_key = (os.getenv("DASHBOARD_API_KEY", "").strip() or app.config.get("DASHBOARD_API_KEY", "") or "").strip()
+        if api_key:
+            provided_key = request.headers.get("X-API-Key")
+            if not provided_key:
+                auth_header = request.headers.get("Authorization", "")
+                if auth_header.startswith("Bearer "):
+                    provided_key = auth_header[7:].strip()
+
+            if not provided_key or provided_key != api_key:
+                logger.warning("Unauthorized mutation attempt on %s from %s", request.path, request.remote_addr)
+                return jsonify({
+                    "error": "Unauthorized: valid API key required for mutating operations.",
+                    "status": 401,
+                }), 401
+
+        return f(*args, **kwargs)
+    return decorated
 
 
 def _load_policy_document() -> Dict[str, Any]:
@@ -82,7 +124,10 @@ def _persist_policy_document(document: Dict[str, Any]) -> None:
     try:
         os.replace(temp_path, policy_path)
         controller.reload_policies()
-        controller.run_single_cycle()
+        # Avoid duplicate mutating cycle when live execution is permitted;
+        # the autonomous controller loop detects policy file updates and runs on its own schedule.
+        if controller.config.dry_run or not controller.config.enable_live_execution:
+            controller.run_single_cycle()
     except Exception:
         temp_path.unlink(missing_ok=True)
         raise
@@ -184,6 +229,38 @@ def _policy_input(data: Dict[str, Any], policy_id: str | None = None) -> Dict[st
     }
 
 
+def _latest_cycle() -> Dict[str, Any]:
+    """Picks the newer of the autonomous controller cycle and this process's last cycle."""
+    published = controller.read_published_state()
+    local_time = controller.latest_cycle_time
+    if published and (local_time is None or published["published_at"] >= local_time):
+        return {
+            "origin": "AUTONOMOUS_CONTROLLER",
+            "controller_running": published["running"],
+            "timestamp": published["timestamp"],
+            "decision_id": published.get("decision_id"),
+            "decision": published.get("decision"),
+            "guardrail": published.get("guardrail"),
+            "execution": published.get("execution"),
+            "policy_evaluations": published.get("policy_evaluations", []),
+        }
+
+    decision = controller.latest_decision
+    guardrail = controller.latest_guardrail
+    execution = controller.latest_execution
+    record = controller.latest_record or {}
+    return {
+        "origin": "DASHBOARD_EVALUATION" if decision else None,
+        "controller_running": bool(published and published["running"]),
+        "timestamp": record.get("last_evaluated_at") or record.get("timestamp"),
+        "decision_id": record.get("decision_id"),
+        "decision": decision.to_dict() if decision else None,
+        "guardrail": guardrail.to_dict() if guardrail else None,
+        "execution": execution.to_dict() if execution else None,
+        "policy_evaluations": [e.to_dict() for e in controller.policy_engine.latest_evaluations],
+    }
+
+
 @app.route("/")
 @app.route("/overview")
 def overview_page():
@@ -255,9 +332,20 @@ def get_status():
     }
     workload = controller.executor.get_workload_state()
 
+    autonomous = controller.read_published_state()
+    controller_summary = None
+    if autonomous:
+        controller_summary = {key: autonomous.get(key) for key in (
+            "running", "age_seconds", "timestamp", "controller_id", "interval_seconds",
+            "dry_run", "enable_live_execution", "shadow_mode", "target",
+        )}
+
     return jsonify({
-        "controller_running": True,
-        "mode": "DRY_RUN (Safe Preview)" if controller.config.dry_run else "LIVE EXECUTION (Cluster Mutation)",
+        "controller_running": bool(autonomous and autonomous["running"]),
+        "controller": controller_summary,
+        "staleness_threshold_seconds": controller.config.metric_staleness_seconds,
+        "mode": "SHADOW_MODE (Passive Observation)" if controller.shadow_mode else ("DRY_RUN (Safe Preview)" if controller.config.dry_run else "LIVE EXECUTION (Cluster Mutation)"),
+        "shadow_mode": controller.shadow_mode,
         "dry_run": controller.config.dry_run,
         "enable_live_execution": controller.config.enable_live_execution,
         "simulation_mode": controller.config.simulation_mode,
@@ -308,6 +396,7 @@ def get_workloads():
 @app.route("/api/workloads/scale", methods=["POST"])
 @app.route("/api/workload/scale", methods=["POST"])
 @app.route("/api/scale", methods=["POST"])
+@require_dashboard_auth
 def request_workload_scale():
     """Submit an explicitly confirmed workload scale request through guardrails."""
     try:
@@ -330,28 +419,32 @@ def request_workload_scale():
             return jsonify({"error": f"Kubernetes is unavailable: {message}"}), 409
 
         workload = controller.executor.get_workload_state()
-        if workload.desired_replicas is None:
+        if not workload.connected or workload.desired_replicas is None:
             logger.warning("Manual scaling rejected: workload verification failed: %s", workload.status_message)
             return jsonify({"error": f"Target workload could not be verified: {workload.status_message}"}), 409
 
         delta = target - workload.desired_replicas
         action = "SCALE_OUT" if delta > 0 else "SCALE_IN" if delta < 0 else "HOLD"
-        guardrail, execution = controller.strategy_coordinator.coordinate_and_execute(
-            proposed_action=action,
-            current_replicas=workload.desired_replicas,
-            target_replicas=target,
-            replica_delta=delta,
-        )
+        with controller._cycle_lock:
+            guardrail, execution = controller.strategy_coordinator.coordinate_and_execute(
+                proposed_action=action,
+                current_replicas=workload.desired_replicas,
+                target_replicas=target,
+                replica_delta=delta,
+            )
 
         # Query Kubernetes again to verify actual state from cluster API
         controller.latest_workload_state = controller.executor.get_workload_state()
         controller.latest_guardrail = guardrail
         controller.latest_execution = execution
         success = execution.success and guardrail.action in ("EXECUTE", "HOLD")
-        applied = bool(success and not execution.dry_run and execution.confirmed_replicas == target)
-        verified = bool(applied and controller.latest_workload_state.desired_replicas == target)
+        # Guardrails may clamp a large request to one permitted step.
+        authorized = guardrail.authorized_target_replicas
+        applied = bool(success and not execution.dry_run and execution.confirmed_replicas == authorized
+                       and execution.initial_replicas != authorized)
+        verified = bool(applied and controller.latest_workload_state.desired_replicas == authorized)
 
-        controller.decision_logger.log_cycle(
+        record = controller.decision_logger.log_cycle(
             decision={
                 "action": action,
                 "current_replicas": workload.desired_replicas,
@@ -372,6 +465,8 @@ def request_workload_scale():
             error=execution.error or guardrail.rejection_reason,
             target_namespace=controller.config.target_namespace,
             target_deployment=controller.config.target_deployment,
+            decision_source="MANUAL",
+            controller_id=controller.controller_id,
         )
         logger.info("Manual scaling result: target=%s guardrail=%s success=%s applied=%s message=%s",
                     target, guardrail.action, success, applied, execution.message)
@@ -379,6 +474,9 @@ def request_workload_scale():
             "success": success,
             "applied": applied,
             "verified": verified,
+            "requested_replicas": target,
+            "authorized_replicas": authorized,
+            "decision_id": record.get("decision_id"),
             "guardrail": guardrail.to_dict(),
             "execution": execution.to_dict(),
             "workload": controller.latest_workload_state.to_dict(),
@@ -394,7 +492,7 @@ def healthz():
     return jsonify({
         "status": "healthy",
         "service": "autoscaling-dashboard",
-        "controller_running": True,
+        "controller_running": bool((controller.read_published_state() or {}).get("running")),
     }), 200
 
 
@@ -452,6 +550,19 @@ def get_metrics():
     })
 
 
+@app.route("/metrics", methods=["GET"])
+def prometheus_metrics():
+    """Prometheus-compatible operational metrics endpoint for KubePilot."""
+    exposition = controller.metrics.generate_prometheus_exposition()
+    return Response(exposition, mimetype="text/plain; version=0.0.4; charset=utf-8")
+
+
+@app.route("/api/controller/metrics", methods=["GET"])
+def get_controller_metrics():
+    """Returns KubePilot controller operational telemetry metrics in structured JSON."""
+    return jsonify(controller.metrics.to_dict())
+
+
 @app.route("/api/telemetry/refresh", methods=["POST"])
 def refresh_telemetry():
     """Forces an immediate fresh query against Prometheus."""
@@ -474,35 +585,34 @@ def get_telemetry_targets():
 
 @app.route("/api/decisions", methods=["GET"])
 def get_latest_decision():
-    """Returns latest PRAH decision details, competing proposals, policy evaluations, and guardrail check."""
-    decision = controller.latest_decision
-    guardrail = controller.latest_guardrail
-    execution = controller.latest_execution
+    """
+    Returns the most recent PRAH cycle: either the autonomous controller's published cycle
+    or an evaluation run from this dashboard, whichever is newer. Read-only.
+    """
+    return jsonify(_latest_cycle())
 
-    # If no decision has run yet, trigger an initial single evaluation cycle
-    if decision is None:
-        try:
-            controller.run_single_cycle()
-            decision = controller.latest_decision
-            guardrail = controller.latest_guardrail
-            execution = controller.latest_execution
-        except Exception as e:
-            logger.warning("Initial decision cycle failed: %s", e)
 
+@app.route("/api/decisions/<decision_id>", methods=["GET"])
+def get_decision_by_id(decision_id: str):
+    """Returns a specific structured decision trace by ID."""
+    record = controller.decision_logger.get_decision_by_id(decision_id)
+    if not record:
+        return jsonify({"success": False, "error": f"Decision trace '{decision_id}' not found", "status": 404}), 404
     return jsonify({
-        "decision": decision.to_dict() if decision else None,
-        "guardrail": guardrail.to_dict() if guardrail else None,
-        "execution": execution.to_dict() if execution else None,
-        "policy_evaluations": [e.to_dict() for e in controller.policy_engine.latest_evaluations],
+        "success": True,
+        "decision": record,
+        "trace": record,
+        **{k: v for k, v in record.items() if k != "decision"}
     })
 
 
 @app.route("/api/history", methods=["GET"])
 def get_history():
     """Returns recent structured audit records from the in-memory log buffer."""
-    limit = int(request.args.get("limit", 50))
+    limit = request.args.get("limit", 50, type=int)
     records = controller.decision_logger.get_recent_decisions(limit=limit)
     return jsonify({
+        "success": True,
         "total": len(records),
         "records": records,
     })
@@ -512,7 +622,7 @@ def get_history():
 def get_policies():
     """Returns the list of active scaling policies, latest rule evaluations, and configuration metadata."""
     policies = [r.to_dict() for r in controller.policy_engine.rules]
-    evaluations = [e.to_dict() for e in controller.policy_engine.latest_evaluations]
+    evaluations = _latest_cycle()["policy_evaluations"]
 
     return jsonify({
         "policy_file": controller.config.policies_path,
@@ -525,7 +635,19 @@ def get_policies():
     })
 
 
+@app.route("/api/policies/raw", methods=["GET"])
+def get_policies_raw():
+    """Returns the active policy YAML for the isolated replay candidate editor."""
+    try:
+        policy_path = Path(controller.config.policies_path)
+        return Response(policy_path.read_text(encoding="utf-8"), mimetype="text/yaml")
+    except OSError as exc:
+        logger.exception("Unable to read active policy YAML")
+        return jsonify({"success": False, "error": f"Policy configuration unavailable: {exc}"}), 503
+
+
 @app.route("/api/policies", methods=["POST"])
+@require_dashboard_auth
 def create_policy():
     """Create and validate a policy using the existing YAML persistence mechanism."""
     try:
@@ -551,6 +673,7 @@ def create_policy():
 
 
 @app.route("/api/policies/<policy_id>", methods=["PUT"])
+@require_dashboard_auth
 def update_policy(policy_id: str):
     """Validate and replace one policy while preserving all other YAML configuration."""
     try:
@@ -577,7 +700,46 @@ def update_policy(policy_id: str):
         return jsonify({"error": f"Internal server error: {exc}"}), 500
 
 
+@app.route("/api/policies/<policy_id>", methods=["DELETE"])
+@require_dashboard_auth
+def delete_policy(policy_id: str):
+    """
+    Deletes a policy by ID, validates the updated configuration,
+    persists atomically to disk, and reloads the active policy engine.
+    """
+    try:
+        document = _load_policy_document()
+        policies = document.get("policies", [])
+        index = next((i for i, item in enumerate(policies) if item.get("id") == policy_id), None)
+        if index is None:
+            return jsonify({"error": f"Policy '{policy_id}' not found"}), 404
+
+        # Enforce minimum policy constraint: cannot delete the last remaining policy
+        if len(policies) <= 1:
+            return jsonify({"error": "Cannot delete the last remaining policy. At least one policy is required."}), 400
+
+        deleted_policy = policies.pop(index)
+        _persist_policy_document(document)
+
+        logger.info("Successfully deleted policy '%s' (%s)", policy_id, deleted_policy.get("name"))
+        return jsonify({
+            "success": True,
+            "policy_id": policy_id,
+            "message": f"Policy '{policy_id}' deleted successfully.",
+            "deleted_policy": deleted_policy,
+        }), 200
+    except PolicyValidationError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except (OSError, yaml.YAMLError) as exc:
+        logger.exception("Policy deletion persistence failed for '%s'", policy_id)
+        return jsonify({"error": f"Failed to persist policy after deletion: {exc}"}), 500
+    except Exception as exc:
+        logger.exception("Unexpected error in delete_policy for '%s'", policy_id)
+        return jsonify({"error": f"Internal server error: {exc}"}), 500
+
+
 @app.route("/api/policies/<policy_id>/enabled", methods=["PATCH"])
+@require_dashboard_auth
 def set_policy_enabled(policy_id: str):
     """Enable or disable a policy and confirm the reloaded configuration."""
     try:
@@ -605,6 +767,7 @@ def set_policy_enabled(policy_id: str):
 
 
 @app.route("/api/policies/update-threshold", methods=["POST"])
+@require_dashboard_auth
 def update_policy_threshold():
     """Safely updates a policy threshold in memory and in the active YAML config."""
     data = request.get_json() or {}
@@ -650,6 +813,7 @@ def update_policy_threshold():
 
 
 @app.route("/api/evaluate", methods=["POST"])
+@require_dashboard_auth
 def trigger_evaluation():
     """Triggers an immediate single policy evaluation cycle."""
     try:
@@ -664,10 +828,16 @@ def trigger_evaluation():
 
 
 @app.route("/api/controls/live-execution", methods=["POST"])
+@require_dashboard_auth
 def toggle_live_execution():
     """Toggles live cluster execution vs dry run mode."""
-    data = request.get_json() or {}
-    enable = bool(data.get("enable", False))
+    data = request.get_json(silent=True) or {}
+    enable = data.get("enable", False)
+    if not isinstance(enable, bool):
+        return jsonify({"success": False, "error": "'enable' must be a boolean"}), 400
+    if enable and controller.config.simulation_mode:
+        return jsonify({"success": False,
+                        "error": "Clear simulation mode before enabling live execution."}), 409
     if enable:
         k8s_connected, k8s_msg = controller.executor.is_connected()
         prom_connected, prom_msg = controller.prometheus_provider.check_connection()
@@ -690,6 +860,7 @@ def toggle_live_execution():
 
 
 @app.route("/api/controls/simulate-metric", methods=["POST"])
+@require_dashboard_auth
 def set_simulated_metric():
     """
     Sets simulated metric values for demonstration purposes.
@@ -702,6 +873,8 @@ def set_simulated_metric():
 
     if not metric_name:
         return jsonify({"error": "metric_name is required"}), 400
+    if controller.config.is_live_execution_permitted():
+        return jsonify({"error": "Simulated metrics are not allowed while live execution is enabled."}), 409
 
     status = MetricStatus.SIMULATED
     if status_str == "MISSING":
@@ -730,6 +903,7 @@ def set_simulated_metric():
 
 
 @app.route("/api/controls/clear-simulation", methods=["POST"])
+@require_dashboard_auth
 def clear_simulation():
     """Resets simulation mode to return to live Prometheus telemetry."""
     controller.config.simulation_mode = False
@@ -743,6 +917,7 @@ def clear_simulation():
 
 
 @app.route("/api/controls/reset-cooldown", methods=["POST"])
+@require_dashboard_auth
 def reset_cooldown():
     """Resets the cooldown timer to permit immediate scaling demonstration."""
     controller.decision_controller.reset_cooldown()
@@ -768,6 +943,7 @@ def get_experiments():
 
 
 @app.route("/api/experiments/<experiment_id>/run", methods=["POST"])
+@require_dashboard_auth
 def run_experiment_endpoint(experiment_id: str):
     """Triggers execution of an automated experiment."""
     data = request.get_json(silent=True) or {}
@@ -801,6 +977,7 @@ def get_experiment_run_details(run_id: str):
 
 
 @app.route("/api/experiments/stop", methods=["POST"])
+@require_dashboard_auth
 def stop_experiment_endpoint():
     """Aborts the currently executing experiment safely."""
     ok, msg = controller.experiment_manager.stop_current_experiment()
