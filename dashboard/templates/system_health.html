@@ -69,4 +69,26 @@
     </div>
   </section>
 </div>
+<div class="content-grid kp-health-extra">
+  <section class="panel span-7">
+    <div class="panel-header">
+      <div><div class="eyebrow">Measured from this browser</div><h2>Endpoint checks</h2></div>
+      <button type="button" class="btn btn-sm btn-secondary" id="btn-run-endpoint-checks">Run checks</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table compact">
+        <thead><tr><th>Endpoint</th><th>Purpose</th><th>HTTP</th><th>Response time</th><th>Result</th></tr></thead>
+        <tbody id="endpoint-checks-body"><tr><td colspan="5" class="empty-state">Running checks…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel-footer"><span class="muted" id="endpoint-checks-time">Not run yet</span></div>
+  </section>
+  <section class="panel span-5">
+    <div class="panel-header">
+      <div><div class="eyebrow">From /api/status</div><h2>Active configuration</h2></div>
+      <a class="text-link" href="{{ url_for('policies_page') }}">Policies →</a>
+    </div>
+    <dl class="kp-config" id="active-config"><div><dt>Loading…</dt><dd></dd></div></dl>
+  </section>
+</div>
 {% endblock %}

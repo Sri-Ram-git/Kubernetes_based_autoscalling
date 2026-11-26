@@ -141,12 +141,12 @@ def test_client(tmp_path):
 
 
 def test_history_page_rendering(test_client):
-    """Verify history HTML renders timeline ribbon, filter strip, and modal elements."""
+    """Verify history HTML renders the decision chart, filter strip, and modal elements."""
     client, _ = test_client
     res = client.get("/history")
     assert res.status_code == 200
     html = res.data.decode("utf-8")
-    assert "history-timeline-ribbon" in html
+    assert "history-decision-chart" in html  # replaces the former timeline ribbon (UX overhaul)
     assert "filter-action" in html
     assert "filter-status" in html
     assert "filter-source" in html

@@ -4,7 +4,6 @@
   <div class="section-heading">
     <div>
       <div class="eyebrow">Controller configuration</div>
-      <h2>Scaling policies</h2>
       <p class="panel-subtitle">Deterministic rules loaded from the active policy configuration. Evaluated per reconciliation cycle.</p>
     </div>
     <span id="policy-file-label" class="source-tag">Loading policy file…</span>
@@ -41,6 +40,17 @@
   </div>
 </section>
 
+<section class="panel" id="policy-activity">
+  <div class="panel-header">
+    <div>
+      <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
+      <h2>Policy activity</h2>
+      <p class="panel-subtitle" id="policy-activity-note">Loading recorded decisions…</p>
+    </div>
+    <a class="text-link" href="{{ url_for('decisions_page') }}">Decision engine →</a>
+  </div>
+  <div class="kp-activity" id="policy-activity-list"></div>
+</section>
 <section class="panel control-panel">
   <div class="panel-header">
     <div>

@@ -4,7 +4,6 @@
   <div class="section-heading">
     <div>
       <div class="eyebrow">Controller audit & explainability</div>
-      <h2>Execution history & decision traces</h2>
       <p class="panel-subtitle">Complete, explainable autoscaling decisions with policy evaluations, rejection reasons, guardrails, and verification states.</p>
     </div>
     <div style="display: flex; gap: 8px; align-items: center;">
@@ -14,14 +13,22 @@
   </div>
 </section>
 
-<!-- Timeline ribbon showing recent decisions chronologically -->
-<section class="panel" style="margin-bottom: 14px;">
-  <div class="timeline-ribbon" id="history-timeline-ribbon">
-    <span class="timeline-ribbon-label">Recent Timeline:</span>
-    <span class="muted" style="font-size: 11px;">Loading decision timeline…</span>
+<!-- Recorded decisions over time (click a marker to inspect) -->
+<section class="panel" data-dh="history-decision-chart">
+  <div class="panel-header kp-history-head">
+    <div>
+      <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
+      <h2>Decisions over time</h2>
+      <p class="panel-subtitle" id="history-decision-note">Loading recorded decisions…</p>
+    </div>
+    <div class="kp-chips" role="group" aria-label="Show decision types">
+      <button type="button" class="kp-chip kp-chip-out" data-action-filter="SCALE_OUT" aria-pressed="true">▲ Scale out <span class="kp-count">0</span></button>
+      <button type="button" class="kp-chip kp-chip-in" data-action-filter="SCALE_IN" aria-pressed="true">▼ Scale in <span class="kp-count">0</span></button>
+      <button type="button" class="kp-chip kp-chip-hold" data-action-filter="HOLD" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
+    </div>
   </div>
+  <div class="kp-chart kp-chart-wide" id="history-decision-chart"></div>
 </section>
-
 <!-- Filter strip for instant client-side filtering -->
 <section class="panel">
   <div class="filter-strip">

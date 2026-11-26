@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="section-block">
+<section class="section-block kp-page-head">
   <div class="section-heading">
     <div>
-      <div class="eyebrow">PRAH / decision trace</div>
-      <h2>Decision engine & explainability</h2>
-      <p class="panel-subtitle">Actual arbitration output from the most recent cycle with transparent policy selection and rejection rationale.</p>
+      <div class="eyebrow">PRAH · priority-based rule arbitration with hysteresis</div>
       <p class="panel-subtitle" id="decision-origin">Waiting for a recorded cycle…</p>
     </div>
     <div class="decision-actions">
@@ -15,97 +13,71 @@
   </div>
 </section>
 
+<!-- Latest decision -->
 <section class="panel">
-  <div class="decision-layout">
-    <div class="decision-timeline">
-      <div class="timeline-step done">
-        <span>01</span>
-        <div>
-          <strong>Telemetry received</strong>
-          <small id="timeline-step-telemetry">Validated metrics enter evaluation cycle.</small>
-        </div>
-      </div>
-      <div class="timeline-step done">
-        <span>02</span>
-        <div>
-          <strong>Policies evaluated</strong>
-          <small id="timeline-step-policies">Configured rules checked against observations.</small>
-        </div>
-      </div>
-      <div class="timeline-step current">
-        <span>03</span>
-        <div>
-          <strong>Proposals arbitrated</strong>
-          <small id="decision-explanation">Awaiting evaluation cycle…</small>
-        </div>
-      </div>
-      <div class="timeline-step">
-        <span>04</span>
-        <div>
-          <strong>Guardrails checked</strong>
-          <small id="guardrail-status-text">Pending</small>
-        </div>
-      </div>
-      <div class="timeline-step">
-        <span>05</span>
-        <div>
-          <strong>Execution verified</strong>
-          <small id="timeline-step-verification">Live changes require explicit authorization.</small>
-        </div>
-      </div>
+  <div class="panel-header">
+    <div>
+      <div class="eyebrow">Latest cycle</div>
+      <h2>Most recent decision</h2>
     </div>
-
-    <div class="decision-summary">
-      <div class="summary-grid">
-        <div>
-          <span>Selected policy</span>
-          <strong id="decision-policy">Unavailable</strong>
-        </div>
-        <div>
-          <span>Priority</span>
-          <strong id="decision-priority">Unavailable</strong>
-        </div>
-        <div>
-          <span>Proposed change</span>
-          <strong id="decision-delta">Unavailable</strong>
-        </div>
-        <div>
-          <span>Target replicas</span>
-          <strong id="decision-target">Unavailable</strong>
-        </div>
-      </div>
-
-      <div class="proposal-heading">
-        <span>Evaluated policies & arbitration rationale</span>
-        <button class="btn btn-quiet" id="btn-inspect-latest-decision" onclick="inspectLatestDecision()" style="padding: 2px 8px; font-size: 11px;">🔍 Inspect full trace</button>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table compact" id="proposals-table">
-          <thead>
-            <tr>
-              <th>Priority</th>
-              <th>Policy</th>
-              <th>Action</th>
-              <th>Delta</th>
-              <th>Observed</th>
-              <th>Threshold</th>
-              <th>Arbitration / Rejection Reason</th>
-            </tr>
-          </thead>
-          <tbody id="proposals-table-body">
-            <tr><td colspan="7" class="empty-state">No proposals loaded.</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <button class="btn btn-sm btn-secondary" id="btn-inspect-latest-decision" onclick="inspectLatestDecision()">Inspect full trace</button>
+  </div>
+  <ol class="kp-pipeline" aria-label="Decision pipeline for the latest cycle">
+    <li><span>01</span><div><strong>Telemetry</strong><small id="timeline-step-telemetry">Validated metrics enter the cycle.</small></div></li>
+    <li><span>02</span><div><strong>Policies</strong><small id="timeline-step-policies">Rules checked against observations.</small></div></li>
+    <li class="current"><span>03</span><div><strong>Arbitration</strong><small id="decision-explanation">Awaiting evaluation cycle…</small></div></li>
+    <li><span>04</span><div><strong>Guardrails</strong><small id="guardrail-status-text">Pending</small></div></li>
+    <li><span>05</span><div><strong>Verification</strong><small id="timeline-step-verification">Live changes require explicit authorization.</small></div></li>
+  </ol>
+  <div class="summary-grid kp-summary">
+    <div><span>Selected policy</span><strong id="decision-policy">Unavailable</strong></div>
+    <div><span>Priority</span><strong id="decision-priority">Unavailable</strong></div>
+    <div><span>Proposed change</span><strong id="decision-delta">Unavailable</strong></div>
+    <div><span>Target replicas</span><strong id="decision-target">Unavailable</strong></div>
+  </div>
+  <details class="kp-disclosure" open>
+    <summary>Evaluated policies and arbitration rationale</summary>
+    <div class="table-wrap">
+      <table class="data-table compact" id="proposals-table">
+        <thead><tr><th>Priority</th><th>Policy</th><th>Action</th><th>Delta</th><th>Observed</th><th>Threshold</th><th>Arbitration / rejection reason</th></tr></thead>
+        <tbody id="proposals-table-body"><tr><td colspan="7" class="empty-state">No proposals loaded.</td></tr></tbody>
+      </table>
     </div>
+  </details>
+</section>
+
+<!-- Recorded decision history -->
+<section class="panel" data-dh="decision-history-chart">
+  <div class="panel-header kp-history-head">
+    <div>
+      <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
+      <h2>Decision history</h2>
+      <p class="panel-subtitle" id="decision-history-note">Loading recorded decisions…</p>
+    </div>
+    <div class="kp-chips" role="group" aria-label="Show decision types">
+      <button type="button" class="kp-chip kp-chip-out" data-action-filter="SCALE_OUT" aria-pressed="true">▲ Scale out <span class="kp-count">0</span></button>
+      <button type="button" class="kp-chip kp-chip-in" data-action-filter="SCALE_IN" aria-pressed="true">▼ Scale in <span class="kp-count">0</span></button>
+      <button type="button" class="kp-chip kp-chip-hold" data-action-filter="HOLD" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
+    </div>
+  </div>
+  <div class="kp-chart kp-chart-wide" id="decision-history-chart"></div>
+  <div class="table-wrap">
+    <table class="data-table compact">
+      <thead><tr><th>Time</th><th>Action</th><th>Replicas</th><th>Matched policy</th><th>CPU · Mem · Req/s at decision</th><th>Guardrail</th><th>Outcome</th></tr></thead>
+      <tbody id="decision-history-body"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="panel-footer">
+    <span class="muted">Select a row or chart marker to open the complete trace: telemetry snapshot, every policy evaluation, guardrail result and verification.</span>
+    <a class="text-link" href="{{ url_for('history_page') }}">Filter full history →</a>
   </div>
 </section>
 
+<!-- Operator controls -->
 <section class="panel control-panel">
   <div class="panel-header">
     <div>
-      <div class="eyebrow">Operator action</div>
+      <div class="eyebrow">Operator actions</div>
       <h2>Run a verified evaluation</h2>
     </div>
   </div>
@@ -114,6 +86,6 @@
     <button id="btn-toggle-live" class="btn btn-secondary" onclick="promptToggleLive()">Enable live execution</button>
     <button id="btn-reset-cooldown" class="btn btn-quiet" onclick="resetCooldown()">Reset cooldown</button>
   </div>
-  <div class="control-note">These controls apply to evaluations run from this dashboard. Dry run never sends Kubernetes mutations, and live execution stays unavailable while required integrations are offline.</div>
+  <div class="control-note">These controls apply to evaluations run from this dashboard. Dry run never sends Kubernetes mutations; live execution needs confirmation and stays unavailable while required integrations are offline.</div>
 </section>
 {% endblock %}

@@ -5,7 +5,12 @@
       "name": "dashboard-test",
       "runtimeExecutable": "C:\\Users\\SRIRAM\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
       "runtimeArgs": ["dashboard/app.py"],
-      "env": { "DASHBOARD_PORT": "5062", "DASHBOARD_HOST": "127.0.0.1" },
+      "env": {
+        "DASHBOARD_PORT": "5062",
+        "DASHBOARD_HOST": "127.0.0.1",
+        "DRY_RUN": "true",
+        "ENABLE_LIVE_EXECUTION": "false"
+      },
       "port": 5062
     }
   ]

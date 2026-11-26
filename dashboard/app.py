@@ -38,7 +38,7 @@ from controller.policy_engine import (
     SUPPORTED_OPERATORS,
     SUPPORTED_ACTIONS,
 )
-from controller.telemetry import MetricStatus
+from controller.telemetry import MetricStatus, build_metric_queries
 
 logging.basicConfig(
     level=logging.INFO,
@@ -66,6 +66,7 @@ controller.controller_id = "kubepilot-dashboard"
 
 # Isolated historical replay engine
 replay_engine = ReplayEngine(project_root=project_root)
+
 
 
 
@@ -592,6 +593,99 @@ def refresh_telemetry():
         "timestamp": time.time(),
         "metrics": {name: s.to_dict() for name, s in metrics.items()},
     })
+
+
+# Range presets for the telemetry history charts: (window seconds, query step seconds).
+# Steps keep each series at <= ~240 points; Prometheus evaluates every point, nothing is interpolated here.
+TELEMETRY_HISTORY_RANGES = {
+    "15m": (15 * 60, 5),
+    "1h": (60 * 60, 15),
+    "6h": (6 * 60 * 60, 90),
+    "24h": (24 * 60 * 60, 360),
+}
+TELEMETRY_HISTORY_UNITS = {
+    "cpu_utilization_percent": "%",
+    "memory_utilization_percent": "%",
+    "http_requests_per_second": "req/s",
+    "running_pods": "pods",
+}
+
+
+def _history_queries() -> Dict[str, str]:
+    """The exact PromQL the controller evaluates each cycle, plus a live-pod count for context."""
+    cfg = controller.config
+    cpu_request = controller.executor.get_pod_cpu_request_cores() or cfg.default_pod_cpu_request_cores
+    mem_limit = controller.executor.get_pod_memory_limit_bytes()
+    queries = build_metric_queries(cfg.target_namespace, cfg.target_deployment,
+                                   pod_cpu_request_cores=cpu_request, pod_memory_limit_bytes=mem_limit)
+    sel = f'namespace="{cfg.target_namespace}", pod=~"{cfg.target_deployment}-.*", container!="POD"'
+    queries["running_pods"] = f"count(max by (pod) (container_memory_working_set_bytes{{{sel}}}))"
+    return queries
+
+
+@app.route("/api/telemetry/history", methods=["GET"])
+def get_telemetry_history():
+    """Recorded telemetry over time from Prometheus /api/v1/query_range.
+
+    Returns only samples Prometheus actually holds: non-finite values are dropped, and intervals with
+    no sample stay missing so the charts show them as gaps. Nothing is interpolated or filled in.
+    """
+    range_key = request.args.get("range", "1h")
+    if range_key not in TELEMETRY_HISTORY_RANGES:
+        return jsonify({"success": False, "error": f"Unsupported range '{range_key}'.",
+                        "supported_ranges": list(TELEMETRY_HISTORY_RANGES)}), 400
+    window, step = TELEMETRY_HISTORY_RANGES[range_key]
+    end = time.time()
+    start = end - window
+    base = {"range": range_key, "start": start, "end": end, "step_seconds": step, "source": "prometheus"}
+
+    if controller.config.simulation_mode:
+        return jsonify({**base, "success": False, "series": {},
+                        "error": "Simulation mode is active: no recorded telemetry history exists for simulated values."}), 503
+
+    provider = controller.prometheus_provider
+    try:
+        queries = _history_queries()
+    except Exception as e:  # e.g. cluster API unavailable while building queries
+        return jsonify({**base, "success": False, "series": {}, "error": f"Could not build queries: {e}"}), 503
+
+    series: Dict[str, Any] = {}
+    reachable = False
+    for name, query in queries.items():
+        entry: Dict[str, Any] = {"unit": TELEMETRY_HISTORY_UNITS.get(name, ""), "query": query, "points": []}
+        try:
+            resp = provider.session.get(
+                f"{provider.prometheus_url}/api/v1/query_range",
+                params={"query": query, "start": f"{start:.3f}", "end": f"{end:.3f}", "step": step},
+                timeout=8.0,
+            )
+            reachable = True
+            body = resp.json()
+            if resp.status_code != 200 or body.get("status") != "success":
+                entry.update(status="ERROR", error=body.get("error") or f"HTTP {resp.status_code}")
+            else:
+                result = body.get("data", {}).get("result", [])
+                points = []
+                for r in result[:1]:
+                    for ts, raw in r.get("values", []):
+                        try:
+                            v = float(raw)
+                        except (TypeError, ValueError):
+                            continue
+                        if math.isfinite(v):
+                            points.append([float(ts), v])
+                entry["points"] = points
+                entry["status"] = "OK" if points else "EMPTY"
+                if not points:
+                    entry["error"] = "Prometheus returned no samples for this window."
+        except Exception as e:
+            entry.update(status="ERROR", error=f"Prometheus query failed: {e}")
+        series[name] = entry
+
+    if not reachable:
+        return jsonify({**base, "success": False, "series": series,
+                        "error": f"Prometheus is unreachable at {provider.prometheus_url}."}), 503
+    return jsonify({**base, "success": True, "series": series})
 
 
 @app.route("/api/telemetry/targets", methods=["GET"])
