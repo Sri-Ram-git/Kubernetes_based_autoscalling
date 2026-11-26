@@ -46,33 +46,23 @@
   </details>
 </section>
 
-<!-- Recorded decision history -->
-<section class="panel" data-dh="decision-history-chart">
+<!-- Decisions over time (controller audit log) -->
+<section class="panel" id="decision-history">
   <div class="panel-header kp-history-head">
     <div>
       <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
-      <h2>Policy evaluation over time</h2>
+      <h2>Decisions over time</h2>
       <p class="panel-subtitle" id="decision-history-note">Loading recorded decisions…</p>
     </div>
-    <div class="kp-chips" role="group" aria-label="Show decision types">
-      <button type="button" class="kp-chip kp-chip-out" data-action-filter="SCALE_OUT" aria-pressed="true">▲ Scale out <span class="kp-count">0</span></button>
-      <button type="button" class="kp-chip kp-chip-in" data-action-filter="SCALE_IN" aria-pressed="true">▼ Scale in <span class="kp-count">0</span></button>
-      <button type="button" class="kp-chip kp-chip-hold" data-action-filter="HOLD" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
+  </div>
+  <div class="kpp-toolbar" id="decision-toolbar"></div>
+  <div class="kp-panel-stack">
+    <article class="kp-panel"><header class="kp-panel-head"><h3>Replica changes</h3><span class="kp-panel-unit">replicas</span></header><div class="kp-panel-body" id="decision-replica-panel"></div></article>
+    <div class="kp-panel-grid">
+      <article class="kp-panel"><header class="kp-panel-head"><h3>Policy triggers</h3><span class="kp-panel-unit">cycles where the rule's condition held, per interval</span></header><div class="kp-panel-body" id="decision-trigger-panel"></div></article>
+      <article class="kp-panel"><header class="kp-panel-head"><h3>Decisions</h3><span class="kp-panel-unit">evaluation cycles per interval, by final decision</span></header><div class="kp-panel-body" id="decision-outcome-panel"></div></article>
     </div>
   </div>
-  <div class="kpc-toolbar" id="decision-toolbar"></div>
-  <div class="kp-ts-single">
-    <div class="kp-chart" id="decision-history-chart"></div>
-    <h3 class="kp-sub kp-sub-indent">Outcomes per interval</h3>
-    <div class="kp-chart" id="decision-volume-chart"></div>
-  </div>
-  <div class="kpc-nav-wrap kpc-nav-wide"><span class="kpc-nav-label">Range</span><div id="decision-nav"></div></div>
-  <div class="kp-legend">
-    <span><i class="kp-lg kp-lg-sel"></i>Selected by PRAH (highest-priority match)</span>
-    <span><i class="kp-lg kp-lg-ring"></i>Condition matched, not selected</span>
-    <span><i class="kp-lg kp-lg-tick"></i>Not evaluable (telemetry unusable)</span>
-  </div>
-  <div class="kp-legend kp-outcome-legend" id="decision-outcome-legend"></div>
   <div class="table-wrap">
     <table class="data-table compact">
       <thead><tr><th>Time</th><th>Action</th><th>Replicas</th><th>Matched policy</th><th>CPU · Mem · Req/s at decision</th><th>Guardrail</th><th>Outcome</th></tr></thead>
@@ -80,8 +70,8 @@
     </table>
   </div>
   <div class="panel-footer">
-    <span class="muted">Select a row or chart marker to open the complete trace: telemetry snapshot, every policy evaluation, guardrail result and verification.</span>
-    <a class="text-link" href="{{ url_for('history_page') }}">Filter full history →</a>
+    <span class="muted">Requested targets are proposals; only "Verified Ready" points are Kubernetes-confirmed replica counts. Select a row or a scaling marker to open the complete trace.</span>
+    <a class="text-link" href="{{ url_for('history_page') }}">Execution history →</a>
   </div>
 </section>
 

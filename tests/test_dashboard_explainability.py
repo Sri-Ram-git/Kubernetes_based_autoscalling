@@ -146,7 +146,7 @@ def test_history_page_rendering(test_client):
     res = client.get("/history")
     assert res.status_code == 200
     html = res.data.decode("utf-8")
-    assert "history-decision-chart" in html  # replaces the former timeline ribbon (UX overhaul)
+    assert "exec-change-panel" in html and "exec-ready-panel" in html  # scaling-execution panels (Grafana-style redesign)
     assert "filter-action" in html
     assert "filter-status" in html
     assert "filter-source" in html

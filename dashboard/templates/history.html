@@ -13,37 +13,22 @@
   </div>
 </section>
 
-<!-- Replica transitions over time (from the controller audit log) -->
-<section class="panel" data-dh="history-decision-chart">
+<!-- Scaling executions: outcome and verification -->
+<section class="panel" id="exec-history">
   <div class="panel-header kp-history-head">
     <div>
       <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
-      <h2>Replica transitions</h2>
-      <p class="panel-subtitle" id="history-decision-note">Loading recorded decisions…</p>
-    </div>
-    <div class="kp-chips" role="group" aria-label="Show decision kinds">
-      <button type="button" class="kp-chip kp-chip-out" data-kind-filter="scaled" aria-pressed="true">▲▼ Executed <span class="kp-count">0</span></button>
-      <button type="button" class="kp-chip kp-chip-blocked" data-kind-filter="blocked" aria-pressed="true">× Blocked <span class="kp-count">0</span></button>
-      <button type="button" class="kp-chip kp-chip-hold" data-kind-filter="hold" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
+      <h2>Scaling executions</h2>
+      <p class="panel-subtitle" id="exec-note">Loading recorded executions…</p>
     </div>
   </div>
-  <div class="kp-kpis" id="replica-summary"></div>
-  <div class="kpc-toolbar" id="replica-toolbar"></div>
-  <div class="kp-ts-single">
-    <h3 class="kp-sub">Replica count</h3>
-    <div class="kp-chart" id="history-decision-chart"></div>
-    <h3 class="kp-sub">Time from patch to Kubernetes-verified Ready</h3>
-    <div class="kp-chart" id="replica-latency-chart"></div>
+  <div class="kp-stat-row" id="exec-stats"></div>
+  <div class="kpp-toolbar" id="exec-toolbar"></div>
+  <div class="kp-panel-grid">
+    <article class="kp-panel"><header class="kp-panel-head"><h3>Replica change per execution</h3><span class="kp-panel-unit">replicas (+ out / − in)</span></header><div class="kp-panel-body" id="exec-change-panel"></div></article>
+    <article class="kp-panel"><header class="kp-panel-head"><h3>Time to verified Ready</h3><span class="kp-panel-unit">seconds from patch to Ready</span></header><div class="kp-panel-body" id="exec-ready-panel"></div></article>
   </div>
-  <div class="kpc-nav-wrap"><span class="kpc-nav-label">Range</span><div id="replica-nav"></div></div>
-  <div class="kp-legend">
-    <span><i class="kp-lg kp-lg-line"></i>Replicas: observed at each evaluation, then the count Kubernetes confirmed Ready</span>
-    <span><b class="kp-glyph kp-g-ok">▲▼</b>Verified scale-out / scale-in</span>
-    <span><i class="kp-lg kp-lg-ring"></i>Requested target (dry run, or differs from result)</span>
-    <span><b class="kp-glyph kp-g-warn">×</b>Proposal blocked (cooldown / guardrail)</span>
-    <span><b class="kp-glyph kp-g-bad">×</b>Execution failed</span>
-  </div>
-  <div class="panel-footer"><span class="muted">Requested targets and blocked proposals are markers only; the line moves only when Kubernetes confirmed the new Ready count. Click any marker to inspect its trace.</span></div>
+  <div class="panel-footer"><span class="muted">An execution is a decision that sent (or, in dry run, would have sent) a replica patch. Verified Ready means the controller confirmed the new Ready count through the Kubernetes API. Hover a bar for details; click it to inspect the trace.</span></div>
 </section>
 <!-- Filter strip for instant client-side filtering -->
 <section class="panel">

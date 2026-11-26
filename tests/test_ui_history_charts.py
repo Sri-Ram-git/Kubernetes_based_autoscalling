@@ -98,13 +98,13 @@ def test_history_refuses_simulated_telemetry(client, monkeypatch):
 
 
 @pytest.mark.parametrize("path, ids", [
-    ("/telemetry", ["telemetry-history", "telemetry-toolbar", "telemetry-nav", "val-cpu", "val-mem", "val-rps", "targets-table-body"]),
-    ("/decisions", ["decision-history-chart", "decision-volume-chart", "decision-toolbar", "decision-nav",
-                    "decision-history-body", "proposals-table-body", "btn-eval"]),
-    ("/history", ["history-decision-chart", "replica-latency-chart", "replica-toolbar", "replica-nav", "replica-summary",
+    ("/telemetry", ["telemetry-history", "telemetry-toolbar", "val-cpu", "val-mem", "val-rps", "targets-table-body"]),
+    ("/decisions", ["decision-history", "decision-toolbar", "decision-replica-panel", "decision-trigger-panel",
+                    "decision-outcome-panel", "decision-history-body", "proposals-table-body", "btn-eval"]),
+    ("/history", ["exec-history", "exec-toolbar", "exec-stats", "exec-change-panel", "exec-ready-panel",
                   "history-table-body", "filter-action"]),
-    ("/overview", ["overview-decision-chart", "overview-activity-kpis", "pod-table-body", "history-table-body"]),
-    ("/workloads", ["pod-history", "manual-scale-form"]),
+    ("/overview", ["overview-activity-kpis", "pod-table-body", "history-table-body"]),
+    ("/workloads", ["manual-scale-form", "pod-table-body"]),
     ("/system-health", ["endpoint-checks-body", "active-config"]),
 ])
 def test_pages_render_chart_containers(client, path, ids):
@@ -114,15 +114,30 @@ def test_pages_render_chart_containers(client, path, ids):
     assert "js/charts.js" in html and "js/pages.js" in html and "css/kp-charts.css" in html
 
 
-def test_each_page_has_its_own_chart_not_a_repeated_one(client):
-    """The decision-history chart used to be repeated on three pages; each page now has a chart for its purpose."""
+def test_charting_library_is_vendored_locally(client):
+    """uPlot 1.6.31 is served from the dashboard itself, so charts work without internet access."""
+    html = client.get("/telemetry").get_data(as_text=True)
+    assert "cdn.jsdelivr.net" not in html and "unpkg.com" not in html
+    for f in ("uPlot.iife.min.js", "uPlot.min.css"):
+        assert f"/static/vendor/uplot-1.6.31/{f}" in html
+        res = client.get(f"/static/vendor/uplot-1.6.31/{f}")
+        assert res.status_code == 200 and len(res.data) > 1000
+        res.close()
+    assert "(v1.6.31)" in (ROOT / "dashboard" / "static" / "vendor" / "uplot-1.6.31" / "uPlot.iife.min.js").read_text(encoding="utf-8")[:80]
+
+
+def test_each_page_has_its_own_panels_not_repeated_ones(client):
     pages = {p: client.get(p).get_data(as_text=True) for p in ("/telemetry", "/decisions", "/history", "/overview", "/workloads")}
-    assert 'id="decision-volume-chart"' in pages["/decisions"] and 'id="decision-volume-chart"' not in pages["/history"]
-    assert 'id="replica-latency-chart"' in pages["/history"] and 'id="replica-latency-chart"' not in pages["/decisions"]
-    # Overview carries a compact strip, not a full chart with zoom controls or a range navigator.
-    assert "kpc-toolbar" not in pages["/overview"] and "nav" not in re.findall(r'id="([^"]*nav)"', pages["/overview"])
-    # Pod counts live on Workloads only; Telemetry shows CPU, memory and request rate.
-    assert 'data-metric="running_pods"' not in pages["/telemetry"]
+    telemetry_metrics = re.findall(r'data-metric="([a-z_]+)"', pages["/telemetry"])
+    assert telemetry_metrics == ["cpu_utilization_percent", "memory_utilization_percent", "http_requests_per_second", "running_pods"]
+    # Replica history lives on Telemetry only; Workloads links to it instead of repeating the chart.
+    assert 'id="pod-history"' not in pages["/workloads"] and "data-metric" not in pages["/workloads"]
+    # Decision panels only on Decision Engine, execution panels only on Execution History, none on Overview.
+    for pid in ("decision-replica-panel", "decision-trigger-panel", "decision-outcome-panel"):
+        assert all((f'id="{pid}"' in html) == (p == "/decisions") for p, html in pages.items())
+    for pid in ("exec-change-panel", "exec-ready-panel"):
+        assert all((f'id="{pid}"' in html) == (p == "/history") for p, html in pages.items())
+    assert "kpp-toolbar" not in pages["/overview"]
 
 
 def test_chart_scripts_contain_no_generated_data():
@@ -131,7 +146,7 @@ def test_chart_scripts_contain_no_generated_data():
         src = (JS / f).read_text(encoding="utf-8")
         assert "Math.random" not in src, f"{f} uses Math.random"
     pages = (JS / "pages.js").read_text(encoding="utf-8")
-    for endpoint in ("/api/telemetry/history", "/api/history", "/api/policies", "/api/status"):
+    for endpoint in ("/api/telemetry/history", "/api/history", "/api/policies"):
         assert endpoint in pages
 
 

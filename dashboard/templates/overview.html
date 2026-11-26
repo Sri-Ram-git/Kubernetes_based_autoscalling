@@ -20,7 +20,7 @@
       <span class="metric-note" id="workload-tag">Target not verified</span>
       <span class="kp-card-go">Pods →</span>
     </a>
-    <a class="metric-card kp-card-link" href="{{ url_for('workloads_page') }}#pod-history" title="Open replica history">
+    <a class="metric-card kp-card-link" href="{{ url_for('telemetry_page') }}" title="Open replica history">
       <span class="metric-label">Desired replicas</span>
       <div class="metric-main"><strong id="stat-desired-replicas">Unavailable</strong></div>
       <span class="metric-note">Source: Kubernetes API</span>
@@ -78,7 +78,7 @@
     </div>
   </section>
 
-  <section class="panel span-12" data-dh="overview-decision-chart">
+  <section class="panel span-12">
     <div class="panel-header kp-history-head">
       <div>
         <div class="eyebrow">Recent controller activity</div>
@@ -86,8 +86,7 @@
         <p class="panel-subtitle" id="overview-decision-note">Loading recorded decisions…</p>
       </div>
     </div>
-    <div class="kp-kpis kp-kpis-compact" id="overview-activity-kpis"></div>
-    <div class="kp-chart kp-strip" id="overview-decision-chart"></div>
+    <div class="kp-stat-row" id="overview-activity-kpis"></div>
     <div class="table-wrap">
       <table class="data-table">
         <thead><tr><th>Time</th><th>Action</th><th>Mode</th><th>Policy</th><th>Outcome</th></tr></thead>
@@ -95,7 +94,7 @@
       </table>
     </div>
     <div class="panel-footer">
-      <span class="muted">Hover a marker for details; click a marker or row to inspect the full trace.</span>
+      <span class="muted">Click a row to inspect the full trace.</span>
       <span><a class="text-link" href="{{ url_for('history_page') }}">Replica transitions →</a> &nbsp; <a class="text-link" href="{{ url_for('decisions_page') }}">Decision engine →</a></span>
     </div>
   </section>

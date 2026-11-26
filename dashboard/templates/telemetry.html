@@ -70,29 +70,18 @@
       <button type="button" class="icon-button" id="btn-history-reload" title="Reload history">↻</button>
     </div>
   </div>
-  <div class="kpc-toolbar" id="telemetry-toolbar"></div>
-  <div class="kp-ts-stack">
-    {% for key, title in [('cpu_utilization_percent','CPU utilization'),('memory_utilization_percent','Memory utilization'),('http_requests_per_second','HTTP request rate (per pod)')] %}
-    <article class="kp-ts-row" data-metric="{{ key }}">
-      <header>
-        <h3><i class="kp-key kp-key-{{ loop.index }}"></i>{{ title }}</h3>
-        <span class="kp-series-status">…</span>
-        <div class="kp-ts-stats" aria-live="polite"></div>
-      </header>
-      <div class="kp-chart"></div>
+  <div class="kpp-toolbar" id="telemetry-toolbar"></div>
+  <div class="kp-panel-grid">
+    {% for key, title, unit in [('cpu_utilization_percent','CPU utilization','%'),('memory_utilization_percent','Memory utilization','%'),('http_requests_per_second','Request rate (per pod)','req/s'),('running_pods','Replicas · running pods','pods')] %}
+    <article class="kp-panel" data-metric="{{ key }}">
+      <header class="kp-panel-head"><h3>{{ title }}</h3><span class="kp-panel-unit">{{ unit }}</span><span class="kp-panel-status"></span></header>
+      <div class="kp-panel-body"></div>
       <details class="kp-query"><summary>PromQL</summary><code></code></details>
     </article>
     {% endfor %}
   </div>
-  <div class="kpc-nav-wrap"><span class="kpc-nav-label">Range</span><div id="telemetry-nav"></div></div>
-  <div class="kp-legend">
-    <span><i class="kp-lg kp-lg-th"></i>Configured policy threshold</span>
-    <span><i class="kp-lg kp-lg-ev"></i>Verified scaling action (audit log), hover for details</span>
-    <span><i class="kp-lg kp-lg-gap"></i>No recorded samples</span>
-    <span><i class="kp-lg kp-lg-ext"></i>Peak / low in view</span>
-  </div>
   <div class="panel-footer">
-    <span class="muted">Panels share one time axis: zoom or pan any of them and the others follow. Only samples Prometheus returned are plotted, one per step; nothing is interpolated. Longer ranges use coarser steps, so short spikes between steps may not appear. Pod counts are on the Workloads page.</span>
+    <span class="muted">Panels share one time axis. Dashed horizontal lines are configured policy thresholds; dashed vertical markers are scaling executions from the controller audit log (hover or click them). Only samples Prometheus returned are plotted, one per step; gaps break the line. Running pods are counted from cAdvisor, so terminating pods count until their last sample.</span>
   </div>
 </section>
 
