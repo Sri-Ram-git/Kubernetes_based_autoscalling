@@ -21,12 +21,20 @@ except ImportError:
 
 from flask import Flask, jsonify, request, Response, render_template_string
 from prometheus_client import (
+    CollectorRegistry,
     Counter,
     Gauge,
     Histogram,
     generate_latest,
     CONTENT_TYPE_LATEST,
+    multiprocess,
 )
+
+# Gunicorn runs several worker processes. Without multiprocess mode each worker exposes its own
+# counters, so successive scrapes read different workers and Prometheus sees counter "resets",
+# producing inflated, unreliable rate() values. With PROMETHEUS_MULTIPROC_DIR set, /metrics
+# aggregates all workers into one consistent, monotonic series.
+MULTIPROC = bool(os.getenv("PROMETHEUS_MULTIPROC_DIR"))
 
 app = Flask(__name__)
 
@@ -47,16 +55,19 @@ REQUEST_DURATION = Histogram(
 CPU_BURDEN_GAUGE = Gauge(
     "sample_app_active_load_workers",
     "Number of active synthetic CPU load tasks running",
+    multiprocess_mode="livesum",
 )
 
 CPU_UTILIZATION_GAUGE = Gauge(
     "sample_app_cpu_utilization_percent",
     "Current CPU utilization percentage of the sample web application",
+    multiprocess_mode="livemax",
 )
 
 MEMORY_UTILIZATION_GAUGE = Gauge(
     "sample_app_memory_utilization_percent",
     "Current memory utilization percentage of the sample web application",
+    multiprocess_mode="livemax",
 )
 
 POD_NAME = os.getenv("HOSTNAME", "local-pod")
@@ -390,6 +401,10 @@ def metrics():
             MEMORY_UTILIZATION_GAUGE.set(psutil.virtual_memory().percent)
         except Exception:
             pass
+    if MULTIPROC:
+        registry = CollectorRegistry()
+        multiprocess.MultiProcessCollector(registry)
+        return Response(generate_latest(registry), mimetype=CONTENT_TYPE_LATEST)
     return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 

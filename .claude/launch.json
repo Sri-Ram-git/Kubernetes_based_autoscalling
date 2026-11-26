@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard-test",
+      "runtimeExecutable": "C:\\Users\\SRIRAM\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
+      "runtimeArgs": ["dashboard/app.py"],
+      "env": { "DASHBOARD_PORT": "5062", "DASHBOARD_HOST": "127.0.0.1" },
+      "port": 5062
+    }
+  ]
+}

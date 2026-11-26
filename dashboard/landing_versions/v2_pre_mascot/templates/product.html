@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KubePilot · Policy-based Kubernetes autoscaling</title>
+<meta name="description" content="KubePilot is a deterministic, policy-based autoscaling control plane for Kubernetes Deployments with PRAH arbitration, guardrails, verified execution and a full decision audit trail.">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/product.css') }}">
+</head>
+<body class="product-page" data-page="product">
+{% macro shot(name) %}{{ url_for('static', filename='img/product/' ~ name ~ '.png') }}{% endmacro %}
+{% macro chev() %}<svg class="pp-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endmacro %}
+{% macro icon(name) -%}
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'policy' -%}<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/>
+{%- elif name == 'prah' -%}<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/>
+{%- elif name == 'telemetry' -%}<path d="M3 12h4l3-7 4 14 3-7h4"/>
+{%- elif name == 'guard' -%}<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>
+{%- elif name == 'capacity' -%}<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/>
+{%- elif name == 'verify' -%}<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>
+{%- elif name == 'trace' -%}<path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="18" r="3"/><path d="m20.5 20.5 1.5 1.5"/>
+{%- elif name == 'mode' -%}<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="8" cy="12" r="3"/>
+{%- elif name == 'observe' -%}<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>
+{%- elif name == 'metrics' -%}<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 2 2 4-5"/>
+{%- elif name == 'controller' -%}<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>
+{%- elif name == 'scale' -%}<rect x='3' y='8' width='5' height='8' rx='1.2'/><rect x='9.5' y='8' width='5' height='8' rx='1.2'/><path d='M17 12h5M20 9.5 22.5 12 20 14.5'/>
+{%- elif name == 'prom' -%}<path d='M12 3c1.5 3.5 5 5.2 5 9.5A5 5 0 0 1 7 12.5C7 9 9.5 8 10 5.5c1 1.5 1.2 3 1 4.5 1.5-1.2 1.8-4 1-7z'/><path d='M8 20h8'/>
+{%- elif name == 'k8s' -%}<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M12 7v10M7.5 9.5l9 5M16.5 9.5l-9 5"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+<!-- ============ Navigation ============ -->
+<nav class="pp-nav" id="pp-nav" aria-label="Product navigation">
+  <div class="pp-wrap pp-nav-inner">
+    <a class="pp-logo" href="{{ url_for('product_page') }}" aria-label="KubePilot product page">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+      <strong>KubePilot</strong><span>v0.5</span>
+    </a>
+    <div class="pp-nav-links" id="pp-nav-links">
+      <a href="#why">Why KubePilot</a>
+      <a href="#features">Features</a>
+      <a href="#architecture">How it works</a>
+      <a href="#guide">Guide</a>
+      <a href="#use">Use cases</a>
+      <a href="#start">Get started</a>
+    </div>
+    <div class="pp-nav-cta">
+      <a class="pp-btn pp-btn-primary pp-btn-sm" href="{{ url_for('overview_page') }}">Open dashboard <span class="pp-arrow">→</span></a>
+    </div>
+    <button class="pp-menu-btn" id="pp-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="pp-nav-links">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 5.5h12M3 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+<!-- ============ Hero ============ -->
+<header class="pp-hero">
+  <div class="pp-wrap">
+    <div class="pp-hero-copy pp-intro">
+      <span class="pp-hero-tag"><i></i>Policy-based autoscaling for Kubernetes Deployments</span>
+      <h1>Scaling decisions you can <em>read</em>, verify and audit.</h1>
+      <p class="pp-hero-lede">KubePilot turns Prometheus telemetry into verified Kubernetes scaling actions through explicit policies, PRAH arbitration and guardrails.</p>
+      <div class="pp-hero-actions">
+        <a class="pp-btn pp-btn-primary" href="#features">Explore features <span class="pp-arrow">→</span></a>
+        <a class="pp-btn" href="#architecture">How it works</a>
+      </div>
+    </div>
+
+    <figure class="pp-poster pp-intro-late" aria-label="KubePilot control loop: Kubernetes and Prometheus feed telemetry into the policy engine and PRAH, guardrails bound the result, and a verified scaling action is applied to Kubernetes">
+      <div class="pp-poster-grid">
+        <div class="pp-pn-sources">
+          <div class="pp-pn"><span class="pp-pn-icon">{{ icon('k8s') }}</span><span class="pp-pn-text"><strong>Kubernetes</strong><small>Deployment &amp; pod&nbsp;state</small></span></div>
+          <div class="pp-pn"><span class="pp-pn-icon">{{ icon('prom') }}</span><span class="pp-pn-text"><strong>Prometheus</strong><small>CPU · memory · req/s</small></span></div>
+        </div>
+        <div class="pp-fan" aria-hidden="true">
+          <svg viewBox="0 0 48 100" preserveAspectRatio="none"><path d="M0 25 C 26 25, 22 50, 48 50" /><path d="M0 75 C 26 75, 22 50, 48 50" /></svg>
+          <i class="pp-pl-head"></i>
+          <span class="pp-pl pp-pl-mobile" style="--i:0"></span>
+        </div>
+        <div class="pp-pn pp-pn-step"><span class="pp-pn-num">01</span><span class="pp-pn-icon">{{ icon('telemetry') }}</span><span class="pp-pn-text"><strong>Telemetry</strong><small>Validated · degraded&nbsp;→&nbsp;HOLD</small></span></div>
+        <span class="pp-pl" style="--i:1" aria-hidden="true"></span>
+        <div class="pp-pn pp-pn-step pp-pn-core"><span class="pp-pn-num">02</span><span class="pp-pn-icon">{{ icon('prah') }}</span><span class="pp-pn-text"><strong>Policy engine</strong><small>YAML rules · PRAH arbitration</small></span>
+          <span class="pp-pn-chips"><span>priority</span><span>hysteresis</span><span>cooldown</span></span></div>
+        <span class="pp-pl" style="--i:2" aria-hidden="true"></span>
+        <div class="pp-pn pp-pn-step"><span class="pp-pn-num">03</span><span class="pp-pn-icon">{{ icon('guard') }}</span><span class="pp-pn-text"><strong>Guardrails</strong><small>2–10 replicas · step&nbsp;+2&nbsp;/&nbsp;−1</small></span></div>
+        <span class="pp-pl" style="--i:3" aria-hidden="true"></span>
+        <div class="pp-pn pp-pn-step pp-pn-out"><span class="pp-pn-num">04</span><span class="pp-pn-icon">{{ icon('scale') }}</span><span class="pp-pn-text"><strong>Scaling action</strong><small>Replicas patched, then verified</small></span></div>
+
+        <div class="pp-loop" aria-hidden="true"><span class="pp-loop-start"></span><span class="pp-loop-mid"></span><span class="pp-loop-end"></span></div>
+        <p class="pp-loop-label"><span class="pp-loop-icon" aria-hidden="true">↺</span>Verified against the cluster · re-evaluated every 10 s</p>
+      </div>
+      <figcaption class="pp-poster-foot">
+        <span class="pp-live" id="pp-live" aria-live="polite">
+          <span class="pp-live-label">Live · this instance</span>
+          <span class="pp-live-item"><span class="pp-dot" id="live-k8s-dot"></span>Kubernetes <strong id="live-k8s">checking…</strong></span>
+          <span class="pp-live-item"><span class="pp-dot" id="live-prom-dot"></span>Prometheus <strong id="live-prom">checking…</strong></span>
+          <span class="pp-live-item"><span class="pp-dot" id="live-ctrl-dot"></span>Controller <strong id="live-ctrl">checking…</strong></span>
+          <span class="pp-live-item"><span class="pp-dot" id="live-mode-dot"></span>Mode <strong id="live-mode">checking…</strong></span>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- ============ Dashboard preview ============ -->
+<section class="pp-section pp-preview" id="dashboard">
+  <div class="pp-wrap">
+    <div class="pp-section-head pp-section-head-center pp-reveal">
+      <span class="pp-eyebrow">The operations dashboard</span>
+      <h2>Every step of the loop, on one screen.</h2>
+    </div>
+    <figure class="pp-showcase pp-reveal">
+      <div class="pp-plate">
+        <div class="pp-frame">
+          <div class="pp-frame-bar">
+            <div class="pp-frame-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="pp-shot-tabs" role="tablist" aria-label="Dashboard screens">
+              <button class="pp-shot-tab" role="tab" aria-selected="true" data-shot="0" data-path="/overview">Overview</button>
+              <button class="pp-shot-tab" role="tab" aria-selected="false" data-shot="1" data-path="/decisions">Decision engine</button>
+              <button class="pp-shot-tab" role="tab" aria-selected="false" data-shot="2" data-path="/history">Execution history</button>
+              <button class="pp-shot-tab" role="tab" aria-selected="false" data-shot="3" data-path="/policies">Scaling policies</button>
+            </div>
+            <a class="pp-frame-open" id="pp-frame-open" href="{{ url_for('overview_page') }}">Open live <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="pp-frame-view">
+            <img class="is-active" src="{{ shot('overview') }}" alt="KubePilot cluster overview showing Kubernetes and Prometheus connectivity, replica counts, pod readiness and telemetry summary" width="1440" height="900">
+            <img src="{{ shot('decisions') }}" alt="KubePilot decision engine showing the PRAH decision timeline and evaluated policies with rejection reasons" width="1440" height="900" loading="lazy">
+            <img src="{{ shot('history') }}" alt="KubePilot execution history with decision timeline, filters and per-decision verification status" width="1440" height="900" loading="lazy">
+            <img src="{{ shot('policies') }}" alt="KubePilot scaling policies table with priority, metric, condition, action and evaluation status" width="1440" height="900" loading="lazy">
+          </div>
+        </div>
+      </div>
+      <figcaption class="pp-showcase-foot">
+        <span class="pp-shot-caption">Captured from this dashboard on a minikube cluster; values are from that session.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Why ============ -->
+<section class="pp-section" id="why">
+  <div class="pp-wrap">
+    <div class="pp-section-head">
+      <div class="pp-reveal">
+        <span class="pp-eyebrow"><b>01</b>Why KubePilot</span>
+        <h2>Autoscaling is a decision. It should be explainable.</h2>
+      </div>
+      <p class="pp-reveal" data-delay="1">When CPU, memory and request rate move at once, scaling rules start to compete, telemetry goes stale, and replica counts can oscillate. KubePilot makes each step of that decision explicit, bounded and recorded.</p>
+    </div>
+
+    <div class="pp-why-grid">
+      <div class="pp-why-col pp-reveal">
+        <span class="pp-num">The problem</span>
+        <h3>Scaling logic is hard to reason about</h3>
+        <p>Several signals can each justify a different action in the same moment. Without an explicit order of precedence, the outcome depends on whichever rule fired last.</p>
+        <p>When a metric is missing or old, a naive controller may treat it as zero and scale in at the worst possible time.</p>
+      </div>
+      <div class="pp-why-col pp-reveal" data-delay="1">
+        <span class="pp-num">The approach</span>
+        <h3>Policies, arbitration, guardrails</h3>
+        <p>Rules are declared in YAML with a metric, threshold, priority, duration and cooldown. Each cycle, PRAH (Priority-based Rule Arbitration with Hysteresis) selects one proposal and suppresses flapping.</p>
+        <p>Guardrails then bound the result, and the controller verifies it against the cluster before recording success.</p>
+      </div>
+      <div class="pp-why-col pp-reveal" data-delay="2">
+        <span class="pp-num">Alongside Kubernetes</span>
+        <h3>Works with native primitives</h3>
+        <p>KubePilot doesn't replace the scheduler or the metrics pipeline. It reads metrics from Prometheus and changes a Deployment's replica count through the Kubernetes API. The scheduler still decides where pods run.</p>
+        <p>It checks for a native HPA on the same Deployment so two controllers never write the same replica field. Shadow mode can evaluate policies passively next to an HPA.</p>
+      </div>
+    </div>
+
+    <div class="pp-principles pp-reveal">
+      <div class="pp-principle"><strong>Deterministic</strong><span>Rule-based only. No machine learning, forecasting or predictive models.</span></div>
+      <div class="pp-principle"><strong>Fail-safe</strong><span>Missing or stale telemetry results in <code>HOLD</code>, never a silent default value.</span></div>
+      <div class="pp-principle"><strong>Dry run by default</strong><span><code>DRY_RUN=true</code>. Live writes need explicit opt-in and confirmation.</span></div>
+      <div class="pp-principle"><strong>Verified, then reported</strong><span>An action is <code>VERIFIED</code> only once observed ready replicas match the target.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Features ============ -->
+<section class="pp-section" id="features">
+  <div class="pp-wrap">
+    <div class="pp-section-head">
+      <div class="pp-reveal">
+        <span class="pp-eyebrow"><b>02</b>Features</span>
+        <h2>Everything in the loop, and nothing hidden.</h2>
+      </div>
+      <p class="pp-reveal" data-delay="1">Each capability below is implemented in the controller and surfaced in the dashboard. Select one to see how it behaves, its default configuration, and where to find it.</p>
+    </div>
+
+    <div class="pp-features pp-reveal">
+      <div class="pp-feature-list" role="tablist" aria-label="KubePilot features" aria-orientation="vertical">
+        {% set features = [
+          ('policy','Declarative scaling policies','YAML rules, validated before they load'),
+          ('prah','PRAH arbitration','One winner per cycle, with hysteresis'),
+          ('telemetry','Validated telemetry','Prometheus signals with quality states'),
+          ('guard','Operational guardrails','Replica bounds, step limits, authorization'),
+          ('capacity','Capacity pre-check','Node allocatable vs. committed requests'),
+          ('verify','Verified execution','Success only after the cluster confirms'),
+          ('trace','Decision traces & audit history','Every cycle explained and searchable'),
+          ('mode','Safe operating modes','Dry run, live, shadow and read-only'),
+        ] %}
+        {% for ic, title, sub in features %}
+        <button class="pp-feature" role="tab" id="feat-tab-{{ loop.index0 }}" aria-controls="feat-pane-{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}" data-feature="{{ loop.index0 }}">
+          <span class="pp-feature-icon">{{ icon(ic) }}</span>
+          <span><strong>{{ title }}</strong><small>{{ sub }}</small></span>
+          {{ chev() }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="pp-feature-detail">
+        <!-- 0 Policies -->
+        <div class="pp-detail-pane is-active" role="tabpanel" id="feat-pane-0" aria-labelledby="feat-tab-0">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Policy engine</span>
+            <h3>Declarative scaling policies</h3>
+            <p>Scaling behavior is described as rules in <code>policies/scaling-policies.yaml</code>. Each rule compares one metric to a threshold and proposes an action with a replica delta. The dashboard can create, edit, enable, disable and delete rules; changes are validated by the policy engine and only appear after the active configuration reloads.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Metrics</dt><dd>cpu_utilization_percent · memory_utilization_percent · http_requests_per_second</dd></div>
+            <div><dt>Operators</dt><dd>&gt; · &gt;= · &lt; · &lt;= · == · !=</dd></div>
+            <div><dt>Actions</dt><dd>SCALE_OUT · SCALE_IN · HOLD</dd></div>
+            <div><dt>Per-rule fields</dt><dd>priority · threshold · duration_seconds · replica_delta · cooldown_seconds</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>Unsupported metrics, operators or actions are rejected with a validation error instead of being loaded.</li>
+            <li>The policy table shows each rule's live evaluation status, so a rule that can't be evaluated is visible immediately.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/policy_engine.py</span><a class="pp-link" href="{{ url_for('policies_page') }}">Open Scaling Policies →</a></div>
+        </div>
+        <!-- 1 PRAH -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-1" aria-labelledby="feat-tab-1">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Decision controller</span>
+            <h3>PRAH arbitration</h3>
+            <p>Priority-based Rule Arbitration with Hysteresis turns several competing proposals into a single decision. The highest-priority matching rule wins; ties resolve in favor of scale-out to protect availability. Hysteresis and timing constraints stop the controller from flapping between directions.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Tie-breaking</dt><dd>SCALE_OUT_WINS</dd></div>
+            <div><dt>Hysteresis band</dt><dd>5% beyond the threshold</dd></div>
+            <div><dt>Direction flip delay</dt><dd>30 s minimum</dd></div>
+            <div><dt>Scale-in consensus</dt><dd>Required (all enabled scale-in rules must agree)</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>Cooldowns are enforced per rule and globally (60 s by default).</li>
+            <li>Rejected rules keep a rejection code and reason, such as cooldown active, hysteresis band, or degraded telemetry.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/decision_controller.py</span><a class="pp-link" href="{{ url_for('decisions_page') }}">Open Decision Engine →</a></div>
+        </div>
+        <!-- 2 Telemetry -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-2" aria-labelledby="feat-tab-2">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Telemetry processing</span>
+            <h3>Validated telemetry</h3>
+            <p>KubePilot queries Prometheus for instant vectors and classifies every sample before any policy sees it. Missing data is never replaced with zero. If the signals a decision needs aren't usable, the controller falls back to holding the current replica count.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Quality states</dt><dd>VALID · MISSING · STALE · ERROR · INVALID · UNAVAILABLE · SIMULATED</dd></div>
+            <div><dt>Staleness threshold</dt><dd>60 s</dd></div>
+            <div><dt>Query timeout</dt><dd>1.5 s</dd></div>
+            <div><dt>Fallback</dt><dd>HOLD on missing or stale metrics</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>Non-finite values (NaN, ±Inf) are rejected as INVALID.</li>
+            <li>The Telemetry page lists Prometheus scrape targets with health, last scrape time and errors.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/telemetry.py</span><a class="pp-link" href="{{ url_for('telemetry_page') }}">Open Telemetry →</a></div>
+        </div>
+        <!-- 3 Guardrails -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-3" aria-labelledby="feat-tab-3">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Execution safety</span>
+            <h3>Operational guardrails</h3>
+            <p>Deciding and executing are separate steps. Guardrails take the proposed target and decide whether, and by how much, it may be applied. Out-of-range targets are clamped, redundant actions are rejected, and cluster writes require live mode.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Replica bounds</dt><dd>min 2 · max 10</dd></div>
+            <div><dt>Max step</dt><dd>+2 up · −1 down per action</dd></div>
+            <div><dt>Redundant actions</dt><dd>Rejected when target equals current</dd></div>
+            <div><dt>Write authorization</dt><dd>Dry run vs. live execution</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>Manual replica requests from the Workloads page pass through the same guardrails as autonomous decisions.</li>
+            <li>The trace shows the guardrail action, authorized delta and whether the target was clamped.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/guardrails.py</span><a class="pp-link" href="{{ url_for('workloads_page') }}">Open Workloads →</a></div>
+        </div>
+        <!-- 4 Capacity -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-4" aria-labelledby="feat-tab-4">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Pre-scaling check</span>
+            <h3>Capacity pre-check</h3>
+            <p>Before a scale-out, KubePilot compares each eligible node's allocatable CPU and memory with the resource requests already committed on it, and with the requests of the pod template being added. This uses scheduling capacity, not current utilization. The Kubernetes scheduler remains the final authority on placement.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Outcomes</dt><dd>CAPACITY_SUFFICIENT · INSUFFICIENT_CPU · INSUFFICIENT_MEMORY · NO_ELIGIBLE_NODE · CAPACITY_UNKNOWN</dd></div>
+            <div><dt>Node eligibility</dt><dd>Ready · schedulable · taints / tolerations</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>If the cluster API can't be queried, the outcome is CAPACITY_UNKNOWN rather than an assumption.</li>
+            <li>The current result for a one-replica scale-out is included in <code>/api/status</code>.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/capacity_validator.py</span><a class="pp-link" href="{{ url_for('history_page') }}">See outcomes in Execution History →</a></div>
+        </div>
+        <!-- 5 Verified execution -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-5" aria-labelledby="feat-tab-5">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Kubernetes executor</span>
+            <h3>Verified execution</h3>
+            <p>KubePilot owns the Deployment's replica count directly. After a change is sent, it watches the workload until ready replicas reach the target. A change is never reported as successful based on the API call alone.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Record states</dt><dd>PROPOSED · BLOCKED · DRY_RUN · EXECUTED · VERIFIED · FAILED</dd></div>
+            <div><dt>Rollout deadline</dt><dd>120 s</dd></div>
+            <div><dt>Immediate check</dt><dd>15 s synchronous poll</dd></div>
+            <div><dt>API failures</dt><dd>Authorization, timeout and API errors are recorded, not hidden</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>A rollout that is still converging stays pending and is resolved by later cycles, so the control loop stays responsive.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/kubernetes_executor.py</span><a class="pp-link" href="{{ url_for('history_page') }}">Open Execution History →</a></div>
+        </div>
+        <!-- 6 Trace -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-6" aria-labelledby="feat-tab-6">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Explainability</span>
+            <h3>Decision traces & audit history</h3>
+            <p>Every evaluation is written to a structured JSON Lines audit log. The trace inspector opens any decision and shows the telemetry snapshot, every evaluated policy with its rejection reason, the guardrail outcome, and the verification result.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Recorded per decision</dt><dd>ID · time · workload · policy · metric · replicas · mode · status · explanation</dd></div>
+            <div><dt>History filters</dt><dd>Action · status · source · free-text search</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>Repeated nominal reads from dashboard refreshes aren't logged as duplicate records.</li>
+            <li>Secrets and credentials are never written to the log.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/decision_logger.py</span><a class="pp-link" href="{{ url_for('history_page') }}">Open Execution History →</a></div>
+        </div>
+        <!-- 7 Modes -->
+        <div class="pp-detail-pane" role="tabpanel" id="feat-pane-7" aria-labelledby="feat-tab-7">
+          <div class="pp-detail-top">
+            <span class="pp-eyebrow">Operating modes</span>
+            <h3>Safe operating modes</h3>
+            <p>The mode is always visible in the dashboard header. Dry run previews every action without writing to the cluster. Live execution is enabled from the Decision Engine behind a confirmation dialog, and only affects actions run from the dashboard; the autonomous controller keeps its own configured mode.</p>
+          </div>
+          <dl class="pp-spec">
+            <div><dt>Dry run</dt><dd>Default · no Kubernetes writes</dd></div>
+            <div><dt>Live execution</dt><dd>Explicit opt-in · confirmed</dd></div>
+            <div><dt>Shadow mode</dt><dd>SHADOW_MODE=true · passive, beside an HPA</dd></div>
+            <div><dt>Dashboard access</dt><dd>DASHBOARD_API_KEY · DASHBOARD_READ_ONLY</dd></div>
+          </dl>
+          <ul class="pp-detail-list">
+            <li>Simulated metrics are labeled SIMULATED, and a banner offers a return to live mode.</li>
+            <li>Controller metrics are exposed in Prometheus format at <code>/metrics</code>, with <code>/healthz</code> and <code>/readyz</code> probes.</li>
+          </ul>
+          <div class="pp-detail-foot"><span class="pp-src">controller/config.py · controller/shadow.py</span><a class="pp-link" href="{{ url_for('decisions_page') }}">Open Decision Engine →</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Architecture ============ -->
+<section class="pp-section pp-band" id="architecture">
+  <div class="pp-wrap">
+    <div class="pp-section-head">
+      <div class="pp-reveal">
+        <span class="pp-eyebrow"><b>03</b>How it works</span>
+        <h2>One reconciliation cycle, eight steps.</h2>
+      </div>
+      <p class="pp-reveal" data-delay="1">The controller runs this pipeline every 10 seconds by default. Select a stage to see what it does, which module owns it, and what happens when something goes wrong.</p>
+    </div>
+
+    <div class="pp-flow-wrap pp-reveal">
+      {% set stages = [
+        ('metrics','Metrics'),('telemetry','Telemetry'),('policy','Policy evaluation'),('prah','PRAH'),
+        ('guard','Guardrails'),('controller','Controller'),('k8s','Kubernetes'),('verify','Verification')
+      ] %}
+      <div class="pp-flow" role="tablist" aria-label="Execution flow stages">
+        <div class="pp-flow-track" aria-hidden="true"><div class="pp-flow-progress" id="pp-flow-progress"></div></div>
+        {% for ic, name in stages %}
+        <button class="pp-stage" role="tab" id="stage-tab-{{ loop.index0 }}" aria-controls="stage-pane-{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}" data-stage="{{ loop.index0 }}">
+          <span class="pp-stage-node">{{ icon(ic) }}</span>
+          <span class="pp-stage-name">{{ name }}</span>
+          <span class="pp-stage-idx">0{{ loop.index }}</span>
+        </button>
+        {% endfor %}
+      </div>
+
+      {% set stage_detail = [
+        ('Source signals','Metrics',
+         'The sample workload exposes CPU, memory and HTTP request metrics that Prometheus scrapes. KubePilot issues PromQL instant queries for the three supported signals on the configured target Deployment.',
+         'Prometheus · monitoring/prometheus.yml', 'Prometheus unreachable or query timeout: the sample is recorded as ERROR or UNAVAILABLE.', 'Telemetry', 'telemetry_page'),
+        ('Validation','Telemetry',
+         'Each sample is checked for freshness and numeric validity and given a quality state. Values are never silently replaced with zero; only VALID (or explicitly SIMULATED) samples are usable by policies.',
+         'controller/telemetry.py', 'Stale (older than 60 s), missing or non-finite values make the metric unusable. If no required signal is usable, PRAH holds.', 'Telemetry', 'telemetry_page'),
+        ('Rule matching','Policy evaluation',
+         'Every enabled policy compares its metric to its threshold with its operator, respecting the sustained duration and per-rule cooldown. Matching rules become proposals; the rest record why they did not match.',
+         'controller/policy_engine.py', 'A rule whose metric is degraded is marked UNEVALUABLE with TELEMETRY_DEGRADED, not treated as false or true.', 'Scaling Policies', 'policies_page'),
+        ('Arbitration','PRAH',
+         'Competing proposals are ranked by priority. Ties go to scale-out. Hysteresis requires the value to clear the threshold by 5%, a 30 s delay applies before reversing direction, scale-in needs consensus, and cooldowns are enforced.',
+         'controller/decision_controller.py', 'Degraded telemetry triggers the safety fallback: HOLD the current replica count, with the reason written to the trace.', 'Decision Engine', 'decisions_page'),
+        ('Authorization','Guardrails',
+         'The selected target is clamped to the configured replica range (2 to 10) and step limits (+2 / −1). Redundant actions are rejected, and the guardrail decides whether the action may write to the cluster in the current mode.',
+         'controller/guardrails.py', 'Out-of-policy targets are clamped or rejected; in dry run the action is recorded as DRY_RUN with no write.', 'Decision Engine', 'decisions_page'),
+        ('Coordination','Controller',
+         'The lifecycle loop coordinates execution. The strategy coordinator checks for a competing HPA on the same Deployment, and the capacity validator confirms node capacity before a scale-out.',
+         'controller/main.py · strategy_coordinator.py · capacity_validator.py', 'A competing HPA or insufficient capacity blocks the write and records the outcome instead of forcing it.', 'System Health', 'system_health_page'),
+        ('Actuation','Kubernetes',
+         'In live mode, the executor updates the Deployment replica count through the Kubernetes API. KubePilot owns the replica field directly and never shares it with a native HPA.',
+         'controller/kubernetes_executor.py', 'Authorization failures, API errors and timeouts are captured and reported as FAILED, never as success.', 'Workloads', 'workloads_page'),
+        ('Confirmation','Verification',
+         'The executor watches the Deployment until ready replicas equal the target, then marks the action VERIFIED. The full record is appended to the JSON Lines audit log and appears in Execution History.',
+         'controller/kubernetes_executor.py · decision_logger.py', 'If the rollout has not converged within 120 s, the action is recorded as not verified, with observed ready counts.', 'Execution History', 'history_page'),
+      ] %}
+      <div class="pp-flow-detail">
+        {% for eyebrow, title, body, module, failure, page, endpoint in stage_detail %}
+        <div class="pp-flow-pane {% if loop.first %}is-active{% endif %}" role="tabpanel" id="stage-pane-{{ loop.index0 }}" aria-labelledby="stage-tab-{{ loop.index0 }}">
+          <div class="pp-flow-main">
+            <span class="pp-eyebrow">Step 0{{ loop.index }} · {{ eyebrow }}</span>
+            <h3>{{ title }}</h3>
+            <p>{{ body }}</p>
+          </div>
+          <dl class="pp-flow-side">
+            <div><dt>Owned by</dt><dd><code>{{ module }}</code></dd></div>
+            <div><dt>When it goes wrong</dt><dd>{{ failure }}</dd></div>
+            <div><dt>Inspect in dashboard</dt><dd><a class="pp-link" href="{{ url_for(endpoint) }}">{{ page }} →</a></dd></div>
+          </dl>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="pp-flow-controls">
+        <span class="pp-step-label" id="pp-flow-label">Stage 1 of 8</span>
+        <div>
+          <button class="pp-btn pp-btn-sm" id="pp-flow-play" aria-pressed="false">▶ Play cycle</button>
+          <button class="pp-btn pp-btn-sm" id="pp-flow-prev" aria-label="Previous stage">←</button>
+          <button class="pp-btn pp-btn-sm" id="pp-flow-next" aria-label="Next stage">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Guide ============ -->
+<section class="pp-section" id="guide">
+  <div class="pp-wrap">
+    <div class="pp-section-head">
+      <div class="pp-reveal">
+        <span class="pp-eyebrow"><b>04</b>Application guide</span>
+        <h2>A tour of the dashboard, page by page.</h2>
+      </div>
+      <p class="pp-reveal" data-delay="1">Seven pages, each with one job. For every page: what it does, what to check, how to operate it, and what a healthy result looks like.</p>
+    </div>
+
+    {% set guide = [
+      ('overview','Overview & cluster status','overview_page','overview',
+       'The landing view for the target workload. It summarizes cluster connectivity, desired vs. ready replicas, pod readiness, a telemetry summary and recent scaling decisions.',
+       ['Kubernetes, Prometheus and Controller in the connection strip','The Target (namespace / deployment) and mode pill in the header','Ready replicas against desired replicas'],
+       ['Use ↻ in the header to refresh immediately; data also refreshes every 3 seconds','Follow the “View workloads”, “Open telemetry” and “View history” links for detail'],
+       'All three integrations show connected, ready replicas equal desired, and the mode pill reads DRY RUN unless you have deliberately enabled live execution.'),
+      ('workloads','Workload monitoring','workloads_page','workloads',
+       'Shows the Deployment and pods exactly as the Kubernetes API returns them: phase, readiness, restarts and node. It also offers a guarded manual replica request.',
+       ['Source label confirms data comes from the Kubernetes API','Pods stuck Not Ready or with rising restart counts','Desired, observed and ready replica counts agree'],
+       ['Enter a value in Target replicas and choose Request guarded scale','The request is checked against replica bounds, step limits and the current mode'],
+       'In dry run, the request is recorded as a preview with no cluster change. In live mode, pods converge to the authorized target and the operation is listed in history.'),
+      ('telemetry','Telemetry','telemetry_page','telemetry',
+       'Shows the validated telemetry vector the controller uses (CPU %, memory %, HTTP req/s) with quality state and freshness, plus Prometheus scrape target health.',
+       ['Each metric shows VALID, not STALE, ERROR or MISSING','Freshness is under the 60 s staleness threshold','Scrape targets report up with a recent last scrape'],
+       ['Select ↻ Query Prometheus for a fresh instant query','Hover PromQL to see the exact query behind each metric'],
+       'All three metrics are VALID with recent timestamps. If any are degraded, expect the decision engine to HOLD; that is intended.'),
+      ('policies','Scaling policies','policies_page','policies',
+       'Lists the configured rules with ID, priority, metric, condition, action, delta, cooldown and live evaluation status, and provides a validated editor.',
+       ['Priorities reflect the precedence you intend','Thresholds and deltas are realistic for your workload','Evaluation status isn\'t UNEVALUABLE for long'],
+       ['Choose Edit to load a rule into the form, change fields, then save','Use Disable to take a rule out of evaluation without deleting it','Create policy adds a rule; Delete asks for confirmation'],
+       'Saved rules appear in the table only after the policy engine validates and reloads them. Invalid input returns a clear validation error.'),
+      ('decisions','Decision engine','decisions_page','decisions',
+       'Shows the most recent PRAH cycle as a five-step timeline (telemetry, policies, arbitration, guardrails, verification), plus every evaluated policy and why it was selected or rejected.',
+       ['Selected policy, priority, proposed change and target replicas','Cooldown pill and the action badge (HOLD, SCALE_OUT, SCALE_IN)','Rejection reasons for policies that didn\'t win'],
+       ['Run evaluation cycle evaluates once in the current mode','Inspect full trace opens the trace inspector','Reset cooldown clears an active cooldown; Enable live execution asks for confirmation first'],
+       'A complete timeline with a clear explanation. In dry run, any scaling outcome is labeled as a preview and replicas don\'t change.'),
+      ('history','Execution history','history_page','history',
+       'The audit trail. A decision timeline strip and a table of recorded decisions with replicas, source and mode, selected policy, guardrail action and verification status.',
+       ['SCALE_OUT / SCALE_IN rows show EXECUTE and VERIFIED','BLOCKED rows and their reasons (cooldown, hysteresis, bounds)','Source distinguishes the autonomous controller from dashboard actions'],
+       ['Filter by action, status and source, or search by policy or explanation','Choose Inspect → on any row to open its full trace'],
+       'Every replica change has a matching VERIFIED record, and every HOLD or BLOCKED cycle explains why no action was taken.'),
+      ('system-health','System health','system_health_page','system-health',
+       'Separates dashboard availability from external dependencies: autonomous controller, Prometheus server, scrape targets and the Kubernetes API, with loaded policy count and decision mode.',
+       ['Autonomous Controller is running and recently published state','Prometheus and Kubernetes API are reachable','Policy rules loaded matches your configuration'],
+       ['Select Run Diagnostics Now to re-check all integrations','Open Liveness (/healthz) and Readiness (/readyz) for raw probe output'],
+       'Every dependency reports healthy. If one is not, its row shows the specific connection message to troubleshoot.'),
+    ] %}
+
+    <div class="pp-guide pp-reveal">
+      <div class="pp-guide-nav" role="tablist" aria-label="Dashboard guide">
+        {% for slug, title, endpoint, img, what, check, operate, result in guide %}
+        <button class="pp-guide-tab" role="tab" id="guide-tab-{{ loop.index0 }}" aria-controls="guide-pane-{{ loop.index0 }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ 0 if loop.first else -1 }}" data-guide="{{ loop.index0 }}"><span>{{ loop.index }}</span>{{ title }}</button>
+        {% endfor %}
+      </div>
+      <div>
+        {% for slug, title, endpoint, img, what, check, operate, result in guide %}
+        <article class="pp-guide-card {% if loop.first %}is-active{% endif %}" role="tabpanel" id="guide-pane-{{ loop.index0 }}" aria-labelledby="guide-tab-{{ loop.index0 }}">
+          <div class="pp-guide-shot"><img src="{{ shot(img) }}" alt="Screenshot of the KubePilot {{ title }} page" width="1440" height="900" loading="lazy"></div>
+          <div class="pp-guide-head">
+            <div>
+              <span class="pp-eyebrow">Step {{ loop.index }} of {{ loop.length }}</span>
+              <h3>{{ title }}</h3>
+            </div>
+            <a class="pp-btn pp-btn-sm" href="{{ url_for(endpoint) }}">Open page <span class="pp-arrow">→</span></a>
+          </div>
+          <div class="pp-guide-body">
+            <div class="pp-guide-col"><h4>What it does</h4><p style="font-size:13.5px;line-height:1.6;color:var(--pp-ink-2)">{{ what }}</p></div>
+            <div class="pp-guide-col"><h4>What to check</h4><ul>{% for c in check %}<li>{{ c }}</li>{% endfor %}</ul></div>
+            <div class="pp-guide-col"><h4>How to operate</h4><ol>{% for o in operate %}<li>{{ o }}</li>{% endfor %}</ol></div>
+          </div>
+          <div class="pp-guide-result"><strong>Expected result</strong>{{ result }}</div>
+          <div class="pp-guide-foot">
+            <span class="pp-step-label pp-mono" style="font-size:11px;color:var(--muted)">{{ loop.index }} / {{ loop.length }}</span>
+            <div>
+              <button class="pp-btn pp-btn-sm" data-guide-go="{{ loop.index0 - 1 }}" {% if loop.first %}disabled{% endif %}>← Previous</button>
+              <button class="pp-btn pp-btn-sm pp-btn-primary" data-guide-go="{{ loop.index0 + 1 }}" {% if loop.last %}disabled{% endif %}>Next →</button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Use ============ -->
+<section class="pp-section" id="use">
+  <div class="pp-wrap">
+    <div class="pp-section-head">
+      <div class="pp-reveal">
+        <span class="pp-eyebrow"><b>05</b>Why use KubePilot</span>
+        <h2>Where it fits, and where it doesn't.</h2>
+      </div>
+      <p class="pp-reveal" data-delay="1">KubePilot is a focused tool: deterministic, explainable horizontal scaling for one Deployment. Here's an honest view of when it helps and what it doesn't do.</p>
+    </div>
+    <div class="pp-use-grid">
+      <div class="pp-use-card pp-reveal">
+        <h3>Practical use cases</h3>
+        <ul>
+          <li><strong>Explainable scaling for a single service</strong>, where every replica change must be justified by a named rule and a recorded metric value.</li>
+          <li><strong>Evaluating policies safely</strong> in dry run or shadow mode next to an existing HPA before granting write access.</li>
+          <li><strong>Investigating replica changes</strong> after the fact, using decision traces and filtered history.</li>
+          <li><strong>Studying autoscaling control loops</strong> by comparing rule-based scaling against native HPA under repeatable workloads.</li>
+        </ul>
+      </div>
+      <div class="pp-use-card pp-reveal" data-delay="1">
+        <h3>Benefits</h3>
+        <ul>
+          <li><strong>Transparent precedence.</strong> Priorities and tie-breaking are explicit, so conflicting rules resolve predictably.</li>
+          <li><strong>Stability controls.</strong> Hysteresis, direction-flip delay, cooldowns and step limits reduce oscillation.</li>
+          <li><strong>Safe defaults.</strong> Dry run, HOLD on degraded telemetry, bounded replica ranges.</li>
+          <li><strong>Honest reporting.</strong> Actions are verified against observed cluster state before they count as success.</li>
+        </ul>
+      </div>
+      <div class="pp-use-card is-limits pp-reveal">
+        <h3>Limitations <span class="pp-badge">know before you deploy</span></h3>
+        <ul>
+          <li><strong>One target per controller.</strong> Each instance manages a single configured Deployment.</li>
+          <li><strong>Reactive, not predictive.</strong> It responds after thresholds are crossed, paced by the evaluation interval and cooldowns.</li>
+          <li><strong>Three signals.</strong> CPU %, memory % and HTTP request rate.</li>
+          <li><strong>Depends on Prometheus.</strong> Without valid telemetry it holds rather than scales.</li>
+          <li><strong>Horizontal only.</strong> It doesn't add nodes or tune resource requests. The capacity check is a pre-check; the scheduler decides placement.</li>
+          <li><strong>Research prototype.</strong> Evaluated on a single-node minikube cluster, with optional API-key protection. It isn't hardened for multi-tenant production.</li>
+        </ul>
+      </div>
+      <div class="pp-use-card pp-reveal" data-delay="1">
+        <h3>Who it's for</h3>
+        <ul>
+          <li><strong>Platform engineers and SREs</strong> who want an auditable alternative or complement to threshold scaling for a specific service.</li>
+          <li><strong>Students and researchers</strong> studying policy arbitration, hysteresis and control-loop safety in Kubernetes.</li>
+          <li><strong>Small teams on small clusters</strong> who prefer readable rules over opaque tuning.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Getting started ============ -->
+<section class="pp-section pp-band" id="start">
+  <div class="pp-wrap">
+    <div class="pp-section-head">
+      <div class="pp-reveal">
+        <span class="pp-eyebrow"><b>06</b>Getting started</span>
+        <h2>Your first session, the safe way.</h2>
+      </div>
+      <p class="pp-reveal" data-delay="1">Follow these steps in order the first time you open KubePilot. Mark each as done; your progress is saved in this browser.</p>
+    </div>
+
+    {% set steps = [
+      ('Confirm integrations','System Health','system_health_page',
+       '<p>Open System Health and select <strong>Run Diagnostics Now</strong>. The autonomous controller, Prometheus, scrape targets and the Kubernetes API should all report healthy.</p><p>If one isn\'t, fix it before going further. Every later step depends on these connections.</p>', ''),
+      ('Confirm the target and mode','Header on any page','overview_page',
+       '<p>The header shows <strong>Target</strong> as <code>namespace / deployment</code> and a mode pill. Make sure the target is the workload you expect and the pill reads <strong>DRY RUN</strong>.</p>', ''),
+      ('Check telemetry quality','Telemetry','telemetry_page',
+       '<p>Select <strong>↻ Query Prometheus</strong>. CPU, memory and request rate should each be <code>VALID</code> and fresh. Degraded metrics make the engine hold, which is safe but means no scaling will occur.</p>', ''),
+      ('Review your policies','Scaling Policies','policies_page',
+       '<p>Read each rule\'s priority, condition, delta and cooldown. While experimenting, prefer <strong>Disable</strong> over Delete so you can restore a rule quickly.</p>', ''),
+      ('Run a dry-run evaluation','Decision Engine','decisions_page',
+       '<p>Select <strong>Run evaluation cycle</strong>. Read the five-step timeline, then choose <strong>Inspect full trace</strong> to see the telemetry snapshot, rejected policies and guardrail outcome.</p>', ''),
+      ('Audit the outcome','Execution History','history_page',
+       '<p>Your evaluation appears at the top. Filter by action or status, and use <strong>Inspect →</strong> to open any trace. Confirm the reasoning matches what you expected.</p>', ''),
+      ('Go live deliberately','Decision Engine / Workloads','decisions_page',
+       '<p>Only when the previous steps look right: choose <strong>Enable live execution</strong> and confirm. Dashboard evaluations and guarded manual scale requests on Workloads will then change real replicas.</p><p>Watch Execution History for <code>VERIFIED</code>, then switch back to dry run when you\'re done.</p>',
+       'Live mode changes real cluster state. The autonomous controller keeps the mode it was started with (DRY_RUN / ENABLE_LIVE_EXECUTION).'),
+    ] %}
+
+    <div class="pp-start">
+      <div class="pp-steps pp-reveal" id="pp-steps">
+        <div class="pp-steps-head">
+          <strong>First-run walkthrough</strong>
+          <div class="pp-progress"><span id="pp-progress-text">0 of {{ steps|length }} done</span><span class="pp-progress-bar"><i id="pp-progress-fill"></i></span><button class="text-button" id="pp-reset-steps" style="font-size:11px;color:var(--muted)">Reset</button></div>
+        </div>
+        {% for title, where, endpoint, body, warn in steps %}
+        <div class="pp-step {% if loop.first %}is-open{% endif %}" data-step="{{ loop.index0 }}">
+          <button class="pp-step-head" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="step-body-{{ loop.index0 }}">
+            <span class="pp-check" aria-hidden="true">{{ loop.index }}</span>
+            <span><strong>{{ title }}</strong><small>{{ where }}</small></span>
+            {{ chev() }}
+          </button>
+          <div class="pp-step-body" id="step-body-{{ loop.index0 }}">
+            <div class="pp-step-inner"><div class="pp-step-content">
+              {{ body|safe }}
+              {% if warn %}<div class="pp-step-warn">{{ warn }}</div>{% endif %}
+              <div class="pp-step-actions">
+                <a class="pp-btn pp-btn-sm" href="{{ url_for(endpoint) }}" target="_blank" rel="noopener">Open {{ where.split(' / ')[0] }} ↗</a>
+                <button class="pp-btn pp-btn-sm pp-btn-primary" data-step-done="{{ loop.index0 }}">Mark as done</button>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <aside class="pp-aside pp-reveal" data-delay="1">
+        <div class="pp-code">
+          <div class="pp-code-head"><span>Run locally</span><button class="pp-copy" data-copy="pp-code-run">Copy</button></div>
+<pre id="pp-code-run"><span class="c"># Dashboard (port 5055 by default, DASHBOARD_PORT)</span>
+python -m dashboard.app
+
+<span class="c"># Autonomous controller, dry run by default</span>
+python -m controller.main
+
+<span class="c"># Tests</span>
+python -m pytest tests/ -v</pre>
+        </div>
+        <div class="pp-code">
+          <div class="pp-code-head"><span>Safety-relevant settings</span><button class="pp-copy" data-copy="pp-code-env">Copy</button></div>
+<pre id="pp-code-env"><span class="k">DRY_RUN</span>=true
+<span class="k">ENABLE_LIVE_EXECUTION</span>=false
+<span class="k">TARGET_NAMESPACE</span>=autoscaling-demo
+<span class="k">TARGET_DEPLOYMENT</span>=sample-web-app
+<span class="k">MIN_REPLICAS</span>=2
+<span class="k">MAX_REPLICAS</span>=10
+<span class="k">DASHBOARD_API_KEY</span>=<span class="c">&lt;set to require a key for changes&gt;</span>
+<span class="k">DASHBOARD_READ_ONLY</span>=false</pre>
+        </div>
+        <div class="pp-note">
+          <strong>Operations available in this dashboard</strong>
+          Refresh data · query Prometheus · create, edit, enable, disable and delete policies · run an evaluation cycle · reset cooldown · toggle live execution · request a guarded replica change · filter history and inspect traces · run integration diagnostics.
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="pp-cta">
+  <div class="pp-wrap pp-reveal">
+    <h2>Ready to look at your cluster?</h2>
+    <p>The operational dashboard is one click away. It starts in dry run, so nothing changes until you choose.</p>
+    <div class="pp-hero-actions">
+      <a class="pp-btn pp-btn-primary" href="{{ url_for('overview_page') }}">Open the dashboard <span class="pp-arrow">→</span></a>
+      <a class="pp-btn" href="#start">Review the walkthrough</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="pp-footer">
+  <div class="pp-wrap">
+    <div class="pp-footer-grid">
+      <div>
+        <a class="pp-logo" href="{{ url_for('product_page') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt=""><strong>KubePilot</strong></a>
+        <p>Policy-based autoscaling control plane for Kubernetes Deployments, built around PRAH: Priority-based Rule Arbitration with Hysteresis. Project 357, Alliance University, Bengaluru.</p>
+      </div>
+      <div>
+        <h4>Dashboard</h4>
+        <ul>
+          <li><a href="{{ url_for('overview_page') }}">Overview</a></li>
+          <li><a href="{{ url_for('workloads_page') }}">Workloads</a></li>
+          <li><a href="{{ url_for('telemetry_page') }}">Telemetry</a></li>
+          <li><a href="{{ url_for('policies_page') }}">Scaling Policies</a></li>
+          <li><a href="{{ url_for('decisions_page') }}">Decision Engine</a></li>
+          <li><a href="{{ url_for('history_page') }}">Execution History</a></li>
+          <li><a href="{{ url_for('system_health_page') }}">System Health</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#why">Why KubePilot</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#architecture">How it works</a></li>
+          <li><a href="#guide">Application guide</a></li>
+          <li><a href="#use">Use cases & limits</a></li>
+          <li><a href="#start">Getting started</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Endpoints</h4>
+        <ul>
+          <li><a href="/healthz">/healthz</a></li>
+          <li><a href="/readyz">/readyz</a></li>
+          <li><a href="/api/status">/api/status</a></li>
+          <li><a href="/metrics">/metrics</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pp-footer-base"><span>KubePilot v0.5 · deterministic, rule-based, no ML</span><a href="#top" id="pp-to-top" style="color:inherit;text-decoration:none">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+</body>
+</html>

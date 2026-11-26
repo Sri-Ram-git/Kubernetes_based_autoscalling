@@ -12,7 +12,7 @@ Strict requirement:
 import logging
 import time
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, Optional, Tuple
+from typing import List, Any, Dict, Optional, Tuple
 
 logger = logging.getLogger("autoscaler.k8s_executor")
 
@@ -75,11 +75,19 @@ class KubernetesExecutor:
         deployment_name: str = "sample-web-app",
         kubeconfig_path: Optional[str] = None,
         verification_timeout_seconds: float = 15.0,
+        rollout_verification_deadline_seconds: float = 120.0,
     ):
         self.namespace = namespace
         self.deployment_name = deployment_name
         self.kubeconfig_path = kubeconfig_path
         self.verification_timeout_seconds = verification_timeout_seconds
+        # The synchronous poll above keeps the control loop responsive; a rollout still converging
+        # afterwards stays PENDING until this deadline and holds further scaling (single action in flight).
+        self.rollout_verification_deadline_seconds = max(rollout_verification_deadline_seconds,
+                                                         verification_timeout_seconds)
+        # Final outcome of every live scaling patch: VERIFIED / TIMEOUT / FAILED (bounded history).
+        self.verification_log: List[Dict[str, Any]] = []
+        self._pending_started: Optional[float] = None
 
         self._apps_v1_api = None
         self._core_v1_api = None
@@ -139,10 +147,7 @@ class KubernetesExecutor:
                     state.ready_replicas,
                     self.pending_target_replicas,
                 )
-                self.pending_target_replicas = None
-                self.pending_action = None
-                self.pending_deadline = None
-                self.pending_initial_replicas = None
+                self._record_verification("VERIFIED", state)
                 return False, None
 
         # Check deadline
@@ -154,10 +159,7 @@ class KubernetesExecutor:
                 state.ready_replicas,
                 self.pending_target_replicas,
             )
-            self.pending_target_replicas = None
-            self.pending_action = None
-            self.pending_deadline = None
-            self.pending_initial_replicas = None
+            self._record_verification("TIMEOUT", state)
             return False, "VerificationTimeout"
 
         reason = (
@@ -165,6 +167,28 @@ class KubernetesExecutor:
             f"({state.ready_replicas}/{self.pending_target_replicas} ready)"
         )
         return True, reason
+
+    def _record_verification(self, outcome: str, state: Any, detail: str = "") -> None:
+        """Appends the final verification outcome of the pending action and clears pending state."""
+        now = time.time()
+        started = self._pending_started
+        self.verification_log.append({
+            "initial_replicas": self.pending_initial_replicas,
+            "target_replicas": self.pending_target_replicas,
+            "action": self.pending_action,
+            "outcome": outcome,
+            "ready_replicas": getattr(state, "ready_replicas", None),
+            "patched_at": started,
+            "resolved_at": now,
+            "verification_s": (now - started) if started else None,
+            "detail": detail,
+        })
+        del self.verification_log[:-200]
+        self.pending_target_replicas = None
+        self.pending_action = None
+        self.pending_deadline = None
+        self.pending_initial_replicas = None
+        self._pending_started = None
 
     def _sync_capacity_validator(self) -> None:
         """Keeps capacity validator references aligned with active cluster clients."""
@@ -283,6 +307,40 @@ class KubernetesExecutor:
             return total if total > 0 else None
         except Exception as e:
             logger.debug("Could not read CPU request for %s: %s", self.deployment_name, e)
+            return None
+
+    @staticmethod
+    def _parse_memory_quantity(q: Any) -> Optional[float]:
+        """Parses a Kubernetes memory quantity ('256Mi', '1Gi', '500M', '1048576') into bytes."""
+        units = {"Ki": 1024, "Mi": 1024 ** 2, "Gi": 1024 ** 3, "Ti": 1024 ** 4,
+                 "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9, "T": 1e12}
+        try:
+            q = str(q).strip()
+            for u in sorted(units, key=len, reverse=True):
+                if q.endswith(u):
+                    return float(q[: -len(u)]) * units[u]
+            return float(q)
+        except (ValueError, TypeError):
+            return None
+
+    def get_pod_memory_limit_bytes(self) -> Optional[float]:
+        """Summed container memory limit (bytes) of the Deployment's pod template, or None. Never guesses."""
+        if not self._connected or not self._apps_v1_api:
+            return None
+        try:
+            dep = self._apps_v1_api.read_namespaced_deployment(
+                name=self.deployment_name, namespace=self.namespace, _request_timeout=3.0
+            )
+            total = 0.0
+            for c in dep.spec.template.spec.containers:
+                lim = (c.resources.limits or {}).get("memory") if c.resources else None
+                b = self._parse_memory_quantity(lim) if lim is not None else None
+                if b is None:
+                    return None
+                total += b
+            return total if total > 0 else None
+        except Exception as e:
+            logger.debug("Could not read memory limit for %s: %s", self.deployment_name, e)
             return None
 
     def get_workload_state(self) -> WorkloadState:
@@ -476,7 +534,8 @@ class KubernetesExecutor:
             patch_applied = True
             self.pending_target_replicas = target_replicas
             self.pending_action = action
-            self.pending_deadline = time.time() + self.verification_timeout_seconds
+            self.pending_deadline = time.time() + self.rollout_verification_deadline_seconds
+            self._pending_started = time.time()
             self.pending_initial_replicas = initial_replicas
 
             # Verification: Poll cluster to confirm spec.replicas and pod readiness
@@ -554,10 +613,7 @@ class KubernetesExecutor:
             duration_ms = (time.time() - start_time) * 1000
 
             if failure_reason:
-                self.pending_target_replicas = None
-                self.pending_action = None
-                self.pending_deadline = None
-                self.pending_initial_replicas = None
+                self._record_verification("FAILED", current_state, failure_reason)
                 msg = f"Scaling execution failed during pod rollout: {failure_reason}"
                 logger.error(msg)
                 return ExecutionResult(
@@ -574,10 +630,7 @@ class KubernetesExecutor:
                 )
 
             if confirmed_replicas == target_replicas:
-                self.pending_target_replicas = None
-                self.pending_action = None
-                self.pending_deadline = None
-                self.pending_initial_replicas = None
+                self._record_verification("VERIFIED", current_state)
                 msg = f"Successfully scaled {self.deployment_name} from {initial_replicas} to {target_replicas} and verified by Kubernetes API (Ready: {observed_ready}/{target_replicas})."
                 logger.info(msg)
                 return ExecutionResult(
@@ -592,7 +645,10 @@ class KubernetesExecutor:
                     patch_applied=patch_applied,
                 )
             else:
-                msg = f"Scaling patch sent, but pod readiness verification timed out. Desired: {current_state.desired_replicas}, Ready: {observed_ready}/{target_replicas}, Available: {observed_available}/{target_replicas}."
+                msg = (f"Scaling patch applied; rollout not yet verified within {self.verification_timeout_seconds:.0f}s "
+                       f"(Desired: {current_state.desired_replicas}, Ready: {observed_ready}/{target_replicas}, "
+                       f"Available: {observed_available}/{target_replicas}). Verification continues as PENDING "
+                       f"for up to {self.rollout_verification_deadline_seconds:.0f}s; further scaling is held until then.")
                 logger.warning(msg)
                 return ExecutionResult(
                     success=False,

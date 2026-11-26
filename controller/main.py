@@ -84,6 +84,7 @@ class AutoscalingController:
             deployment_name=self.config.target_deployment,
             kubeconfig_path=self.config.kubeconfig_path,
             verification_timeout_seconds=self.config.verification_timeout_seconds,
+            rollout_verification_deadline_seconds=self.config.rollout_verification_deadline_seconds,
         )
         self.shadow_mode: bool = self.config.shadow_mode
         self.strategy_coordinator = StrategyCoordinator(
@@ -189,8 +190,11 @@ class AutoscalingController:
                     cpu_request,
                 )
                 self._warned_cpu_request = True
+        mem_limit = (self.executor.get_pod_memory_limit_bytes()
+                     if hasattr(self.executor, "get_pod_memory_limit_bytes") else None)
         queries = build_metric_queries(
-            self.config.target_namespace, self.config.target_deployment, pod_cpu_request_cores=cpu_request
+            self.config.target_namespace, self.config.target_deployment, pod_cpu_request_cores=cpu_request,
+            pod_memory_limit_bytes=mem_limit,
         )
         metrics: Dict[str, MetricSample] = {}
 

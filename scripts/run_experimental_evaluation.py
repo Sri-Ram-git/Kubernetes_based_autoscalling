@@ -90,7 +90,11 @@ class Rig:
     def __init__(self):
         self.c = AutoscalingController()
         self.c.set_live_execution(False)
-        self.q = build_metric_queries(NS, DEP, pod_cpu_request_cores=0.100)
+        # Observer queries use the Deployment's real CPU request (100m) and memory limit (read from the API).
+        mem_limit = self.c.executor.get_pod_memory_limit_bytes()
+        if mem_limit is None:
+            sys.exit("STOP: could not read the Deployment memory limit for the M7 observer query")
+        self.q = build_metric_queries(NS, DEP, pod_cpu_request_cores=0.100, pod_memory_limit_bytes=mem_limit)
         self.dec_ms, self.cycle_ms, self.execs = [], [], []
         dc = self.c.decision_controller
         orig_dec = dc.compute_decision
@@ -286,6 +290,9 @@ def summarize(sc, system, n, dur, onset, init, final, samples, reqs, rig, t0, ow
         "m9_verification_success_pct": (sum(1 for e in events if e["verified"]) / len(events) * 100) if events else None,
         "kp_internal_executions": list(rig.execs) if system == "KubePilot" else None,
         "kp_internal_verified": (sum(1 for x in rig.execs if x["success"]), len(rig.execs)) if system == "KubePilot" else None,
+        # Final (async) rollout verification outcomes recorded by KubePilot's executor during this trial.
+        "kp_rollout_verification": ([v for v in rig.c.executor.verification_log if (v.get("patched_at") or 0) >= t0]
+                                    if system == "KubePilot" else None),
         "reaction_s_first_out": (first_out["t"] - ref) if first_out else None,
         "scalein_s_first_in": None,
         "load_onset_s": onset,

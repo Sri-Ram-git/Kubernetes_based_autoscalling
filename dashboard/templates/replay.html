@@ -58,23 +58,11 @@
       <button class="btn btn-secondary" id="btn-replay-step" onclick="stepReplay()" title="Advance replay 1 frame">
         Step 1 Frame &rarr;
       </button>
-      <button class="btn btn-secondary" id="btn-replay-play" onclick="toggleReplayPlayback()" title="Play or pause frame-by-frame">&#9654; Play</button>
-      <select id="replay-speed" class="replay-speed" aria-label="Playback speed" title="Frames evaluated per tick">
-        <option value="1">1 frame/tick</option>
-        <option value="5">5 frames/tick</option>
-        <option value="20">20 frames/tick</option>
-      </select>
       <button class="btn btn-primary" id="btn-replay-run" onclick="runReplayAll()" title="Run entire session to completion">
         Run All Frames &#9658;&#9658;
       </button>
       <button class="btn btn-quiet" id="btn-replay-reset" onclick="resetReplay()" title="Reset replay to frame 0">
         &#8634; Reset
-      </button>
-      <button class="btn btn-quiet" id="btn-replay-export-json" onclick="exportCurrentReplay('json')" title="Export replay trace as JSON">
-        ⬇ Export JSON
-      </button>
-      <button class="btn btn-quiet" id="btn-replay-export-csv" onclick="exportCurrentReplay('csv')" title="Export replay trace as CSV">
-        ⬇ Export CSV
       </button>
     </div>
 
@@ -243,86 +231,6 @@
         <tr><td colspan="7" class="empty-state">No divergence recorded. Replay decisions align with historical ground truth or nominal operations.</td></tr>
       </tbody>
     </table>
-  </div>
-</section>
-
-<!-- Side-by-Side Policy Evaluation & What-If Comparison -->
-<section class="panel" style="margin-top: 16px;">
-  <div class="panel-header">
-    <div>
-      <div class="eyebrow">Offline what-if analysis</div>
-      <h3>Policy comparison & candidate evaluation</h3>
-      <p class="panel-subtitle">Run alternative scaling policies against authentic telemetry to compare responsiveness, conservatism, and stability without risking live workloads.</p>
-    </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <button class="btn btn-primary" id="btn-run-comparison" onclick="runPolicyComparison()">Compare Against Baseline</button>
-      <button class="btn btn-quiet" id="btn-export-comp-json" onclick="exportComparisonResult('json')" title="Export comparison as JSON">⬇ Export JSON</button>
-      <button class="btn btn-quiet" id="btn-export-comp-csv" onclick="exportComparisonResult('csv')" title="Export comparison as CSV">⬇ Export CSV</button>
-    </div>
-  </div>
-
-  <div style="margin-bottom: 14px;">
-    <label for="candidate-policy-yaml" style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text-muted);">Candidate Policy YAML (Edit to simulate alternative scaling behaviors):</label>
-    <textarea id="candidate-policy-yaml" rows="8" style="width: 100%; font-family: var(--font-mono, monospace); font-size: 12px; background: var(--paper-dark); color: var(--text-normal); border: 1px solid var(--border-color); border-radius: 4px; padding: 10px;" placeholder="Paste candidate policies YAML here or click 'Load Baseline as Candidate' below..."></textarea>
-    <div style="margin-top: 6px; display: flex; gap: 8px;">
-      <button class="btn btn-quiet" onclick="loadBaselineIntoCandidateArea()" style="font-size: 11px;">Load Baseline as Candidate Template</button>
-    </div>
-  </div>
-
-  <!-- Comparison Verdict and Deltas Summary -->
-  <div id="comparison-results-panel" style="display: none; margin-top: 14px;">
-    <div style="display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap;">
-      <div class="panel" style="flex: 2; min-width: 280px; padding: 12px; background: var(--paper-light);">
-        <span class="eyebrow">Comparative verdict</span>
-        <div id="comp-verdict-banner" style="font-size: 16px; font-weight: bold; margin-top: 4px; color: var(--accent);">—</div>
-        <p id="comp-summary-text" style="font-size: 12px; color: var(--text-muted); margin-top: 4px; margin-bottom: 0;">—</p>
-      </div>
-
-      <div class="panel" style="flex: 3; min-width: 320px; padding: 12px; background: var(--paper-light);">
-        <span class="eyebrow">Key decision deltas</span>
-        <div class="trace-grid" style="margin-top: 6px;">
-          <div class="trace-item">
-            <span>Scale-Out Delta</span>
-            <strong id="delta-scale-out">—</strong>
-          </div>
-          <div class="trace-item">
-            <span>Peak Replicas Delta</span>
-            <strong id="delta-peak-replicas">—</strong>
-          </div>
-          <div class="trace-item">
-            <span>Scale-In Delta</span>
-            <strong id="delta-scale-in">—</strong>
-          </div>
-          <div class="trace-item">
-            <span>Differences Count</span>
-            <strong id="delta-differences-count">—</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Differences Table -->
-    <div class="proposal-heading" style="margin-bottom: 6px;">
-      <span>Side-by-side divergent frames</span>
-    </div>
-    <div class="table-wrap">
-      <table class="data-table" id="comparison-differences-table">
-        <thead>
-          <tr>
-            <th>Frame</th>
-            <th>Time</th>
-            <th>Baseline Action</th>
-            <th>Candidate Action</th>
-            <th>Baseline Replicas</th>
-            <th>Candidate Replicas</th>
-            <th>Comparative Explanation</th>
-          </tr>
-        </thead>
-        <tbody id="comparison-differences-tbody">
-          <tr><td colspan="7" class="empty-state">No differences detected. Both policies produced identical decisions.</td></tr>
-        </tbody>
-      </table>
-    </div>
   </div>
 </section>
 {% endblock %}

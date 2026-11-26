@@ -29,6 +29,8 @@ import yaml
 
 from controller.config import ControllerConfig
 from controller.main import AutoscalingController
+from controller.replay_engine import ReplayEngine
+from controller.export_engine import ExportEngine
 from controller.policy_engine import (
     PolicyEngine,
     PolicyValidationError,
@@ -61,6 +63,10 @@ controller_config = ControllerConfig.load()
 controller = AutoscalingController(config=controller_config)
 # Cycles run from this process are operator actions, distinct from the autonomous loop.
 controller.controller_id = "kubepilot-dashboard"
+
+# Isolated historical replay engine
+replay_engine = ReplayEngine(project_root=project_root)
+
 
 
 
@@ -293,9 +299,21 @@ def history_page():
     return render_template("history.html", current_page="history", page_title="Execution history")
 
 
+@app.route("/replay")
+def replay_page():
+    """Historical telemetry replay and policy evaluation page."""
+    return render_template("replay.html", current_page="replay", page_title="Historical Replay & Evaluation")
+
+
 @app.route("/system-health")
 def system_health_page():
     return render_template("system_health.html", current_page="system-health", page_title="System health")
+
+
+@app.route("/product")
+def product_page():
+    """KubePilot product page: what it is, how it works, and how to operate the dashboard."""
+    return render_template("product.html", current_page="product", page_title="Product")
 
 
 @app.errorhandler(404)
@@ -618,6 +636,244 @@ def get_history():
     })
 
 
+# ------------------------------------------------------------------------------
+# Replay Engine API Endpoints
+# ------------------------------------------------------------------------------
+
+@app.route("/api/replay/sessions", methods=["GET"])
+def get_replay_sessions():
+    """Returns available historical telemetry datasets."""
+    sessions = replay_engine.list_sessions()
+    return jsonify({"success": True, "sessions": sessions, "total": len(sessions)})
+
+
+@app.route("/api/replay/sessions/<session_id>", methods=["GET"])
+def get_replay_session_detail(session_id: str):
+    """Returns metadata for a specific historical session."""
+    sessions = replay_engine.list_sessions()
+    clean_id = session_id.replace(".json", "")
+    session = next((s for s in sessions if s["session_id"] == clean_id), None)
+    if not session:
+        return jsonify({"success": False, "error": f"Session '{session_id}' not found"}), 404
+    return jsonify({"success": True, "session": session})
+
+
+@app.route("/api/replay/load", methods=["POST"])
+def load_replay_session():
+    """Loads a recording into the replay engine."""
+    data = request.get_json(silent=True) or {}
+    session_id = data.get("session_id")
+    custom_policies = data.get("custom_policies_path")
+    if not session_id:
+        return jsonify({"success": False, "error": "Missing 'session_id' parameter"}), 400
+    try:
+        status = replay_engine.load_session(session_id=session_id, custom_policies_path=custom_policies)
+        return jsonify({"success": True, "status": status})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/replay/status", methods=["GET"])
+def get_replay_status():
+    """Returns the current replay playback state."""
+    return jsonify({"success": True, "status": replay_engine.get_status()})
+
+
+@app.route("/api/replay/step", methods=["POST"])
+def step_replay():
+    """Executes one discrete historical frame through the PRAH decision engine."""
+    try:
+        res = replay_engine.step()
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/replay/run", methods=["POST"])
+def run_replay():
+    """Runs continuous replay for N frames or entire dataset."""
+    data = request.get_json(silent=True) or {}
+    max_frames = data.get("max_frames")
+    try:
+        res = replay_engine.run_all(max_frames=int(max_frames) if max_frames else None)
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/replay/pause", methods=["POST"])
+def pause_replay():
+    return jsonify({"success": True, "status": replay_engine.pause()})
+
+
+@app.route("/api/replay/resume", methods=["POST"])
+def resume_replay():
+    return jsonify({"success": True, "status": replay_engine.resume()})
+
+
+@app.route("/api/replay/reset", methods=["POST"])
+def reset_replay():
+    return jsonify({"success": True, "status": replay_engine.reset()})
+
+
+@app.route("/api/replay/jump", methods=["POST"])
+def jump_replay():
+    data = request.get_json(silent=True) or {}
+    frame_index = data.get("frame_index")
+    if frame_index is None:
+        return jsonify({"success": False, "error": "Missing 'frame_index' parameter"}), 400
+    try:
+        status = replay_engine.jump_to(int(frame_index))
+        return jsonify({"success": True, "status": status})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/replay/compare", methods=["POST"])
+def compare_policies_endpoint():
+    """Evaluates alternative policy configuration against recorded telemetry and returns side-by-side comparison."""
+    data = request.get_json(silent=True) or {}
+    session_id = data.get("session_id")
+    candidate_yaml = data.get("candidate_policies_yaml")
+    baseline_yaml = data.get("baseline_policies_yaml")
+    max_frames = data.get("max_frames")
+
+    if not session_id:
+        return jsonify({"success": False, "error": "Missing 'session_id' parameter"}), 400
+    if not candidate_yaml:
+        return jsonify({"success": False, "error": "Missing 'candidate_policies_yaml' parameter"}), 400
+
+    try:
+        comparison = replay_engine.compare_policies(
+            session_id=session_id,
+            candidate_policy_yaml=candidate_yaml,
+            baseline_policy_yaml=baseline_yaml,
+            max_frames=int(max_frames) if max_frames else None,
+        )
+        return jsonify(comparison)
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+# ------------------------------------------------------------------------------
+# Export Engine API Endpoints
+# ------------------------------------------------------------------------------
+
+@app.route("/api/export/decisions", methods=["GET"])
+def export_decisions_endpoint():
+    """Exports structured decision traces in JSON or CSV format."""
+    fmt = request.args.get("format", "json").lower()
+    limit = int(request.args.get("limit", 200))
+    workload = request.args.get("workload")
+
+    records = controller.decision_logger.get_recent_decisions(limit=limit)
+    if workload:
+        records = [r for r in records if workload in f"{r.get('target_namespace','')}/{r.get('target_deployment','')}"]
+
+    try:
+        content, mimetype, filename = ExportEngine.export_decisions(records, format=fmt, workload=workload)
+        return Response(
+            content,
+            mimetype=mimetype,
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "no-cache",
+            },
+        )
+    except ValueError as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/export/replay/<session_id>", methods=["GET"])
+def export_replay_session_endpoint(session_id: str):
+    """Exports historical replay session in JSON or CSV format."""
+    fmt = request.args.get("format", "json").lower()
+    clean_id = session_id.replace(".json", "")
+
+    try:
+        # If currently loaded session matches, use it; otherwise load and run
+        status = replay_engine.get_status()
+        if status.get("session_id") != clean_id:
+            replay_engine.load_session(session_id=clean_id)
+            replay_engine.run_all()
+        elif not replay_engine.replay_traces:
+            replay_engine.run_all()
+
+        frames = replay_engine.frames
+        traces = list(replay_engine.replay_traces)
+        metadata = {
+            "workload": "autoscaling-demo/sample-web-app",
+            "session_id": clean_id,
+            "max_replicas": max([t.get("resulting_replicas", 2) for t in traces], default=2),
+            "diverged_frames_count": len(replay_engine.divergences),
+        }
+
+        content, mimetype, filename = ExportEngine.export_replay_session(
+            session_id=clean_id,
+            frames=frames,
+            traces=traces,
+            format=fmt,
+            metadata=metadata,
+        )
+        return Response(
+            content,
+            mimetype=mimetype,
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "no-cache",
+            },
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/export/comparison", methods=["GET", "POST"])
+def export_comparison_endpoint():
+    """Exports side-by-side policy comparison result in JSON or CSV format."""
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        fmt = data.get("format", "json").lower()
+        session_id = data.get("session_id")
+        candidate_yaml = data.get("candidate_policies_yaml")
+        baseline_yaml = data.get("baseline_policies_yaml")
+        max_frames = data.get("max_frames")
+    else:
+        fmt = request.args.get("format", "json").lower()
+        session_id = request.args.get("session_id")
+        candidate_yaml = None
+        baseline_yaml = None
+        max_frames = None
+
+    if not session_id:
+        return jsonify({"success": False, "error": "Missing 'session_id' parameter"}), 400
+
+    if not candidate_yaml:
+        try:
+            with open(controller.config.policies_path, "r", encoding="utf-8") as f:
+                candidate_yaml = f.read()
+        except Exception:
+            candidate_yaml = ""
+
+    try:
+        comparison = replay_engine.compare_policies(
+            session_id=session_id,
+            candidate_policy_yaml=candidate_yaml,
+            baseline_policy_yaml=baseline_yaml,
+            max_frames=int(max_frames) if max_frames else None,
+        )
+        content, mimetype, filename = ExportEngine.export_comparison(comparison, format=fmt)
+        return Response(
+            content,
+            mimetype=mimetype,
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "no-cache",
+            },
+        )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
+
+
 @app.route("/api/policies", methods=["GET"])
 def get_policies():
     """Returns the list of active scaling policies, latest rule evaluations, and configuration metadata."""
@@ -633,17 +889,6 @@ def get_policies():
         "policies": policies,
         "evaluations": evaluations,
     })
-
-
-@app.route("/api/policies/raw", methods=["GET"])
-def get_policies_raw():
-    """Returns the active policy YAML for the isolated replay candidate editor."""
-    try:
-        policy_path = Path(controller.config.policies_path)
-        return Response(policy_path.read_text(encoding="utf-8"), mimetype="text/yaml")
-    except OSError as exc:
-        logger.exception("Unable to read active policy YAML")
-        return jsonify({"success": False, "error": f"Policy configuration unavailable: {exc}"}), 503
 
 
 @app.route("/api/policies", methods=["POST"])

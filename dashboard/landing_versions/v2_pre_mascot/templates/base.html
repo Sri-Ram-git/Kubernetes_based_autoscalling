@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KubePilot · {{ page_title }}</title><link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/ui-overrides.css') }}" data-kubepilot-ui-overrides></head>
+<body class="dark-theme" data-page="{{ current_page }}">
+<div class="app-shell"><aside class="sidebar"><a class="brand" href="/product" title="About KubePilot" aria-label="KubePilot: open the product page"><img class="brand-mark" src="{{ url_for('static', filename='img/logo.png') }}" alt=""><div><strong>KubePilot</strong><span>Autoscaling Control Plane</span></div></a><div class="sidebar-label">Workspace</div><nav class="nav-list" aria-label="Primary navigation">{% for slug, label, icon, endpoint in [('overview','Overview','⌂','overview_page'),('workloads','Workloads','▦','workloads_page'),('telemetry','Telemetry','⌁','telemetry_page'),('policies','Scaling Policies','◌','policies_page'),('decisions','Decision Engine','↯','decisions_page'),('history','Execution History','≡','history_page'),('replay','Replay & What-If','↻','replay_page'),('system-health','System Health','◉','system_health_page')] %}<a class="nav-item {% if current_page == slug %}active{% endif %}" href="{{ url_for(endpoint) }}"><span>{{ icon }}</span>{{ label }}</a>{% endfor %}</nav><div class="sidebar-bottom"><div class="sidebar-label">Environment</div><div class="env-row"><span class="status-dot warning" id="env-dot"></span><span id="env-label">Checking controller…</span></div><p>Operational data is shown only when verified by the connected integration.</p></div></aside>
+<main class="main-content"><header class="topbar"><div><div class="eyebrow">Operations / {{ page_title }}</div><h1>{{ page_title }}</h1></div><div class="topbar-actions"><div class="context-block"><span>Target</span><strong id="target-context">Checking…</strong></div><div id="badge-mode" class="status-pill pill-dry-run" title="Execution mode for actions run from this dashboard"><span class="dot"></span><span id="mode-status-text">DRY RUN</span></div><button id="btn-manual-refresh" class="icon-button" onclick="triggerManualRefresh()" title="Refresh page data">↻</button><button type="button" class="pilot-avatar" id="pilot-avatar" aria-label="KubePilot pilot: salute" title="KubePilot pilot"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><clipPath id="pilot-clip"><circle cx="20" cy="20" r="18.5"/></clipPath></defs><circle class="pilot-bg" cx="20" cy="20" r="18.5"/><g clip-path="url(#pilot-clip)"><path class="pilot-jacket" d="M7 41c0-7.5 5.8-11.5 13-11.5s13 4 13 11.5z"/><path class="pilot-collar" d="M16.8 29.8 20 33l3.2-3.2"/><rect class="pilot-skin" x="18" y="24.5" width="4" height="5" rx="1.5"/><g class="pilot-head"><circle class="pilot-skin" cx="20" cy="19.5" r="6.8"/><circle class="pilot-eye" cx="17.6" cy="20.6" r=".95"/><circle class="pilot-eye" cx="22.4" cy="20.6" r=".95"/><path class="pilot-smile" d="M18 23.1q2 1.5 4 0"/><path class="pilot-cap" d="M12.9 17.3 12.2 11.9Q20 8.2 27.8 11.9L27.1 17.3z"/><path class="pilot-band" d="M13.1 15.6h13.8"/><path class="pilot-brim" d="M12 17.4Q20 19.4 28 17.4"/><path class="pilot-wings" d="M15.6 12.9 18.2 13.3M24.4 12.9 21.8 13.3"/><circle class="pilot-badge" cx="20" cy="13.2" r="1.45"/></g><g class="pilot-arm"><path class="pilot-sleeve" d="M31.5 38 28.4 20.6"/><rect class="pilot-skin" x="24.2" y="15.6" width="6.4" height="3.6" rx="1.6" transform="rotate(-28 27.4 17.4)"/></g></g></svg></button></div></header><div class="connection-strip" id="system-health-strip"><div><span class="status-dot warning" id="strip-dot-k8s"></span><strong>Kubernetes</strong><span id="badge-k8s" class="inline-status"><span id="k8s-status-text">Checking…</span></span></div><div><span class="status-dot warning" id="strip-dot-prom"></span><strong>Prometheus</strong><span id="badge-prom" class="inline-status"><span id="prom-status-text">Checking…</span></span></div><div><span class="status-dot warning" id="strip-dot-controller"></span><strong>Controller</strong><span id="controller-status-text" class="inline-status">Checking…</span></div><div class="strip-spacer"></div><span id="last-refresh-time" class="muted">Refreshed: —</span></div><div id="global-mode-banner" class="notice notice-sim hidden"><span>Simulation mode is active. Metrics and decisions are labeled as simulated.</span><button class="text-button" onclick="clearSimulationMode()">Return to live mode</button></div><div id="global-api-error" class="notice notice-warning hidden" role="alert"><strong>Dashboard connection issue:</strong> <span id="global-api-error-text"></span></div>{% block content %}{% endblock %}</main></div><div id="modal-confirm" class="modal-overlay hidden"><div class="modal-content"><div class="modal-header"><h3 id="modal-title">Confirm cluster mutation</h3></div><div class="modal-body"><p id="modal-body-text"></p></div><div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-danger" id="modal-confirm-btn" onclick="executeModalAction()">Proceed</button></div></div></div>
+
+<!-- Reusable Decision Trace Deep Dive Inspector Modal -->
+<div id="decision-trace-modal" class="modal-overlay hidden">
+  <div class="modal-content trace-modal-content">
+    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div class="eyebrow" id="trace-modal-source">DECISION TRACE</div>
+        <h3 id="trace-modal-title">Decision Trace Inspection</h3>
+      </div>
+      <button class="icon-button" onclick="closeDecisionTraceModal()" title="Close inspector">✕</button>
+    </div>
+
+    <div class="trace-modal-body" id="trace-modal-body">
+      <div id="trace-modal-loading" class="empty-state">Loading structured decision trace…</div>
+      <div id="trace-modal-content-inner" class="hidden">
+        <div class="trace-grid">
+          <div class="trace-item">
+            <span>Decision ID</span>
+            <strong id="trace-id">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Timestamp (UTC)</span>
+            <strong id="trace-timestamp">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Target Workload</span>
+            <strong id="trace-workload">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Controller ID</span>
+            <strong id="trace-controller-id">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Decision Action</span>
+            <strong id="trace-action">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Replica Transition</span>
+            <strong id="trace-replicas">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Execution Status</span>
+            <strong id="trace-execution-status">—</strong>
+          </div>
+          <div class="trace-item">
+            <span>Verification Status</span>
+            <strong id="trace-verification-status">—</strong>
+          </div>
+          <div class="trace-item full-width">
+            <span>Deterministic Explanation</span>
+            <strong id="trace-explanation" style="font-family: var(--sans); font-size: 13px; font-weight: normal; line-height: 1.45;">—</strong>
+          </div>
+        </div>
+
+        <div class="trace-section">
+          <h4>Selected Policy</h4>
+          <div id="trace-selected-policy-box" class="trace-item full-width" style="background: var(--paper);">
+            <div id="trace-selected-policy-content">No policy matched. Nominal operation.</div>
+          </div>
+        </div>
+
+        <div class="trace-section">
+          <h4>Telemetry Snapshot at Evaluation</h4>
+          <div class="table-wrap">
+            <table class="data-table compact" id="trace-telemetry-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Observed Value</th>
+                  <th>Unit</th>
+                  <th>Status</th>
+                  <th>Freshness</th>
+                  <th>Source</th>
+                  <th>Usable</th>
+                </tr>
+              </thead>
+              <tbody id="trace-telemetry-body">
+                <tr><td colspan="7" class="empty-state">No telemetry snapshot recorded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="trace-section">
+          <h4>Evaluated Policies & Rejection Rationale</h4>
+          <div class="table-wrap">
+            <table class="data-table compact" id="trace-policies-table">
+              <thead>
+                <tr>
+                  <th>Priority</th>
+                  <th>Policy Name</th>
+                  <th>Action</th>
+                  <th>Condition</th>
+                  <th>Observed</th>
+                  <th>Status</th>
+                  <th>Rejection Code</th>
+                  <th>Rejection Reason</th>
+                </tr>
+              </thead>
+              <tbody id="trace-policies-body">
+                <tr><td colspan="8" class="empty-state">No policies evaluated.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="trace-section">
+          <h4>Operational Guardrail Check & Execution Verification</h4>
+          <div class="trace-grid">
+            <div class="trace-item">
+              <span>Guardrail Action</span>
+              <strong id="trace-guardrail-action">—</strong>
+            </div>
+            <div class="trace-item">
+              <span>Authorized Delta</span>
+              <strong id="trace-guardrail-delta">—</strong>
+            </div>
+            <div class="trace-item">
+              <span>Clamped</span>
+              <strong id="trace-guardrail-clamped">—</strong>
+            </div>
+            <div class="trace-item">
+              <span>Verification Result</span>
+              <strong id="trace-verification-result">—</strong>
+            </div>
+            <div class="trace-item full-width" id="trace-guardrail-note-box">
+              <span>Guardrail Authorization Note</span>
+              <strong id="trace-guardrail-note" style="font-family: var(--sans); font-size: 12px; font-weight: normal;">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeDecisionTraceModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script><script src="{{ url_for('static', filename='js/pilot.js') }}" defer></script></body></html>

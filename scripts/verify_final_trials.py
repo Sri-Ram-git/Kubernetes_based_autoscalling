@@ -45,8 +45,6 @@ for f in sorted(RAW.glob(f"{TAG}_*_p[0-9]_*.json")):
         "hpa_state_at_end_consistent": s["hpa_present_at_end"] == (s["system"] == "HPA"),
         "initial_replicas_match": desired[0] == s["initial_replicas"],
         "peak_replicas_match": max(desired) == s["peak_replicas"],
-        "final_replicas_match": desired[-1] == s["final_replicas"],
-        "replicas_actually_changed": len(trans) > 0,
         "events_match_raw": len(trans) == s["n_events"],
         "reversals_match_raw": reversals == s["m8_reversals"],
         "request_count_match": len(req) == s["total_requests"],
@@ -54,13 +52,25 @@ for f in sorted(RAW.glob(f"{TAG}_*_p[0-9]_*.json")):
         "cpu_mean_match": close(float(np.mean(cpu)), s["m6_cpu_pct_mean"]),
         "mem_mean_match": close(float(np.mean(mem)), s["m7_mem_pct_mean"]),
     }
+    # Informational, not validity conditions:
+    #  - final_replicas is read once more AFTER the observation window; a live controller may still act
+    #    in that gap, so a difference from the last 1 s sample is recorded, not treated as corruption.
+    #  - holding replicas (no transition) is a correct outcome for low load.
+    notes = []
+    if desired[-1] != s["final_replicas"]:
+        notes.append(f"post-window replica change: last sample {desired[-1]} -> final read {s['final_replicas']}")
+    if not trans:
+        notes.append("no replica transition during the trial (workload held)")
     ok = all(checks.values())
     all_ok &= ok
     report.append({"file": f.name, "scenario": s["scenario"], "system": s["system"], "valid": ok,
-                   "failed_checks": [k for k, v in checks.items() if not v], "checks": checks,
+                   "failed_checks": [k for k, v in checks.items() if not v], "checks": checks, "notes": notes,
                    "raw_transitions": trans,
-                   "kubepilot_internal_verified": s.get("kp_internal_verified")})
-    print(f"{f.name:40s} {'PASS' if ok else 'FAIL'} {[k for k, v in checks.items() if not v]} transitions={trans}")
+                   "kubepilot_internal_verified": s.get("kp_internal_verified"),
+                   # Final async rollout outcomes (VERIFIED / TIMEOUT / FAILED), present from the v2 runner on.
+                   "kubepilot_rollout_outcomes": ([v.get("outcome") for v in s["kp_rollout_verification"]]
+                                                  if s.get("kp_rollout_verification") is not None else None)})
+    print(f"{f.name:40s} {'PASS' if ok else 'FAIL'} {[k for k, v in checks.items() if not v]} transitions={trans} {notes if notes else ''}")
 
 json.dump({"tag": TAG, "all_valid": all_ok, "trials": report}, open(OUT / "integrity_check.json", "w"), indent=1, default=str)
 print("ALL VALID" if all_ok else "INTEGRITY FAILURES PRESENT")

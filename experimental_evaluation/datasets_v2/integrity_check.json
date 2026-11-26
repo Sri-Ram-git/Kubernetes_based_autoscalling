@@ -1,0 +1,1420 @@
+{
+ "tag": "v2",
+ "all_valid": true,
+ "trials": [
+  {
+   "file": "v2_low_p1_HPA.json",
+   "scenario": "low",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     3
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_low_p1_KubePilot.json",
+   "scenario": "low",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    1,
+    1
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_low_p2_HPA.json",
+   "scenario": "low",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "no replica transition during the trial (workload held)"
+   ],
+   "raw_transitions": [],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_low_p2_KubePilot.json",
+   "scenario": "low",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "no replica transition during the trial (workload held)"
+   ],
+   "raw_transitions": [],
+   "kubepilot_internal_verified": [
+    0,
+    0
+   ],
+   "kubepilot_rollout_outcomes": []
+  },
+  {
+   "file": "v2_low_p3_HPA.json",
+   "scenario": "low",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "no replica transition during the trial (workload held)"
+   ],
+   "raw_transitions": [],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_low_p3_KubePilot.json",
+   "scenario": "low",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "no replica transition during the trial (workload held)"
+   ],
+   "raw_transitions": [],
+   "kubepilot_internal_verified": [
+    0,
+    0
+   ],
+   "kubepilot_rollout_outcomes": []
+  },
+  {
+   "file": "v2_moderate_p1_HPA.json",
+   "scenario": "moderate",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_moderate_p1_KubePilot.json",
+   "scenario": "moderate",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    2,
+    2
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_moderate_p2_HPA.json",
+   "scenario": "moderate",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_moderate_p2_KubePilot.json",
+   "scenario": "moderate",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    2,
+    2
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_moderate_p3_HPA.json",
+   "scenario": "moderate",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     4
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_moderate_p3_KubePilot.json",
+   "scenario": "moderate",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     5
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    2,
+    2
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_reduction_recovery_p1_HPA.json",
+   "scenario": "reduction_recovery",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_reduction_recovery_p1_KubePilot.json",
+   "scenario": "reduction_recovery",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    4,
+    4
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_reduction_recovery_p2_HPA.json",
+   "scenario": "reduction_recovery",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_reduction_recovery_p2_KubePilot.json",
+   "scenario": "reduction_recovery",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     5
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     7,
+     9
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    4,
+    5
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_reduction_recovery_p3_HPA.json",
+   "scenario": "reduction_recovery",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_reduction_recovery_p3_KubePilot.json",
+   "scenario": "reduction_recovery",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "post-window replica change: last sample 8 -> final read 9"
+   ],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    4,
+    4
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_spike_p1_HPA.json",
+   "scenario": "spike",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_spike_p1_KubePilot.json",
+   "scenario": "spike",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    3,
+    3
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_spike_p2_HPA.json",
+   "scenario": "spike",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     9
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_spike_p2_KubePilot.json",
+   "scenario": "spike",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "post-window replica change: last sample 8 -> final read 9"
+   ],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    4,
+    4
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_spike_p3_HPA.json",
+   "scenario": "spike",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_spike_p3_KubePilot.json",
+   "scenario": "spike",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    3,
+    3
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_sustained_high_p1_HPA.json",
+   "scenario": "sustained_high",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_sustained_high_p1_KubePilot.json",
+   "scenario": "sustained_high",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    2,
+    4
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_sustained_high_p2_HPA.json",
+   "scenario": "sustained_high",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     10
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_sustained_high_p2_KubePilot.json",
+   "scenario": "sustained_high",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    4,
+    4
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_sustained_high_p3_HPA.json",
+   "scenario": "sustained_high",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     7
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_sustained_high_p3_KubePilot.json",
+   "scenario": "sustained_high",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [
+    "post-window replica change: last sample 7 -> final read 8"
+   ],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     7
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    4,
+    4
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_variable_p1_HPA.json",
+   "scenario": "variable",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     8,
+     9
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_variable_p1_KubePilot.json",
+   "scenario": "variable",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    3,
+    3
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_variable_p2_HPA.json",
+   "scenario": "variable",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     6
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_variable_p2_KubePilot.json",
+   "scenario": "variable",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    3,
+    3
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  },
+  {
+   "file": "v2_variable_p3_HPA.json",
+   "scenario": "variable",
+   "system": "HPA",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": null,
+   "kubepilot_rollout_outcomes": null
+  },
+  {
+   "file": "v2_variable_p3_KubePilot.json",
+   "scenario": "variable",
+   "system": "KubePilot",
+   "valid": true,
+   "failed_checks": [],
+   "checks": {
+    "telemetry_valid": true,
+    "pod_connected_all_samples": true,
+    "single_owner_as_designed": true,
+    "hpa_state_at_end_consistent": true,
+    "initial_replicas_match": true,
+    "peak_replicas_match": true,
+    "events_match_raw": true,
+    "reversals_match_raw": true,
+    "request_count_match": true,
+    "error_rate_match": true,
+    "cpu_mean_match": true,
+    "mem_mean_match": true
+   },
+   "notes": [],
+   "raw_transitions": [
+    [
+     2,
+     4
+    ],
+    [
+     4,
+     6
+    ],
+    [
+     6,
+     8
+    ]
+   ],
+   "kubepilot_internal_verified": [
+    2,
+    3
+   ],
+   "kubepilot_rollout_outcomes": [
+    "VERIFIED",
+    "VERIFIED",
+    "VERIFIED"
+   ]
+  }
+ ]
+}

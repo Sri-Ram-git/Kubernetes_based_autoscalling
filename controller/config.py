@@ -41,6 +41,7 @@ class ControllerConfig:
         float(os.getenv("SCALE_DOWN_COOLDOWN_SECONDS")) if os.getenv("SCALE_DOWN_COOLDOWN_SECONDS") else None
     )
     verification_timeout_seconds: float = float(os.getenv("VERIFICATION_TIMEOUT_SECONDS", "15.0"))
+    rollout_verification_deadline_seconds: float = float(os.getenv("ROLLOUT_VERIFICATION_DEADLINE_SECONDS", "120.0"))
     # Used ONLY when the Deployment CPU request cannot be read from the cluster.
     default_pod_cpu_request_cores: float = float(os.getenv("DEFAULT_POD_CPU_REQUEST_CORES", "0.1"))
     hysteresis_band_percent: float = float(os.getenv("HYSTERESIS_BAND_PERCENT", "5.0"))
@@ -94,6 +95,7 @@ class ControllerConfig:
             "scale_up_cooldown_seconds": self.scale_up_cooldown_seconds,
             "scale_down_cooldown_seconds": self.scale_down_cooldown_seconds,
             "verification_timeout_seconds": self.verification_timeout_seconds,
+            "rollout_verification_deadline_seconds": self.rollout_verification_deadline_seconds,
             "hysteresis_band_percent": self.hysteresis_band_percent,
             "min_direction_flip_delay_seconds": self.min_direction_flip_delay_seconds,
             "require_scale_in_consensus": self.require_scale_in_consensus,

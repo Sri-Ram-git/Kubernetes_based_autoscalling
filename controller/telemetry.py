@@ -455,7 +455,8 @@ class SimulatedTelemetryProvider:
         )
 
 
-def build_metric_queries(namespace: str, deployment: str, pod_cpu_request_cores: float = 0.1) -> Dict[str, str]:
+def build_metric_queries(namespace: str, deployment: str, pod_cpu_request_cores: float = 0.1,
+                         pod_memory_limit_bytes: Optional[float] = None) -> Dict[str, str]:
     """
     Generates strict PromQL queries for the target workload. Exactly ONE definition per metric:
     there are deliberately no `or` fallbacks that would silently change units or semantics; if the
@@ -482,21 +483,23 @@ def build_metric_queries(namespace: str, deployment: str, pod_cpu_request_cores:
     # and still excludes the pause container on clusters that do label it.
     cpu_sel = f'namespace="{namespace}", pod=~"{deployment}-.*", container!="POD"'
     app_sel = f'namespace="{namespace}", pod=~"{deployment}-.*"'
+    ws = f'max by (pod) (container_memory_working_set_bytes{{{cpu_sel}}})'
+    if pod_memory_limit_bytes is not None and math.isfinite(pod_memory_limit_bytes) and pod_memory_limit_bytes > 0:
+        # Denominator = the Deployment's real memory limit x live pods (same approach as CPU requests).
+        # cAdvisor on Minikube/containerd does not expose container_spec_memory_limit_bytes for every
+        # pod, so a limit-series denominator drops (or, when summed separately, mis-weights) newer pods.
+        mem_query = f'sum({ws}) / (count({ws}) * {float(pod_memory_limit_bytes):.0f}) * 100'
+    else:
+        # Fallback without a known limit: per-pod ratio matched on pod (pods lacking a limit series are skipped).
+        lim = f'max by (pod) (container_spec_memory_limit_bytes{{{cpu_sel}}})'
+        mem_query = f'sum({ws} / on(pod) {lim}) / count({ws} / on(pod) {lim}) * 100'
     probe_paths = "/healthz|/readyz|/metrics"
     return {
         "cpu_utilization_percent": (
             f'sum(max by (pod) (rate(container_cpu_usage_seconds_total{{{cpu_sel}}}[1m]))) / '
             f'(count(count by (pod) (rate(container_cpu_usage_seconds_total{{{cpu_sel}}}[1m]))) * {pod_cpu_request_cores}) * 100'
         ),
-        "memory_utilization_percent": (
-            # Per-pod ratio matched on `pod`, so usage and limit always come from the same pods.
-            # (Summing usage over all pods but limits only over pods exposing a limit series
-            # inflated the value above 100 % after scale-out.)
-            f'sum(max by (pod) (container_memory_working_set_bytes{{{cpu_sel}}}) / on(pod) '
-            f'max by (pod) (container_spec_memory_limit_bytes{{{cpu_sel}}})) / '
-            f'count(max by (pod) (container_memory_working_set_bytes{{{cpu_sel}}}) / on(pod) '
-            f'max by (pod) (container_spec_memory_limit_bytes{{{cpu_sel}}})) * 100'
-        ),
+        "memory_utilization_percent": mem_query,
         "http_requests_per_second": (
             # Probe/scrape traffic is subtracted so health checks never count as workload load.
             # Probe series exist whenever pods are live, so no fallback value is ever substituted.

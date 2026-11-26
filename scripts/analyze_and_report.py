@@ -270,11 +270,11 @@ def main():
             "The defect was found during integrity review and fixed in controller/telemetry.py (per-pod ratio matched on pod) after this run; the raw (defective) values remain in the raw trial files. "
             "The same defective value fed KubePilot's memory policy during these trials: 1 of 7 KubePilot scale-out decisions was triggered by 'High Memory Utilization Scale-Out'.")] if "m7_mem_pct_mean" in INVALID_METRICS else []),
         "No cloud infrastructure was used (see 1.4): single-node local Minikube on a Windows/WSL2 host; absolute numbers are specific to it and to the synthetic CPU-burn workload.",
-        ("Only one trial per system per profile (n = 1) was run in this tagged run because of time limits; no standard deviation, confidence interval or significance claim is possible, and single-trial differences may be within run-to-run variation."
+        (f"Trials per system per profile in this run: {min(len(v) for v in by.values() if v)}-{max(len(v) for v in by.values())} (valid trials only). With so few repetitions, standard deviations are indicative only; no confidence interval or significance test is reported and no significance claim is made."
          if TAG else "Only two pairs per profile were run to limit time; standard deviations are indicative and no significance claims are made."),
         "1 s observer resolution (±1 s) for execution and reaction times; load clock starts when the host receives the READY line (±0.2 s).",
         "The systems use different telemetry paths by design (HPA: metrics-server; KubePilot: Prometheus rate()[1m], 5 s scrape) and different control parameters (HPA proportional with 300 s scale-down stabilisation; KubePilot step rules with 60 s cooldown). The comparison is of the systems as configured, not tuned equivalents.",
-        "The Flask development server and fixed-duration burn requests make response time weakly sensitive to replica count.",
+        "Fixed-duration CPU-burn requests make response time only weakly sensitive to replica count.",
         "Events completing after the trial window are not counted; scale-in is only observable if it occurs inside the window.",
     ]:
         doc.add_paragraph(t, style="List Bullet")
