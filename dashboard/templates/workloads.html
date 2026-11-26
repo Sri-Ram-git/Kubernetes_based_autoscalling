@@ -2,8 +2,8 @@
   <div class="panel-header kp-history-head">
     <div>
       <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · Prometheus (cAdvisor)</div>
-      <h2>Pods over time</h2>
-      <p class="panel-subtitle">Pods of the target workload reporting container metrics. Scale-out and scale-in show up as steps; terminating pods are counted until their last sample.</p>
+      <h2>Observed pods vs. replica bounds</h2>
+      <p class="panel-subtitle kp-pod-note">Pods of the target workload reporting container metrics, against the guardrail minimum and maximum.</p>
     </div>
     <div class="kp-seg" role="group" aria-label="Time range">
       <button type="button" data-range="1h" aria-pressed="true">1h</button>
@@ -11,7 +11,15 @@
       <button type="button" data-range="24h" aria-pressed="false">24h</button>
     </div>
   </div>
-  <div class="kp-stats kp-stats-pad"></div>
-  <div class="kp-chart kp-chart-wide"></div>
+  <div class="kpc-toolbar kp-toolbar-host"></div>
+  <div class="kp-ts-single"><div class="kp-ts-stats" aria-live="polite"></div><div class="kp-chart"></div></div>
+  <div class="kpc-nav-wrap"><span class="kpc-nav-label">Range</span><div class="kp-nav-host"></div></div>
+  <div class="kp-legend">
+    <span><i class="kp-lg kp-lg-line"></i>Observed pods (sampled)</span>
+    <span><i class="kp-lg kp-lg-bound"></i>Guardrail min / max replicas</span>
+    <span><i class="kp-lg kp-lg-ev"></i>Verified scaling action</span>
+    <span><i class="kp-lg kp-lg-gap"></i>No recorded samples</span>
+  </div>
+  <div class="panel-footer"><span class="muted">Observed pods are what cAdvisor reports, so terminating pods count until their last sample. The Desired and Ready counts above come from the Kubernetes API right now; they are not stored historically.</span></div>
 </section>
 <section id="workload-control-panel" class="panel control-panel"><div class="panel-header"><div><div class="eyebrow">Guarded manual operation</div><h2>Request replica change</h2><p class="panel-subtitle">Requests pass through controller guardrails and require a verified Kubernetes connection.</p></div></div><form id="manual-scale-form" class="control-stack" onsubmit="requestWorkloadScale(event)"><label for="manual-target-replicas">Target replicas</label><input id="manual-target-replicas" type="number" min="1" max="10" step="1" required placeholder="e.g. 3"><button class="btn btn-danger" id="btn-manual-scale" type="submit">Request guarded scale</button><p id="manual-scale-status" class="control-note" role="status">No operation submitted.</p></form></section>{% endblock %}

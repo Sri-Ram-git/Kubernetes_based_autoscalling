@@ -13,21 +13,37 @@
   </div>
 </section>
 
-<!-- Recorded decisions over time (click a marker to inspect) -->
+<!-- Replica transitions over time (from the controller audit log) -->
 <section class="panel" data-dh="history-decision-chart">
   <div class="panel-header kp-history-head">
     <div>
       <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
-      <h2>Decisions over time</h2>
+      <h2>Replica transitions</h2>
       <p class="panel-subtitle" id="history-decision-note">Loading recorded decisions…</p>
     </div>
-    <div class="kp-chips" role="group" aria-label="Show decision types">
-      <button type="button" class="kp-chip kp-chip-out" data-action-filter="SCALE_OUT" aria-pressed="true">▲ Scale out <span class="kp-count">0</span></button>
-      <button type="button" class="kp-chip kp-chip-in" data-action-filter="SCALE_IN" aria-pressed="true">▼ Scale in <span class="kp-count">0</span></button>
-      <button type="button" class="kp-chip kp-chip-hold" data-action-filter="HOLD" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
+    <div class="kp-chips" role="group" aria-label="Show decision kinds">
+      <button type="button" class="kp-chip kp-chip-out" data-kind-filter="scaled" aria-pressed="true">▲▼ Executed <span class="kp-count">0</span></button>
+      <button type="button" class="kp-chip kp-chip-blocked" data-kind-filter="blocked" aria-pressed="true">× Blocked <span class="kp-count">0</span></button>
+      <button type="button" class="kp-chip kp-chip-hold" data-kind-filter="hold" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
     </div>
   </div>
-  <div class="kp-chart kp-chart-wide" id="history-decision-chart"></div>
+  <div class="kp-kpis" id="replica-summary"></div>
+  <div class="kpc-toolbar" id="replica-toolbar"></div>
+  <div class="kp-ts-single">
+    <h3 class="kp-sub">Replica count</h3>
+    <div class="kp-chart" id="history-decision-chart"></div>
+    <h3 class="kp-sub">Time from patch to Kubernetes-verified Ready</h3>
+    <div class="kp-chart" id="replica-latency-chart"></div>
+  </div>
+  <div class="kpc-nav-wrap"><span class="kpc-nav-label">Range</span><div id="replica-nav"></div></div>
+  <div class="kp-legend">
+    <span><i class="kp-lg kp-lg-line"></i>Replicas: observed at each evaluation, then the count Kubernetes confirmed Ready</span>
+    <span><b class="kp-glyph kp-g-ok">▲▼</b>Verified scale-out / scale-in</span>
+    <span><i class="kp-lg kp-lg-ring"></i>Requested target (dry run, or differs from result)</span>
+    <span><b class="kp-glyph kp-g-warn">×</b>Proposal blocked (cooldown / guardrail)</span>
+    <span><b class="kp-glyph kp-g-bad">×</b>Execution failed</span>
+  </div>
+  <div class="panel-footer"><span class="muted">Requested targets and blocked proposals are markers only; the line moves only when Kubernetes confirmed the new Ready count. Click any marker to inspect its trace.</span></div>
 </section>
 <!-- Filter strip for instant client-side filtering -->
 <section class="panel">

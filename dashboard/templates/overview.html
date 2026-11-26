@@ -85,13 +85,9 @@
         <h2>Scaling decisions</h2>
         <p class="panel-subtitle" id="overview-decision-note">Loading recorded decisions…</p>
       </div>
-      <div class="kp-chips" role="group" aria-label="Show decision types">
-        <button type="button" class="kp-chip kp-chip-out" data-action-filter="SCALE_OUT" aria-pressed="true">▲ Out <span class="kp-count">0</span></button>
-        <button type="button" class="kp-chip kp-chip-in" data-action-filter="SCALE_IN" aria-pressed="true">▼ In <span class="kp-count">0</span></button>
-        <button type="button" class="kp-chip kp-chip-hold" data-action-filter="HOLD" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
-      </div>
     </div>
-    <div class="kp-chart kp-chart-wide" id="overview-decision-chart"></div>
+    <div class="kp-kpis kp-kpis-compact" id="overview-activity-kpis"></div>
+    <div class="kp-chart kp-strip" id="overview-decision-chart"></div>
     <div class="table-wrap">
       <table class="data-table">
         <thead><tr><th>Time</th><th>Action</th><th>Mode</th><th>Policy</th><th>Outcome</th></tr></thead>
@@ -99,8 +95,8 @@
       </table>
     </div>
     <div class="panel-footer">
-      <span class="muted">Click a marker or row to inspect the full decision trace.</span>
-      <a class="text-link" href="{{ url_for('decisions_page') }}">Decision engine →</a>
+      <span class="muted">Hover a marker for details; click a marker or row to inspect the full trace.</span>
+      <span><a class="text-link" href="{{ url_for('history_page') }}">Replica transitions →</a> &nbsp; <a class="text-link" href="{{ url_for('decisions_page') }}">Decision engine →</a></span>
     </div>
   </section>
 </div>{% endblock %}

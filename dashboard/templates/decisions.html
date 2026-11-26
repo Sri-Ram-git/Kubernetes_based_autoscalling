@@ -51,7 +51,7 @@
   <div class="panel-header kp-history-head">
     <div>
       <div class="eyebrow"><span class="kp-hist-dot"></span> Historical · controller audit log</div>
-      <h2>Decision history</h2>
+      <h2>Policy evaluation over time</h2>
       <p class="panel-subtitle" id="decision-history-note">Loading recorded decisions…</p>
     </div>
     <div class="kp-chips" role="group" aria-label="Show decision types">
@@ -60,7 +60,19 @@
       <button type="button" class="kp-chip kp-chip-hold" data-action-filter="HOLD" aria-pressed="true">● Hold <span class="kp-count">0</span></button>
     </div>
   </div>
-  <div class="kp-chart kp-chart-wide" id="decision-history-chart"></div>
+  <div class="kpc-toolbar" id="decision-toolbar"></div>
+  <div class="kp-ts-single">
+    <div class="kp-chart" id="decision-history-chart"></div>
+    <h3 class="kp-sub kp-sub-indent">Outcomes per interval</h3>
+    <div class="kp-chart" id="decision-volume-chart"></div>
+  </div>
+  <div class="kpc-nav-wrap kpc-nav-wide"><span class="kpc-nav-label">Range</span><div id="decision-nav"></div></div>
+  <div class="kp-legend">
+    <span><i class="kp-lg kp-lg-sel"></i>Selected by PRAH (highest-priority match)</span>
+    <span><i class="kp-lg kp-lg-ring"></i>Condition matched, not selected</span>
+    <span><i class="kp-lg kp-lg-tick"></i>Not evaluable (telemetry unusable)</span>
+  </div>
+  <div class="kp-legend kp-outcome-legend" id="decision-outcome-legend"></div>
   <div class="table-wrap">
     <table class="data-table compact">
       <thead><tr><th>Time</th><th>Action</th><th>Replicas</th><th>Matched policy</th><th>CPU · Mem · Req/s at decision</th><th>Guardrail</th><th>Outcome</th></tr></thead>

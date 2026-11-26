@@ -98,10 +98,12 @@ def test_history_refuses_simulated_telemetry(client, monkeypatch):
 
 
 @pytest.mark.parametrize("path, ids", [
-    ("/telemetry", ["telemetry-history", "val-cpu", "val-mem", "val-rps", "targets-table-body"]),
-    ("/decisions", ["decision-history-chart", "decision-history-body", "proposals-table-body", "btn-eval"]),
-    ("/history", ["history-decision-chart", "history-table-body", "filter-action"]),
-    ("/overview", ["overview-decision-chart", "pod-table-body", "history-table-body"]),
+    ("/telemetry", ["telemetry-history", "telemetry-toolbar", "telemetry-nav", "val-cpu", "val-mem", "val-rps", "targets-table-body"]),
+    ("/decisions", ["decision-history-chart", "decision-volume-chart", "decision-toolbar", "decision-nav",
+                    "decision-history-body", "proposals-table-body", "btn-eval"]),
+    ("/history", ["history-decision-chart", "replica-latency-chart", "replica-toolbar", "replica-nav", "replica-summary",
+                  "history-table-body", "filter-action"]),
+    ("/overview", ["overview-decision-chart", "overview-activity-kpis", "pod-table-body", "history-table-body"]),
     ("/workloads", ["pod-history", "manual-scale-form"]),
     ("/system-health", ["endpoint-checks-body", "active-config"]),
 ])
@@ -109,7 +111,28 @@ def test_pages_render_chart_containers(client, path, ids):
     html = client.get(path).get_data(as_text=True)
     for i in ids:
         assert f'id="{i}"' in html, f"{path} missing #{i}"
-    assert "js/charts.js" in html and "js/pages.js" in html
+    assert "js/charts.js" in html and "js/pages.js" in html and "css/kp-charts.css" in html
+
+
+def test_each_page_has_its_own_chart_not_a_repeated_one(client):
+    """The decision-history chart used to be repeated on three pages; each page now has a chart for its purpose."""
+    pages = {p: client.get(p).get_data(as_text=True) for p in ("/telemetry", "/decisions", "/history", "/overview", "/workloads")}
+    assert 'id="decision-volume-chart"' in pages["/decisions"] and 'id="decision-volume-chart"' not in pages["/history"]
+    assert 'id="replica-latency-chart"' in pages["/history"] and 'id="replica-latency-chart"' not in pages["/decisions"]
+    # Overview carries a compact strip, not a full chart with zoom controls or a range navigator.
+    assert "kpc-toolbar" not in pages["/overview"] and "nav" not in re.findall(r'id="([^"]*nav)"', pages["/overview"])
+    # Pod counts live on Workloads only; Telemetry shows CPU, memory and request rate.
+    assert 'data-metric="running_pods"' not in pages["/telemetry"]
+
+
+def test_chart_scripts_contain_no_generated_data():
+    """Charts must be drawn from API responses only: no random or hardcoded sample generators."""
+    for f in ("charts.js", "pages.js"):
+        src = (JS / f).read_text(encoding="utf-8")
+        assert "Math.random" not in src, f"{f} uses Math.random"
+    pages = (JS / "pages.js").read_text(encoding="utf-8")
+    for endpoint in ("/api/telemetry/history", "/api/history", "/api/policies", "/api/status"):
+        assert endpoint in pages
 
 
 def test_out_of_scope_replay_is_not_served(client):
