@@ -1,0 +1,169 @@
+scenario,system,metric,label,unit,provenance,n,mean,sd,ci95_lo,ci95_hi,median,min,max
+spike,HPA,decision_latency_ms,Scaling decision latency,ms,NOT AVAILABLE,0,,,,,,,
+spike,HPA,decision_latency_ms_max,Decision latency (max cycle),ms,NOT AVAILABLE,0,,,,,,,
+spike,HPA,decision_latency_ms_p95,Decision latency p95,ms,NOT AVAILABLE,0,,,,,,,
+spike,HPA,detection_s,Scale-out detection time,s,MEASURED,1,37.0200,0.0000,,,37.0200,37.0200,37.0200
+spike,HPA,actuation_s,Scale-out actuation time,s,MEASURED,1,8.0100,0.0000,,,8.0100,8.0100,8.0100
+spike,HPA,response_s,Scaling response time,s,MEASURED,1,45.0300,0.0000,,,45.0300,45.0300,45.0300
+spike,HPA,exec_time_s_mean,Mean actuation time (all events),s,MEASURED,1,10.5800,0.0000,,,10.5800,10.5800,10.5800
+spike,HPA,lat_mean_ms,Application response time (mean),ms,MEASURED,1,58.0882,0.0000,,,58.0882,58.0882,58.0882
+spike,HPA,lat_p50_ms,Application latency p50,ms,MEASURED,1,56.1100,0.0000,,,56.1100,56.1100,56.1100
+spike,HPA,lat_p95_ms,Application latency p95,ms,MEASURED,1,109.0925,0.0000,,,109.0925,109.0925,109.0925
+spike,HPA,lat_p99_ms,Application latency p99,ms,MEASURED,1,149.4638,0.0000,,,149.4638,149.4638,149.4638
+spike,HPA,light_p95_ms,Light-probe latency p95,ms,MEASURED,1,13.5900,0.0000,,,13.5900,13.5900,13.5900
+spike,HPA,throughput_rps,Throughput,req/s,MEASURED,1,14.3000,0.0000,,,14.3000,14.3000,14.3000
+spike,HPA,error_pct,Application error rate,%,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+spike,HPA,cpu_mean_pct,CPU utilization,%,MEASURED,1,106.1748,0.0000,,,106.1748,106.1748,106.1748
+spike,HPA,cpu_p95_pct,CPU utilization p95,%,MEASURED,1,209.3120,0.0000,,,209.3120,209.3120,209.3120
+spike,HPA,time_over_target_pct,Time above CPU target,%,CALCULATED,1,72.5000,0.0000,,,72.5000,72.5000,72.5000
+spike,HPA,mem_mean_pct,Memory utilization,%,MEASURED,1,64.2107,0.0000,,,64.2107,64.2107,64.2107
+spike,HPA,efficiency_pct,Resource utilization efficiency,%,CALCULATED,1,99.5863,0.0000,,,99.5863,99.5863,99.5863
+spike,HPA,demand_supply_pct,Demand/supply ratio (report formula),%,CALCULATED,1,156.6701,0.0000,,,156.6701,156.6701,156.6701
+spike,HPA,replica_seconds,Provisioned replica-seconds,pod-s,MEASURED,1,961.0000,0.0000,,,961.0000,961.0000,961.0000
+spike,HPA,under_prov_pct,Under-provisioned time,%,CALCULATED,1,72.5000,0.0000,,,72.5000,72.5000,72.5000
+spike,HPA,over_prov_pct,Over-provisioned time,%,CALCULATED,1,1.6667,0.0000,,,1.6667,1.6667,1.6667
+spike,HPA,events,Scaling stability (replica changes),events,MEASURED,1,2.0000,0.0000,,,2.0000,2.0000,2.0000
+spike,HPA,reversals,Direction reversals,count,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+spike,HPA,reliability_pct,Scaling execution reliability,%,MEASURED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+spike,HPA,accuracy_pct,Replica adjustment accuracy,%,CALCULATED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+spike,HPA,replica_mae,Replica tracking error (MAE),replicas,CALCULATED,1,2.3167,0.0000,,,2.3167,2.3167,2.3167
+spike,KubePilot,decision_latency_ms,Scaling decision latency,ms,MEASURED,1,44.3865,0.0000,,,44.3865,44.3865,44.3865
+spike,KubePilot,decision_latency_ms_max,Decision latency (max cycle),ms,MEASURED,1,134.4262,0.0000,,,134.4262,134.4262,134.4262
+spike,KubePilot,decision_latency_ms_p95,Decision latency p95,ms,NOT AVAILABLE,0,,,,,,,
+spike,KubePilot,detection_s,Scale-out detection time,s,MEASURED,1,28.0300,0.0000,,,28.0300,28.0300,28.0300
+spike,KubePilot,actuation_s,Scale-out actuation time,s,MEASURED,1,10.0000,0.0000,,,10.0000,10.0000,10.0000
+spike,KubePilot,response_s,Scaling response time,s,MEASURED,1,38.0300,0.0000,,,38.0300,38.0300,38.0300
+spike,KubePilot,exec_time_s_mean,Mean actuation time (all events),s,MEASURED,1,9.3333,0.0000,,,9.3333,9.3333,9.3333
+spike,KubePilot,lat_mean_ms,Application response time (mean),ms,MEASURED,1,54.7677,0.0000,,,54.7677,54.7677,54.7677
+spike,KubePilot,lat_p50_ms,Application latency p50,ms,MEASURED,1,55.7700,0.0000,,,55.7700,55.7700,55.7700
+spike,KubePilot,lat_p95_ms,Application latency p95,ms,MEASURED,1,107.1225,0.0000,,,107.1225,107.1225,107.1225
+spike,KubePilot,lat_p99_ms,Application latency p99,ms,MEASURED,1,147.6842,0.0000,,,147.6842,147.6842,147.6842
+spike,KubePilot,light_p95_ms,Light-probe latency p95,ms,MEASURED,1,11.2140,0.0000,,,11.2140,11.2140,11.2140
+spike,KubePilot,throughput_rps,Throughput,req/s,MEASURED,1,14.4167,0.0000,,,14.4167,14.4167,14.4167
+spike,KubePilot,error_pct,Application error rate,%,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+spike,KubePilot,cpu_mean_pct,CPU utilization,%,MEASURED,1,92.3276,0.0000,,,92.3276,92.3276,92.3276
+spike,KubePilot,cpu_p95_pct,CPU utilization p95,%,MEASURED,1,168.8851,0.0000,,,168.8851,168.8851,168.8851
+spike,KubePilot,time_over_target_pct,Time above CPU target,%,CALCULATED,1,77.9167,0.0000,,,77.9167,77.9167,77.9167
+spike,KubePilot,mem_mean_pct,Memory utilization,%,MEASURED,1,70.4625,0.0000,,,70.4625,70.4625,70.4625
+spike,KubePilot,efficiency_pct,Resource utilization efficiency,%,CALCULATED,1,99.9104,0.0000,,,99.9104,99.9104,99.9104
+spike,KubePilot,demand_supply_pct,Demand/supply ratio (report formula),%,CALCULATED,1,139.6953,0.0000,,,139.6953,139.6953,139.6953
+spike,KubePilot,replica_seconds,Provisioned replica-seconds,pod-s,MEASURED,1,1109.5000,0.0000,,,1109.5000,1109.5000,1109.5000
+spike,KubePilot,under_prov_pct,Under-provisioned time,%,CALCULATED,1,77.9167,0.0000,,,77.9167,77.9167,77.9167
+spike,KubePilot,over_prov_pct,Over-provisioned time,%,CALCULATED,1,0.4167,0.0000,,,0.4167,0.4167,0.4167
+spike,KubePilot,events,Scaling stability (replica changes),events,MEASURED,1,3.0000,0.0000,,,3.0000,3.0000,3.0000
+spike,KubePilot,reversals,Direction reversals,count,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+spike,KubePilot,reliability_pct,Scaling execution reliability,%,MEASURED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+spike,KubePilot,accuracy_pct,Replica adjustment accuracy,%,CALCULATED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+spike,KubePilot,replica_mae,Replica tracking error (MAE),replicas,CALCULATED,1,1.8542,0.0000,,,1.8542,1.8542,1.8542
+sustained_high,HPA,decision_latency_ms,Scaling decision latency,ms,NOT AVAILABLE,0,,,,,,,
+sustained_high,HPA,decision_latency_ms_max,Decision latency (max cycle),ms,NOT AVAILABLE,0,,,,,,,
+sustained_high,HPA,decision_latency_ms_p95,Decision latency p95,ms,NOT AVAILABLE,0,,,,,,,
+sustained_high,HPA,detection_s,Scale-out detection time,s,MEASURED,1,60.0200,0.0000,,,60.0200,60.0200,60.0200
+sustained_high,HPA,actuation_s,Scale-out actuation time,s,MEASURED,1,10.0100,0.0000,,,10.0100,10.0100,10.0100
+sustained_high,HPA,response_s,Scaling response time,s,MEASURED,1,70.0300,0.0000,,,70.0300,70.0300,70.0300
+sustained_high,HPA,exec_time_s_mean,Mean actuation time (all events),s,MEASURED,1,10.6767,0.0000,,,10.6767,10.6767,10.6767
+sustained_high,HPA,lat_mean_ms,Application response time (mean),ms,MEASURED,1,61.6881,0.0000,,,61.6881,61.6881,61.6881
+sustained_high,HPA,lat_p50_ms,Application latency p50,ms,MEASURED,1,56.0400,0.0000,,,56.0400,56.0400,56.0400
+sustained_high,HPA,lat_p95_ms,Application latency p95,ms,MEASURED,1,124.2515,0.0000,,,124.2515,124.2515,124.2515
+sustained_high,HPA,lat_p99_ms,Application latency p99,ms,MEASURED,1,156.2065,0.0000,,,156.2065,156.2065,156.2065
+sustained_high,HPA,light_p95_ms,Light-probe latency p95,ms,MEASURED,1,39.8280,0.0000,,,39.8280,39.8280,39.8280
+sustained_high,HPA,throughput_rps,Throughput,req/s,MEASURED,1,18.9917,0.0000,,,18.9917,18.9917,18.9917
+sustained_high,HPA,error_pct,Application error rate,%,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+sustained_high,HPA,cpu_mean_pct,CPU utilization,%,MEASURED,1,124.0584,0.0000,,,124.0584,124.0584,124.0584
+sustained_high,HPA,cpu_p95_pct,CPU utilization p95,%,MEASURED,1,280.8825,0.0000,,,280.8825,280.8825,280.8825
+sustained_high,HPA,time_over_target_pct,Time above CPU target,%,CALCULATED,1,80.8333,0.0000,,,80.8333,80.8333,80.8333
+sustained_high,HPA,mem_mean_pct,Memory utilization,%,MEASURED,1,59.7296,0.0000,,,59.7296,59.7296,59.7296
+sustained_high,HPA,efficiency_pct,Resource utilization efficiency,%,CALCULATED,1,98.1869,0.0000,,,98.1869,98.1869,98.1869
+sustained_high,HPA,demand_supply_pct,Demand/supply ratio (report formula),%,CALCULATED,1,138.8424,0.0000,,,138.8424,138.8424,138.8424
+sustained_high,HPA,replica_seconds,Provisioned replica-seconds,pod-s,MEASURED,1,1424.4900,0.0000,,,1424.4900,1424.4900,1424.4900
+sustained_high,HPA,under_prov_pct,Under-provisioned time,%,CALCULATED,1,71.6667,0.0000,,,71.6667,71.6667,71.6667
+sustained_high,HPA,over_prov_pct,Over-provisioned time,%,CALCULATED,1,10.4167,0.0000,,,10.4167,10.4167,10.4167
+sustained_high,HPA,events,Scaling stability (replica changes),events,MEASURED,1,3.0000,0.0000,,,3.0000,3.0000,3.0000
+sustained_high,HPA,reversals,Direction reversals,count,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+sustained_high,HPA,reliability_pct,Scaling execution reliability,%,MEASURED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+sustained_high,HPA,accuracy_pct,Replica adjustment accuracy,%,CALCULATED,1,33.3333,0.0000,,,33.3333,33.3333,33.3333
+sustained_high,HPA,replica_mae,Replica tracking error (MAE),replicas,CALCULATED,1,2.5375,0.0000,,,2.5375,2.5375,2.5375
+sustained_high,KubePilot,decision_latency_ms,Scaling decision latency,ms,MEASURED,1,40.2249,0.0000,,,40.2249,40.2249,40.2249
+sustained_high,KubePilot,decision_latency_ms_max,Decision latency (max cycle),ms,MEASURED,1,162.4546,0.0000,,,162.4546,162.4546,162.4546
+sustained_high,KubePilot,decision_latency_ms_p95,Decision latency p95,ms,NOT AVAILABLE,0,,,,,,,
+sustained_high,KubePilot,detection_s,Scale-out detection time,s,MEASURED,1,31.0100,0.0000,,,31.0100,31.0100,31.0100
+sustained_high,KubePilot,actuation_s,Scale-out actuation time,s,MEASURED,1,10.0100,0.0000,,,10.0100,10.0100,10.0100
+sustained_high,KubePilot,response_s,Scaling response time,s,MEASURED,1,41.0200,0.0000,,,41.0200,41.0200,41.0200
+sustained_high,KubePilot,exec_time_s_mean,Mean actuation time (all events),s,MEASURED,1,9.2550,0.0000,,,9.2550,9.2550,9.2550
+sustained_high,KubePilot,lat_mean_ms,Application response time (mean),ms,MEASURED,1,64.0199,0.0000,,,64.0199,64.0199,64.0199
+sustained_high,KubePilot,lat_p50_ms,Application latency p50,ms,MEASURED,1,56.8100,0.0000,,,56.8100,56.8100,56.8100
+sustained_high,KubePilot,lat_p95_ms,Application latency p95,ms,MEASURED,1,127.7420,0.0000,,,127.7420,127.7420,127.7420
+sustained_high,KubePilot,lat_p99_ms,Application latency p99,ms,MEASURED,1,200.7680,0.0000,,,200.7680,200.7680,200.7680
+sustained_high,KubePilot,light_p95_ms,Light-probe latency p95,ms,MEASURED,1,41.6250,0.0000,,,41.6250,41.6250,41.6250
+sustained_high,KubePilot,throughput_rps,Throughput,req/s,MEASURED,1,18.8875,0.0000,,,18.8875,18.8875,18.8875
+sustained_high,KubePilot,error_pct,Application error rate,%,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+sustained_high,KubePilot,cpu_mean_pct,CPU utilization,%,MEASURED,1,113.7840,0.0000,,,113.7840,113.7840,113.7840
+sustained_high,KubePilot,cpu_p95_pct,CPU utilization p95,%,MEASURED,1,208.9859,0.0000,,,208.9859,208.9859,208.9859
+sustained_high,KubePilot,time_over_target_pct,Time above CPU target,%,CALCULATED,1,88.7500,0.0000,,,88.7500,88.7500,88.7500
+sustained_high,KubePilot,mem_mean_pct,Memory utilization,%,MEASURED,1,70.8382,0.0000,,,70.8382,70.8382,70.8382
+sustained_high,KubePilot,efficiency_pct,Resource utilization efficiency,%,CALCULATED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+sustained_high,KubePilot,demand_supply_pct,Demand/supply ratio (report formula),%,CALCULATED,1,149.3604,0.0000,,,149.3604,149.3604,149.3604
+sustained_high,KubePilot,replica_seconds,Provisioned replica-seconds,pod-s,MEASURED,1,1320.5600,0.0000,,,1320.5600,1320.5600,1320.5600
+sustained_high,KubePilot,under_prov_pct,Under-provisioned time,%,CALCULATED,1,88.7500,0.0000,,,88.7500,88.7500,88.7500
+sustained_high,KubePilot,over_prov_pct,Over-provisioned time,%,CALCULATED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+sustained_high,KubePilot,events,Scaling stability (replica changes),events,MEASURED,1,4.0000,0.0000,,,4.0000,4.0000,4.0000
+sustained_high,KubePilot,reversals,Direction reversals,count,MEASURED,1,0.0000,0.0000,,,0.0000,0.0000,0.0000
+sustained_high,KubePilot,reliability_pct,Scaling execution reliability,%,MEASURED,1,100.0000,0.0000,,,100.0000,100.0000,100.0000
+sustained_high,KubePilot,accuracy_pct,Replica adjustment accuracy,%,CALCULATED,1,75.0000,0.0000,,,75.0000,75.0000,75.0000
+sustained_high,KubePilot,replica_mae,Replica tracking error (MAE),replicas,CALCULATED,1,2.7333,0.0000,,,2.7333,2.7333,2.7333
+ALL,HPA,decision_latency_ms,Scaling decision latency,ms,NOT AVAILABLE,0,,,,,,,
+ALL,HPA,decision_latency_ms_max,Decision latency (max cycle),ms,NOT AVAILABLE,0,,,,,,,
+ALL,HPA,decision_latency_ms_p95,Decision latency p95,ms,NOT AVAILABLE,0,,,,,,,
+ALL,HPA,detection_s,Scale-out detection time,s,MEASURED,2,48.5200,16.2635,-97.6014,194.6414,48.5200,37.0200,60.0200
+ALL,HPA,actuation_s,Scale-out actuation time,s,MEASURED,2,9.0100,1.4142,-3.6962,21.7162,9.0100,8.0100,10.0100
+ALL,HPA,response_s,Scaling response time,s,MEASURED,2,57.5300,17.6777,-101.2976,216.3576,57.5300,45.0300,70.0300
+ALL,HPA,exec_time_s_mean,Mean actuation time (all events),s,MEASURED,2,10.6283,0.0684,10.0142,11.2425,10.6283,10.5800,10.6767
+ALL,HPA,lat_mean_ms,Application response time (mean),ms,MEASURED,2,59.8881,2.5455,37.0173,82.7589,59.8881,58.0882,61.6881
+ALL,HPA,lat_p50_ms,Application latency p50,ms,MEASURED,2,56.0750,0.0495,55.6303,56.5197,56.0750,56.0400,56.1100
+ALL,HPA,lat_p95_ms,Application latency p95,ms,MEASURED,2,116.6720,10.7190,20.3653,212.9787,116.6720,109.0925,124.2515
+ALL,HPA,lat_p99_ms,Application latency p99,ms,MEASURED,2,152.8352,4.7678,109.9981,195.6722,152.8352,149.4638,156.2065
+ALL,HPA,light_p95_ms,Light-probe latency p95,ms,MEASURED,2,26.7090,18.5531,-139.9837,193.4017,26.7090,13.5900,39.8280
+ALL,HPA,throughput_rps,Throughput,req/s,MEASURED,2,16.6458,3.3175,-13.1608,46.4525,16.6458,14.3000,18.9917
+ALL,HPA,error_pct,Application error rate,%,MEASURED,2,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+ALL,HPA,cpu_mean_pct,CPU utilization,%,MEASURED,2,115.1166,12.6456,1.5006,228.7327,115.1166,106.1748,124.0584
+ALL,HPA,cpu_p95_pct,CPU utilization p95,%,MEASURED,2,245.0972,50.6080,-209.5979,699.7924,245.0972,209.3120,280.8825
+ALL,HPA,time_over_target_pct,Time above CPU target,%,CALCULATED,2,76.6667,5.8926,23.7241,129.6092,76.6667,72.5000,80.8333
+ALL,HPA,mem_mean_pct,Memory utilization,%,MEASURED,2,61.9702,3.1686,33.5011,90.4392,61.9702,59.7296,64.2107
+ALL,HPA,efficiency_pct,Resource utilization efficiency,%,CALCULATED,2,98.8866,0.9896,89.9957,107.7775,98.8866,98.1869,99.5863
+ALL,HPA,demand_supply_pct,Demand/supply ratio (report formula),%,CALCULATED,2,147.7563,12.6061,34.4950,261.0176,147.7563,138.8424,156.6701
+ALL,HPA,replica_seconds,Provisioned replica-seconds,pod-s,MEASURED,2,1192.7450,327.7369,-1751.8544,4137.3444,1192.7450,961.0000,1424.4900
+ALL,HPA,under_prov_pct,Under-provisioned time,%,CALCULATED,2,72.0833,0.5893,66.7891,77.3776,72.0833,71.6667,72.5000
+ALL,HPA,over_prov_pct,Over-provisioned time,%,CALCULATED,2,6.0417,6.1872,-49.5480,61.6313,6.0417,1.6667,10.4167
+ALL,HPA,events,Scaling stability (replica changes),events,MEASURED,2,2.5000,0.7071,-3.8531,8.8531,2.5000,2.0000,3.0000
+ALL,HPA,reversals,Direction reversals,count,MEASURED,2,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+ALL,HPA,reliability_pct,Scaling execution reliability,%,MEASURED,2,100.0000,0.0000,100.0000,100.0000,100.0000,100.0000,100.0000
+ALL,HPA,accuracy_pct,Replica adjustment accuracy,%,CALCULATED,2,66.6667,47.1405,-356.8735,490.2068,66.6667,33.3333,100.0000
+ALL,HPA,replica_mae,Replica tracking error (MAE),replicas,CALCULATED,2,2.4271,0.1562,1.0241,3.8301,2.4271,2.3167,2.5375
+ALL,KubePilot,decision_latency_ms,Scaling decision latency,ms,MEASURED,2,42.3057,2.9427,15.8665,68.7449,42.3057,40.2249,44.3865
+ALL,KubePilot,decision_latency_ms_max,Decision latency (max cycle),ms,MEASURED,2,148.4404,19.8191,-29.6269,326.5077,148.4404,134.4262,162.4546
+ALL,KubePilot,decision_latency_ms_p95,Decision latency p95,ms,NOT AVAILABLE,0,,,,,,,
+ALL,KubePilot,detection_s,Scale-out detection time,s,MEASURED,2,29.5200,2.1072,10.5878,48.4522,29.5200,28.0300,31.0100
+ALL,KubePilot,actuation_s,Scale-out actuation time,s,MEASURED,2,10.0050,0.0071,9.9415,10.0685,10.0050,10.0000,10.0100
+ALL,KubePilot,response_s,Scaling response time,s,MEASURED,2,39.5250,2.1142,20.5292,58.5208,39.5250,38.0300,41.0200
+ALL,KubePilot,exec_time_s_mean,Mean actuation time (all events),s,MEASURED,2,9.2942,0.0554,8.7965,9.7918,9.2942,9.2550,9.3333
+ALL,KubePilot,lat_mean_ms,Application response time (mean),ms,MEASURED,2,59.3938,6.5423,0.6132,118.1744,59.3938,54.7677,64.0199
+ALL,KubePilot,lat_p50_ms,Application latency p50,ms,MEASURED,2,56.2900,0.7354,49.6828,62.8972,56.2900,55.7700,56.8100
+ALL,KubePilot,lat_p95_ms,Application latency p95,ms,MEASURED,2,117.4322,14.5802,-13.5655,248.4300,117.4322,107.1225,127.7420
+ALL,KubePilot,lat_p99_ms,Application latency p99,ms,MEASURED,2,174.2261,37.5359,-163.0207,511.4729,174.2261,147.6842,200.7680
+ALL,KubePilot,light_p95_ms,Light-probe latency p95,ms,MEASURED,2,26.4195,21.5038,-166.7847,219.6237,26.4195,11.2140,41.6250
+ALL,KubePilot,throughput_rps,Throughput,req/s,MEASURED,2,16.6521,3.1614,-11.7516,45.0557,16.6521,14.4167,18.8875
+ALL,KubePilot,error_pct,Application error rate,%,MEASURED,2,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+ALL,KubePilot,cpu_mean_pct,CPU utilization,%,MEASURED,2,103.0558,15.1720,-33.2591,239.3707,103.0558,92.3276,113.7840
+ALL,KubePilot,cpu_p95_pct,CPU utilization p95,%,MEASURED,2,188.9355,28.3556,-65.8291,443.7001,188.9355,168.8851,208.9859
+ALL,KubePilot,time_over_target_pct,Time above CPU target,%,CALCULATED,2,83.3333,7.6603,14.5081,152.1586,83.3333,77.9167,88.7500
+ALL,KubePilot,mem_mean_pct,Memory utilization,%,MEASURED,2,70.6503,0.2656,68.2636,73.0371,70.6503,70.4625,70.8382
+ALL,KubePilot,efficiency_pct,Resource utilization efficiency,%,CALCULATED,2,99.9552,0.0634,99.3859,100.5245,99.9552,99.9104,100.0000
+ALL,KubePilot,demand_supply_pct,Demand/supply ratio (report formula),%,CALCULATED,2,144.5279,6.8342,83.1246,205.9311,144.5279,139.6953,149.3604
+ALL,KubePilot,replica_seconds,Provisioned replica-seconds,pod-s,MEASURED,2,1215.0300,149.2420,-125.8558,2555.9158,1215.0300,1109.5000,1320.5600
+ALL,KubePilot,under_prov_pct,Under-provisioned time,%,CALCULATED,2,83.3333,7.6603,14.5081,152.1586,83.3333,77.9167,88.7500
+ALL,KubePilot,over_prov_pct,Over-provisioned time,%,CALCULATED,2,0.2083,0.2946,-2.4388,2.8555,0.2083,0.0000,0.4167
+ALL,KubePilot,events,Scaling stability (replica changes),events,MEASURED,2,3.5000,0.7071,-2.8531,9.8531,3.5000,3.0000,4.0000
+ALL,KubePilot,reversals,Direction reversals,count,MEASURED,2,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000
+ALL,KubePilot,reliability_pct,Scaling execution reliability,%,MEASURED,2,100.0000,0.0000,100.0000,100.0000,100.0000,100.0000,100.0000
+ALL,KubePilot,accuracy_pct,Replica adjustment accuracy,%,CALCULATED,2,87.5000,17.6777,-71.3276,246.3276,87.5000,75.0000,100.0000
+ALL,KubePilot,replica_mae,Replica tracking error (MAE),replicas,CALCULATED,2,2.2938,0.6217,-3.2917,7.8792,2.2938,1.8542,2.7333

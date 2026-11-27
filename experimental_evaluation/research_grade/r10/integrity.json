@@ -1,0 +1,98 @@
+{
+ "tag": "r10",
+ "n_total": 18,
+ "n_valid": 18,
+ "n_complete_pairs": 9,
+ "trials": [
+  {
+   "file": "r10_spike_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_spike_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_spike_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_spike_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_spike_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_spike_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_sustained_high_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_sustained_high_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_sustained_high_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_sustained_high_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_sustained_high_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_sustained_high_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_variable_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_variable_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_variable_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_variable_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_variable_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r10_variable_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "tag": "r9",
+ "n_total": 4,
+ "n_valid": 4,
+ "n_complete_pairs": 2,
+ "trials": [
+  {
+   "file": "r9_spike_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r9_spike_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r9_sustained_high_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "r9_sustained_high_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  }
+ ]
+}

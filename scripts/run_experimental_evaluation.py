@@ -275,6 +275,8 @@ def summarize(sc, system, n, dur, onset, init, final, samples, reqs, rig, t0, ow
         "m1_decision_latency_ms_median": float(np.median(rig.dec_ms)) if (system == "KubePilot" and rig.dec_ms) else None,
         "m1_decision_latency_ms_max": float(np.max(rig.dec_ms)) if (system == "KubePilot" and rig.dec_ms) else None,
         "controller_cycles": len(rig.dec_ms) if system == "KubePilot" else None,
+        # per-cycle values (ms) so percentiles of decision latency can be reported, not only the mean
+        "m1_decision_latency_ms_samples": [round(x, 3) for x in rig.dec_ms] if system == "KubePilot" else None,
         "m2_exec_time_s_mean": float(np.mean(exec_times)) if exec_times else None,
         "m2_exec_time_s_first_out": first_out["exec_time_s"] if first_out else None,
         "m3_resp_ms_mean": float(lat.mean()), "m3_resp_ms_p50": float(np.percentile(lat, 50)),

@@ -1,0 +1,188 @@
+{
+ "tag": "v2",
+ "n_total": 36,
+ "n_valid": 36,
+ "n_complete_pairs": 18,
+ "trials": [
+  {
+   "file": "v2_low_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_low_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_low_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_low_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_low_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_low_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_moderate_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_moderate_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_moderate_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_moderate_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_moderate_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_moderate_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_reduction_recovery_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_reduction_recovery_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_reduction_recovery_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_reduction_recovery_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_reduction_recovery_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_reduction_recovery_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_spike_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_spike_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_spike_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_spike_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_spike_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_spike_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_sustained_high_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_sustained_high_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_sustained_high_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_sustained_high_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_sustained_high_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_sustained_high_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_variable_p1_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_variable_p1_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_variable_p2_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_variable_p2_KubePilot.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_variable_p3_HPA.json",
+   "valid": true,
+   "problems": []
+  },
+  {
+   "file": "v2_variable_p3_KubePilot.json",
+   "valid": true,
+   "problems": []
+  }
+ ]
+}

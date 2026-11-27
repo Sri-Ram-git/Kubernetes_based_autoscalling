@@ -1,0 +1,10 @@
+no,metric,unit,provenance,hpa,kubepilot,improvement_pct,wilcoxon_p_holm
+1,Scaling decision latency,ms,MEASURED,NOT AVAILABLE,"42.31 ± 2.94 [15.87, 68.74]",n/a,
+2,Scaling response time,s,MEASURED,"57.53 ± 17.68 [-101.30, 216.36]","39.53 ± 2.11 [20.53, 58.52]",31.3,
+3,Application response time (mean),ms,MEASURED,"59.89 ± 2.55 [37.02, 82.76]","59.39 ± 6.54 [0.61, 118.17]",0.8,
+4,CPU utilization,%,MEASURED,"115.12 ± 12.65 [1.50, 228.73]","103.06 ± 15.17 [-33.26, 239.37]",n/a (context metric),
+5,Memory utilization,%,MEASURED,"61.97 ± 3.17 [33.50, 90.44]","70.65 ± 0.27 [68.26, 73.04]",n/a (context metric),
+6,Resource utilization efficiency,%,CALCULATED,"98.89 ± 0.99 [90.00, 107.78]","99.96 ± 0.06 [99.39, 100.52]",1.1,
+7,Scaling stability (replica changes),events,MEASURED,"2.50 ± 0.71 [-3.85, 8.85]","3.50 ± 0.71 [-2.85, 9.85]",-40.0,
+8,Scaling execution reliability,%,MEASURED,"100.00 ± 0.00 [100.00, 100.00]","100.00 ± 0.00 [100.00, 100.00]",0.0,
+9,Replica adjustment accuracy,%,CALCULATED,"66.67 ± 47.14 [-356.87, 490.21]","87.50 ± 17.68 [-71.33, 246.33]",31.3,

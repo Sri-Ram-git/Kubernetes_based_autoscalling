@@ -1,0 +1,73 @@
+scope,system,metric,unit,n,mean,std
+ALL,HPA,1. Scaling decision latency,ms,0,NOT MEASURED,
+ALL,HPA,2. Scaling response time,s,3,68.0,26.21
+ALL,HPA,3. Application response time,ms,3,91.53,15.96
+ALL,HPA,4. CPU utilization,%,3,117.42,9.21
+ALL,HPA,5. Memory utilization,%,3,197.73,29.09
+ALL,HPA,6. Resource utilization efficiency,%,3,166.61,18.55
+ALL,HPA,7. Scaling stability,events,3,3.33,0.58
+ALL,HPA,8. Scaling execution reliability,%,3,100.0,0.0
+ALL,HPA,9. Replica adjustment accuracy,%,3,80.56,17.35
+ALL,KubePilot,1. Scaling decision latency,ms,3,206.46,69.93
+ALL,KubePilot,2. Scaling response time,s,3,24.38,28.62
+ALL,KubePilot,3. Application response time,ms,3,83.28,11.11
+ALL,KubePilot,4. CPU utilization,%,3,112.79,17.01
+ALL,KubePilot,5. Memory utilization,%,3,144.82,57.63
+ALL,KubePilot,6. Resource utilization efficiency,%,3,160.43,19.11
+ALL,KubePilot,7. Scaling stability,events,3,3.67,0.58
+ALL,KubePilot,8. Scaling execution reliability,%,3,100.0,0.0
+ALL,KubePilot,9. Replica adjustment accuracy,%,3,44.44,9.62
+spike,HPA,1. Scaling decision latency,ms,0,NOT MEASURED,
+spike,HPA,2. Scaling response time,s,1,86.68,
+spike,HPA,3. Application response time,ms,1,79.52,
+spike,HPA,4. CPU utilization,%,1,109.59,
+spike,HPA,5. Memory utilization,%,1,230.92,
+spike,HPA,6. Resource utilization efficiency,%,1,147.33,
+spike,HPA,7. Scaling stability,events,1,3,
+spike,HPA,8. Scaling execution reliability,%,1,100.0,
+spike,HPA,9. Replica adjustment accuracy,%,1,66.67,
+spike,KubePilot,1. Scaling decision latency,ms,1,132.57,
+spike,KubePilot,2. Scaling response time,s,1,-2.99,
+spike,KubePilot,3. Application response time,ms,1,73.07,
+spike,KubePilot,4. CPU utilization,%,1,93.41,
+spike,KubePilot,5. Memory utilization,%,1,185.02,
+spike,KubePilot,6. Resource utilization efficiency,%,1,139.01,
+spike,KubePilot,7. Scaling stability,events,1,4,
+spike,KubePilot,8. Scaling execution reliability,%,1,100.0,
+spike,KubePilot,9. Replica adjustment accuracy,%,1,50.0,
+sustained_high,HPA,1. Scaling decision latency,ms,0,NOT MEASURED,
+sustained_high,HPA,2. Scaling response time,s,1,38.03,
+sustained_high,HPA,3. Application response time,ms,1,109.64,
+sustained_high,HPA,4. CPU utilization,%,1,127.57,
+sustained_high,HPA,5. Memory utilization,%,1,185.58,
+sustained_high,HPA,6. Resource utilization efficiency,%,1,168.15,
+sustained_high,HPA,7. Scaling stability,events,1,4,
+sustained_high,HPA,8. Scaling execution reliability,%,1,100.0,
+sustained_high,HPA,9. Replica adjustment accuracy,%,1,75.0,
+sustained_high,KubePilot,1. Scaling decision latency,ms,1,215.2,
+sustained_high,KubePilot,2. Scaling response time,s,1,22.03,
+sustained_high,KubePilot,3. Application response time,ms,1,95.11,
+sustained_high,KubePilot,4. CPU utilization,%,1,119.75,
+sustained_high,KubePilot,5. Memory utilization,%,1,170.65,
+sustained_high,KubePilot,6. Resource utilization efficiency,%,1,166.57,
+sustained_high,KubePilot,7. Scaling stability,events,1,4,
+sustained_high,KubePilot,8. Scaling execution reliability,%,1,100.0,
+sustained_high,KubePilot,9. Replica adjustment accuracy,%,1,50.0,
+variable,HPA,1. Scaling decision latency,ms,0,NOT MEASURED,
+variable,HPA,2. Scaling response time,s,1,79.28,
+variable,HPA,3. Application response time,ms,1,85.44,
+variable,HPA,4. CPU utilization,%,1,115.09,
+variable,HPA,5. Memory utilization,%,1,176.69,
+variable,HPA,6. Resource utilization efficiency,%,1,184.33,
+variable,HPA,7. Scaling stability,events,1,3,
+variable,HPA,8. Scaling execution reliability,%,1,100.0,
+variable,HPA,9. Replica adjustment accuracy,%,1,100.0,
+variable,KubePilot,1. Scaling decision latency,ms,1,271.61,
+variable,KubePilot,2. Scaling response time,s,1,54.1,
+variable,KubePilot,3. Application response time,ms,1,81.66,
+variable,KubePilot,4. CPU utilization,%,1,125.22,
+variable,KubePilot,5. Memory utilization,%,1,78.8,
+variable,KubePilot,6. Resource utilization efficiency,%,1,175.7,
+variable,KubePilot,7. Scaling stability,events,1,3,
+variable,KubePilot,8. Scaling execution reliability,%,1,100.0,
+variable,KubePilot,9. Replica adjustment accuracy,%,1,33.33,

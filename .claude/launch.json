@@ -12,6 +12,12 @@
         "ENABLE_LIVE_EXECUTION": "false"
       },
       "port": 5062
+    },
+    {
+      "name": "benchmark-report",
+      "runtimeExecutable": "C:\\Users\\SRIRAM\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "experimental_evaluation/research_grade"],
+      "port": 8765
     }
   ]
 }
